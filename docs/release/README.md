@@ -18,6 +18,7 @@ Apple's published submission requirement effective **April 28, 2026** requires i
 ## Detailed release plan
 
 - [App Store release preparation plan](app-store-release-plan.md): project-specific findings, ordered work, release gates, TestFlight validation, and submission evidence.
+- [App Store submission plan](app-store-submission-plan.md): December 2026 review result, missing items, listing copy, review notes and screenshot plan.
 
 ## Repository assets
 

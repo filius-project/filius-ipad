@@ -35,6 +35,8 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <true/>
     <key>LSRequiresIPhoneOS</key>
@@ -51,7 +53,7 @@
         <string>_filiuslink._tcp</string>
     </array>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Filius uses your local network to connect Remote Link devices between iPads.</string>
+    <string>Filius uses the local network to connect simulations running on two iPads.</string>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UISupportedInterfaceOrientations~ipad</key>

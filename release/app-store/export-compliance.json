@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "releaseBinaryReviewed": false,
-  "usesEncryption": "REVIEW_REQUIRED",
-  "exemptionApplies": "REVIEW_REQUIRED",
-  "nonExemptDocumentationRequired": "REVIEW_REQUIRED",
-  "infoPlistDeclaration": "REVIEW_REQUIRED",
-  "classificationReference": "TODO_IF_REQUIRED",
+  "usesEncryption": false,
+  "exemptionApplies": "NOT_APPLICABLE_NO_ENCRYPTION",
+  "nonExemptDocumentationRequired": false,
+  "infoPlistDeclaration": "ITSAppUsesNonExemptEncryption=false",
+  "classificationReference": "NONE_REQUIRED",
   "owner": "TODO_ASSIGN_EXPORT_COMPLIANCE_OWNER",
   "decisionDate": "TODO_YYYY_MM_DD",
-  "rationale": "TODO_BINARY_AND_DEPENDENCY_BASED_RATIONALE",
+  "rationale": "Source audit 2026-12-10: no third-party SDKs. CryptoKit is used only for SHA-256 digests of simulated email fields (hashing, not encryption). Remote Link uses Network.framework TCP with tls: nil (no TLS). No URLSession/HTTPS calls; simulated web/email/DNS traffic never leaves the app. Re-check if TLS, HTTPS or any SDK is added.",
   "evidence": "TODO_LINK_PRIVATE_APPROVAL_RECORD"
 }
