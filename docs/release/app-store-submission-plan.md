@@ -16,8 +16,8 @@ Items marked **(guess)** are proposals that need the owner's confirmation.
 | App icon | All sizes present incl. 1024 px marketing icon | Approve the artwork on a real iPad |
 | Privacy manifest | Present. Only required-reason API used is `UserDefaults` (CA92.1). No file-timestamp, boot-time, disk-space or keyboard APIs | None |
 | Third-party SDKs | None (Apple frameworks only) | None |
-| Encryption | No encryption: CryptoKit SHA-256 hashing only, Remote Link TCP without TLS, no HTTPS calls | `ITSAppUsesNonExemptEncryption = false` added |
-| Usage strings | `NSLocalNetworkUsageDescription` + `NSBonjourServices` (`_filiuslink._tcp`), localized DE/EN/FR | None |
+| Encryption | No HTTPS and no SDKs, but Remote Link encrypts its payloads with CryptoKit (HKDF-SHA256 + ChaChaPoly) over plain TCP; email uses SHA-256 hashing. LAN Remote Link is switched off in Release builds, yet the code is in the binary | Owner answers the export questions (see §4); `ITSAppUsesNonExemptEncryption` only after that |
+| Usage strings | `NSLocalNetworkUsageDescription` + `NSBonjourServices` (`_filiuslink._tcp`), localized DE/EN/FR. LAN Remote Link is disabled in Release, so the prompt should never show | Decide whether to keep these keys while the feature is off |
 | Privacy policy | filius.app policy covered only the website | App section added in website PR |
 | .fls handling | Safe ZIP/XML parsing with size/entry limits, no external entities, security-scoped access | See open behaviour question in §4 |
 | Crash risks | No `fatalError`; one `try!` on a constant regex and one safe dictionary force-unwrap | None |
@@ -45,7 +45,7 @@ Items marked **(guess)** are proposals that need the owner's confirmation.
 ### App Store Connect forms
 - [ ] App Privacy: **Data Not Collected**.
 - [ ] Age rating questionnaire: answer "None/No" throughout. Unrestricted web access = **No** (the browser only reaches simulated servers). Expected result 4+.
-- [ ] Export compliance: answered by the Info.plist key; no documentation needed.
+- [ ] Export compliance: decide the answers (encryption only through Apple's CryptoKit, for the Remote Link feature), then add `ITSAppUsesNonExemptEncryption` to Info.plist.
 - [ ] Content rights: yes, third-party content (Filius name, icons, graphics) is used with written permission.
 - [ ] Category: Education, secondary Developer Tools **(guess)**.
 - [ ] Price: free **(guess, see decision)**; availability: all territories.
@@ -77,6 +77,7 @@ Name note: Apple's trademark rules accept product names in a referential phrase 
 3. **Open in place.** `LSSupportsOpeningDocumentsInPlace = true`, but the app imports a copy and never writes back. Users opening a file from Files may expect saves to go back to that file. Either set it to false (iOS then copies the file into the app) or write back. Not a review blocker.
 4. **Price** (free vs paid).
 5. **Display name** under the icon: keep "Filius on iPad" or use "Filius".
+6. **Export compliance.** Remote Link uses ChaChaPoly encryption via Apple's CryptoKit. It is disabled in Release, but compiled in. Options: answer the App Store Connect questions as "uses encryption, only via Apple's OS" (usually exempt, check the current wording), or remove the LAN code from Release builds so the app truly has no encryption.
 
 ## 5. Review notes (paste into App Store Connect)
 
@@ -92,7 +93,6 @@ Name note: Apple's trademark rules accept product names in a referential phrase 
 > 5. Open the first computer, install and open "Command Line", and type `ping 192.168.0.11`.
 > 6. Open the data-exchange view on a computer to see the packets.
 >
-> Optional "Remote Link" connects simulations on two iPads on the same Wi-Fi; it is the only feature that uses the local-network permission and is not needed to evaluate the app.
 
 The step labels above are a guess from the source; check them against the English UI before pasting.
 
