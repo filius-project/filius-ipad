@@ -29,8 +29,8 @@ Items marked **(guess)** are proposals that need the owner's confirmation.
 ## 2. Checklist of what is missing
 
 ### Account and legal (Sören)
-- [ ] Register bitmeadow.de and set up the company mailbox.
-- [ ] Enroll in the Apple Developer Program as an individual (99 USD/year) with a new Apple Account on the company email.
+- [x] Register bitmeadow.de and set up the company mailbox (done 2026-12-10).
+- [ ] Enroll in the Apple Developer Program as an individual (99 USD/year) with a new Apple Account on the bitmeadow.de company mailbox. The store support link stays on filius.app.
 - [ ] EU Digital Services Act: declare **trader** status in App Store Connect (business activity). Apple shows address, phone and email on the EU store page. Verification can take days; the app is not available in the EU until it passes.
 - [ ] If the app is paid: accept the Paid Apps Agreement, add bank account and tax forms. Not needed for a free app.
 - [ ] Copyright line, e.g. `2026 Sören Schröder` (individual seller name is shown on the store).
