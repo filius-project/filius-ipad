@@ -24,5 +24,7 @@
   },
   "appStoreConnectAppId": "TODO_CREATED_BY_APPLE_ACCOUNT_OWNER",
   "screenshotPlan": "13-inch iPad (2064x2752 or 2752x2064 landscape) required; up to 10 per locale for de-DE, en-US, fr-FR. Smaller iPad sizes are scaled by App Store Connect. Plan: docs/release/app-store-submission-plan.md",
-  "notes": "Tracked inventory only. Replace placeholders with approved non-secret values before release mode may pass."
+  "notes": "Tracked inventory only. Replace placeholders with approved non-secret values before release mode may pass.",
+  "appStoreName": "Filius for iPad",
+  "homeScreenName": "Filius"
 }

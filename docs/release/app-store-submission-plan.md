@@ -63,20 +63,20 @@ See the locale files for full descriptions. Summary:
 
 | | EN | DE | FR |
 |---|---|---|---|
-| Name (≤30) | Filius on iPad | Filius on iPad | Filius on iPad |
+| Name (≤30) | Filius for iPad | Filius for iPad | Filius for iPad |
 | Subtitle (≤30) | Build and simulate networks | Netzwerke bauen und simulieren | Créer et simuler des réseaux |
 | Keywords (≤100 bytes) | network, simulator, router, switch, IP, DNS, TCP, DHCP, computer science, classroom, school, teaching, LAN | Netzwerk, Simulation, Informatik, Unterricht, Schule, Router, Switch, IP, DNS, TCP, DHCP, Lernsoftware, LAN | réseau, simulateur, informatique, NSI, SNT, lycée, routeur, switch, IP, DNS, TCP, DHCP, enseignement |
-| What's New | First release of Filius on iPad. | Erste Version von Filius on iPad. | Première version de Filius on iPad. |
+| What's New | First release of Filius for iPad. | Erste Version von Filius for iPad. | Première version de Filius for iPad. |
 
-Name note: Apple's trademark rules accept product names in a referential phrase ("for iPad"). "on iPad" is close but not the standard form, so there is a small risk of a 2.3.7 metadata rejection. Fallback if rejected: "Filius for iPad". The home-screen label (`CFBundleDisplayName`) is also "Filius on iPad" and will likely be truncated under the icon; "Filius" alone would fit.
+Name: the store name is "Filius for iPad" (Apple's referential form for product names). The home-screen label (`CFBundleDisplayName`) is "Filius". The project and website keep the name "Filius on iPad"; the descriptions still say "Filius on iPad" when referring to the project.
 
 ## 4. Open questions for the owner
 
 1. **Team `WDSQVC23HQ`.** Which Apple team is this? If it registered `com.filius.pad` through automatic signing, that identifier may be blocked for the new paid account. Check at developer.apple.com > Identifiers, or switch to a new bundle ID before the first upload (the bundle ID cannot change after release).
-2. **Opening a .fls replaces the current project without asking.** Opening from Files/AirDrop or "Open" replaces the autosaved project immediately; unsaved work that was never exported is gone. Suggest a "Replace current project?" confirmation. Behaviour change, so not done yet.
+2. ~~Opening a .fls replaces the current project without asking.~~ Done: a "Replace current project?" prompt (with "Save current project first") now appears before Open and New when the project has content.
 3. **Open in place.** `LSSupportsOpeningDocumentsInPlace = true`, but the app imports a copy and never writes back. Users opening a file from Files may expect saves to go back to that file. Either set it to false (iOS then copies the file into the app) or write back. Not a review blocker.
 4. **Price** (free vs paid).
-5. **Display name** under the icon: keep "Filius on iPad" or use "Filius".
+5. ~~Display name~~ Decided: "Filius".
 6. **Export compliance.** Remote Link uses ChaChaPoly encryption via Apple's CryptoKit. It is disabled in Release, but compiled in. Options: answer the App Store Connect questions as "uses encryption, only via Apple's OS" (usually exempt, check the current wording), or remove the LAN code from Release builds so the app truly has no encryption.
 
 ## 5. Review notes (paste into App Store Connect)
