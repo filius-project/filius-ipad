@@ -22,6 +22,7 @@
 		A11900000000000000000001 /* TopologyValidationError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000009 /* TopologyValidationError.swift */; };
 		A12000000000000000000001 /* TopologyEditorDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */; };
 		A12100000000000000000001 /* TopologyEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000011 /* TopologyEditorView.swift */; };
+		0A446A335AA63FD96F889CB1 /* FiliusTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */; };
 		030832B738439ED7CDAAF4D5 /* TopologyRuntimeDeviceSheet+Infrastructure.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */; };
 		2EBC716F306C8C87B12A683A /* TopologyRuntimeDeviceSheet+Desktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */; };
 		D9091DD12C1449E337C2E301 /* TopologyRuntimeDeviceSheet+Software.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D62CF104205AB1C5EE921E /* TopologyRuntimeDeviceSheet+Software.swift */; };
@@ -138,6 +139,7 @@
 		A21200000000000000000009 /* TopologyValidationError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyValidationError.swift; sourceTree = "<group>"; };
 		A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorDiagnosticsTests.swift; sourceTree = "<group>"; };
 		A21200000000000000000011 /* TopologyEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorView.swift; sourceTree = "<group>"; };
+		311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusTheme.swift; sourceTree = "<group>"; };
 		B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyRuntimeDeviceSheet+Infrastructure.swift"; sourceTree = "<group>"; };
 		3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyRuntimeDeviceSheet+Desktop.swift"; sourceTree = "<group>"; };
 		E5D62CF104205AB1C5EE921E /* TopologyRuntimeDeviceSheet+Software.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyRuntimeDeviceSheet+Software.swift"; sourceTree = "<group>"; };
@@ -389,6 +391,7 @@
 			isa = PBXGroup;
 			children = (
 				A21200000000000000000011 /* TopologyEditorView.swift */,
+				311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */,
 				B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */,
 				3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */,
 				E5D62CF104205AB1C5EE921E /* TopologyRuntimeDeviceSheet+Software.swift */,
@@ -615,6 +618,7 @@
 				A11800000000000000000001 /* TopologyEditorReducer.swift in Sources */,
 				A11900000000000000000001 /* TopologyValidationError.swift in Sources */,
 				A12100000000000000000001 /* TopologyEditorView.swift in Sources */,
+				0A446A335AA63FD96F889CB1 /* FiliusTheme.swift in Sources */,
 				030832B738439ED7CDAAF4D5 /* TopologyRuntimeDeviceSheet+Infrastructure.swift in Sources */,
 				2EBC716F306C8C87B12A683A /* TopologyRuntimeDeviceSheet+Desktop.swift in Sources */,
 				D9091DD12C1449E337C2E301 /* TopologyRuntimeDeviceSheet+Software.swift in Sources */,
