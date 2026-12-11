@@ -72,7 +72,7 @@ final class TopologyProjectPersistenceWorkflowUITests: XCTestCase {
         let recoveryBanner = app.otherElements["recovery.notice.banner"]
         if recoveryBanner.waitForExistence(timeout: 2) {
             tapButton("recovery.notice.dismiss")
-            XCTAssertFalse(recoveryBanner.waitForExistence(timeout: 1), "Recovery banner should dismiss when requested")
+            XCTAssertTrue(recoveryBanner.waitForNonExistence(timeout: 5), "Recovery banner should dismiss when requested")
         }
 
         tapButton("runtime.control.start")
@@ -105,7 +105,7 @@ final class TopologyProjectPersistenceWorkflowUITests: XCTestCase {
         )
 
         alert.buttons["Dismiss"].tap()
-        XCTAssertFalse(alert.waitForExistence(timeout: 2), "Persistence alert should dismiss when requested")
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "Persistence alert should dismiss when requested")
 
         assertDiagnosticContains("debug.lastPersistenceError", expectedSubstring: "none")
 
