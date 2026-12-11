@@ -41,6 +41,42 @@ final class TopologyModernLayoutUITests: XCTestCase {
         XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
     }
 
+    func testInspectorEditsApplyWithoutSave() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let canvas = app.otherElements["canvas.surface"]
+        XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
+        app.buttons["palette.tool.place.pc"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4)).tap()
+        app.buttons["palette.tool.place.switch"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.4)).tap()
+        app.buttons["palette.tool.select"].tap()
+
+        // Selecting a device opens the glass inspector; it has no Save button.
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4)).tap()
+        let inspector = app.descendants(matching: .any)["design.configuration.inspector"]
+        XCTAssertTrue(inspector.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["design.configuration.save"].exists)
+
+        let nameField = app.textFields["design.configuration.name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        app.typeText(" edited")
+        attachScreenshot(app, named: "modern-inspector")
+
+        // Moving to another device keeps the edit, with no unsaved-changes alert.
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.4)).tap()
+        XCTAssertFalse(app.buttons["design.configuration.unsaved.keepEditing"].waitForExistence(timeout: 2))
+        let renamed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "edited"))
+        XCTAssertTrue(renamed.firstMatch.waitForExistence(timeout: 5), "The canvas must show the new name")
+
+        // One Undo takes the rename back.
+        app.buttons["java.menu.undo"].tap()
+        XCTAssertFalse(renamed.firstMatch.waitForExistence(timeout: 2))
+    }
+
     private func attachScreenshot(_ app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

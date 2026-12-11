@@ -45,10 +45,12 @@ extension TopologyEditorView {
                 availableSSIDs: availableDesignSSIDs,
                 portDetails: designPortDetails(for: node),
                 presentation: presentation,
-                onSave: {
-                    saveDesignConfiguration(nodeID: nodeID, closeAfterSave: presentation == .sheet)
-                },
-                onCancel: closeDesignConfiguration
+                onSave: presentation == .liveInspector
+                    ? commitLiveDesignDraft
+                    : { saveDesignConfiguration(nodeID: nodeID, closeAfterSave: presentation == .sheet) },
+                onCancel: presentation == .liveInspector
+                    ? { commitLiveDesignDraft(); closeDesignConfiguration() }
+                    : closeDesignConfiguration
             )
             .id(nodeID)
         }
@@ -80,7 +82,9 @@ extension TopologyEditorView {
     }
 
     func handleRegularInspectorSelectionChange() {
-        guard designConfigurationNodeID != nil else { return }
+        // The glass layout has no Configure button: selecting a device opens its inspector.
+        let opensOnSelection = !showsClassicChrome && state.activeTool == .select && state.simulationPhase == .stopped
+        guard designConfigurationNodeID != nil || opensOnSelection else { return }
         let targetNodeID: UUID?
         if state.selectedNodeIDs.count == 1,
            let selectedNodeID = state.selectedNodeIDs.first,
@@ -91,6 +95,7 @@ extension TopologyEditorView {
             targetNodeID = nil
         }
         guard targetNodeID != designConfigurationNodeID else { return }
+        commitLiveDesignDraft()
         if hasUnsavedDesignConfiguration {
             pendingConfigurationSelection = PendingConfigurationSelection(nodeID: targetNodeID)
             isShowingUnsavedConfigurationAlert = true

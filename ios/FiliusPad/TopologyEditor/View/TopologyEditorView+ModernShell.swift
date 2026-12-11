@@ -26,7 +26,12 @@ extension TopologyEditorView {
                 topologyCanvas
             }
         }
-        .overlay(alignment: .top) { modernTopBar.padding(.horizontal, 16).padding(.top, 10) }
+        .overlay(alignment: .top) {
+            modernTopBar
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { modernTopBarHeight = $0 }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+        }
         .overlay(alignment: .leading) {
             if showsModernSidebar {
                 modernDeviceSidebar
@@ -41,13 +46,14 @@ extension TopologyEditorView {
         }
         .overlay(alignment: .trailing) {
             if let nodeID = regularInspectorNodeID {
-                designDeviceEditor(for: nodeID, presentation: .inspector)
+                designDeviceEditor(for: nodeID, presentation: .liveInspector)
                     .frame(width: 360)
                     .frame(maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: FiliusTheme.Radius.bar, style: .continuous))
                     .filiusGlass()
                     .padding(.trailing, 16)
-                    .padding(.top, 76)
+                    // Below both toolbar rows in portrait, below the single row in landscape.
+                    .padding(.top, modernTopBarHeight + 20)
                     .padding(.bottom, 16)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
@@ -68,6 +74,26 @@ extension TopologyEditorView {
         .animation(.easeInOut(duration: 0.2), value: isHardwarePaletteCollapsed)
         .onChange(of: state.selectedNodeIDs) { _, _ in
             handleRegularInspectorSelectionChange()
+        }
+    }
+
+    /// The glass inspector has no Save button: valid edits are written to the
+    /// project on Return, after a short pause, and before any toolbar action.
+    func commitLiveDesignDraft() {
+        guard !showsClassicChrome,
+              let nodeID = designConfigurationNodeID,
+              hasUnsavedDesignConfiguration
+        else { return }
+        saveDesignConfiguration(nodeID: nodeID, closeAfterSave: false)
+    }
+
+    private func afterLiveCommit(_ action: @escaping () -> Void, thenReloadDraft: Bool = false) -> () -> Void {
+        {
+            commitLiveDesignDraft()
+            action()
+            if thenReloadDraft, let nodeID = designConfigurationNodeID {
+                switchDesignConfiguration(to: nodeID)
+            }
         }
     }
 
@@ -122,7 +148,7 @@ extension TopologyEditorView {
                     .disabled(!modernCanEditProject)
                 Button(FiliusLocalization.t("menu.open"), systemImage: "folder") { isImportingFiliusProject = true }
                     .disabled(!modernCanEditProject)
-                Button(FiliusLocalization.t("menu.save"), systemImage: "square.and.arrow.down", action: prepareFiliusProjectExport)
+                Button(FiliusLocalization.t("menu.save"), systemImage: "square.and.arrow.down", action: afterLiveCommit(prepareFiliusProjectExport))
                     .disabled(!modernCanEditProject)
             } label: {
                 HStack(spacing: 10) {
@@ -211,7 +237,7 @@ extension TopologyEditorView {
         enabled: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        Button(action: afterLiveCommit(action)) {
             Label(title, systemImage: symbol.rawValue)
                 .font(.subheadline.weight(selected ? .semibold : .medium))
                 .lineLimit(1)
@@ -267,6 +293,16 @@ extension TopologyEditorView {
 
     private var modernActionToolbar: some View {
         HStack(spacing: 2) {
+            if isModernDesignCanvas, let selectedNode, selectedNode.kind == .router, state.selectedNodeIDs.count == 1 {
+                Menu { routerInterfaceMenuItems(for: selectedNode) } label: {
+                    Label(FiliusLocalization.t("ui.38b9db2a96c2"), systemImage: "point.3.filled.connected.trianglepath.dotted")
+                        .labelStyle(.verticalIconAndTitle)
+                        .foregroundStyle(FiliusTheme.ink)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                }
+                .accessibilityIdentifier("router.interfaces.menu")
+            }
             if isModernDesignCanvas && (!state.selectedNodeIDs.isEmpty || !state.selectedLinkIDs.isEmpty) {
                 Button(role: .destructive) { send(.deleteSelection) } label: {
                     Label(FiliusLocalization.t("ui.ffa5a8a7e21d"), systemImage: "trash")
@@ -276,14 +312,14 @@ extension TopologyEditorView {
                 Divider().frame(height: 30)
             }
 
-            Button(action: undoCoordinator.undo) {
+            Button(action: afterLiveCommit(undoCoordinator.undo, thenReloadDraft: true)) {
                 Label(FiliusLocalization.t("menu.undo"), systemImage: FiliusSymbol.undo.rawValue)
             }
             .buttonStyle(LabeledIconButtonStyle())
             .disabled(!modernCanEditProject || !undoCoordinator.canUndo)
             .accessibilityIdentifier("java.menu.undo")
 
-            Button(action: undoCoordinator.redo) {
+            Button(action: afterLiveCommit(undoCoordinator.redo, thenReloadDraft: true)) {
                 Label(FiliusLocalization.t("menu.redo"), systemImage: FiliusSymbol.redo.rawValue)
             }
             .buttonStyle(LabeledIconButtonStyle())
@@ -307,7 +343,7 @@ extension TopologyEditorView {
             .accessibilityHint(FiliusLocalization.t("modern.toolbar.zoom.hint"))
             .accessibilityIdentifier("modern.toolbar.zoom")
 
-            Button(action: prepareFiliusProjectExport) {
+            Button(action: afterLiveCommit(prepareFiliusProjectExport)) {
                 Label(FiliusLocalization.t("modern.toolbar.share"), systemImage: FiliusSymbol.share.rawValue)
             }
             .buttonStyle(LabeledIconButtonStyle())
@@ -327,14 +363,14 @@ extension TopologyEditorView {
             Button(FiliusLocalization.t("menu.open"), systemImage: "folder") { isImportingFiliusProject = true }
                 .disabled(!modernCanEditProject)
             Divider()
-            Button(FiliusLocalization.t("menu.save"), systemImage: "square.and.arrow.down", action: prepareFiliusProjectExport)
+            Button(FiliusLocalization.t("menu.save"), systemImage: "square.and.arrow.down", action: afterLiveCommit(prepareFiliusProjectExport))
                 .disabled(!modernCanEditProject)
             Menu {
-                Button(FiliusLocalization.t("modern.menu.exportProject"), systemImage: "shippingbox", action: prepareFiliusProjectExport)
+                Button(FiliusLocalization.t("modern.menu.exportProject"), systemImage: "shippingbox", action: afterLiveCommit(prepareFiliusProjectExport))
                     .disabled(!modernCanEditProject)
-                Button(FiliusLocalization.t("modern.menu.exportImage"), systemImage: "photo", action: prepareDocumentationImageExport)
-                Button(FiliusLocalization.t("modern.menu.exportPDF"), systemImage: "doc.richtext", action: prepareDocumentationPDFExport)
-                Button(FiliusLocalization.t("menu.exportDetailedReport"), systemImage: "doc.text", action: prepareDetailedReportExport)
+                Button(FiliusLocalization.t("modern.menu.exportImage"), systemImage: "photo", action: afterLiveCommit(prepareDocumentationImageExport))
+                Button(FiliusLocalization.t("modern.menu.exportPDF"), systemImage: "doc.richtext", action: afterLiveCommit(prepareDocumentationPDFExport))
+                Button(FiliusLocalization.t("menu.exportDetailedReport"), systemImage: "doc.text", action: afterLiveCommit(prepareDetailedReportExport))
                     .accessibilityIdentifier("report.detailed.export")
             } label: {
                 Label(FiliusLocalization.t("modern.menu.export"), systemImage: "square.and.arrow.up")

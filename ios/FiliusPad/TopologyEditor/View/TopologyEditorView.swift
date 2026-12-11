@@ -56,6 +56,7 @@ struct TopologyEditorView: View {
     @State var nodeDragInFlight = false
     @State var documentationDragInFlight = false
     @State var isHardwarePaletteCollapsed = false
+    @State var modernTopBarHeight: CGFloat = 60
     @State var simulationTickTask: Task<Void, Never>?
     @State var simulationClockDriver = TopologySimulationClockDriver()
     @State var designConfigurationNodeID: UUID?
@@ -692,6 +693,14 @@ struct TopologyEditorView: View {
     @ViewBuilder
     func routerInterfaceMenu(for node: TopologyNode) -> some View {
         Menu(FiliusLocalization.t("ui.38b9db2a96c2")) {
+            routerInterfaceMenuItems(for: node)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityIdentifier("router.interfaces.menu")
+    }
+
+    @ViewBuilder
+    func routerInterfaceMenuItems(for node: TopologyNode) -> some View {
             Button(FiliusLocalization.t("ui.3111a40aa513")) {
                 send(.addRouterInterface(nodeID: node.id, portID: UUID()))
             }
@@ -716,9 +725,6 @@ struct TopologyEditorView: View {
                 }
                 .disabled(node.ports.count <= 1)
             }
-        }
-        .buttonStyle(.bordered)
-        .accessibilityIdentifier("router.interfaces.menu")
     }
 
     func javaDisplayName(for kind: TopologyNodeKind) -> String {

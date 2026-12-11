@@ -228,6 +228,8 @@ struct TopologyDesignDeviceConfigurationEditor: View {
     enum Presentation: Equatable {
         case sheet
         case inspector
+        /// Redesign: no Save/Cancel bar; onSave runs whenever the draft settles.
+        case liveInspector
     }
 
     let node: TopologyNode
@@ -260,6 +262,22 @@ struct TopologyDesignDeviceConfigurationEditor: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("design.configuration.inspector")
+        case .liveInspector:
+            VStack(spacing: 0) {
+                inspectorHeader
+                Divider()
+                configurationForm
+                    .scrollContentBackground(.hidden)
+                    .onSubmit(onSave)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("design.configuration.inspector")
+            .task(id: draft) {
+                // ponytail: a 1 s pause commits, so Undo gets one step per pause, not one per inspector visit.
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, isValid else { return }
+                onSave()
+            }
         }
     }
 
