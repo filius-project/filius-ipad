@@ -99,12 +99,7 @@ final class TopologyEditorReducerTests: XCTestCase {
     }
 
     func testDesignPortOwnerLabelsUseLiveDraftDisplayName() throws {
-        let testFileURL = URL(fileURLWithPath: #filePath)
-        let editorViewURL = testFileURL
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("FiliusPad/TopologyEditor/View/TopologyEditorView.swift")
-        let source = try String(contentsOf: editorViewURL, encoding: .utf8)
+        let source = try topologyEditorViewSources()
         let liveOwnerLabel = "LabeledContent(FiliusLocalization.t(\"ui.2843ee905670\"), value: draft.displayName)"
 
         XCTAssertEqual(source.components(separatedBy: liveOwnerLabel).count - 1, 2)
@@ -112,12 +107,7 @@ final class TopologyEditorReducerTests: XCTestCase {
     }
 
     func testDNSRecursionEditorUsesExplicitSaveForCurrentToggleAndForwarderValues() throws {
-        let testFileURL = URL(fileURLWithPath: #filePath)
-        let deviceSheetURL = testFileURL
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("FiliusPad/TopologyEditor/View/TopologyRuntimeDeviceSheet.swift")
-        let source = try String(contentsOf: deviceSheetURL, encoding: .utf8)
+        let source = try topologyEditorViewSources()
 
         XCTAssertTrue(
             source.contains(
@@ -7001,4 +6991,17 @@ final class TopologyEditorReducerTests: XCTestCase {
         }
         return value
     }
+}
+
+/// The editor views are split across files; source-contract tests read them all.
+func topologyEditorViewSources(testFilePath: String = #filePath) throws -> String {
+    let viewDirectory = URL(fileURLWithPath: testFilePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .appendingPathComponent("FiliusPad/TopologyEditor/View")
+    return try FileManager.default.contentsOfDirectory(at: viewDirectory, includingPropertiesForKeys: nil)
+        .filter { $0.pathExtension == "swift" }
+        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        .map { try String(contentsOf: $0, encoding: .utf8) }
+        .joined(separator: "\n")
 }

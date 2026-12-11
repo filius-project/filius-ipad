@@ -1097,13 +1097,13 @@ final class TopologyRemoteLinkLANReleaseGateTests: XCTestCase {
     }
 
     func testReleaseGateSourceContractCentralizesBuildFlagAndGuardsReconcileAndPicker() throws {
-        let source = try String(contentsOf: editorViewURL, encoding: .utf8)
+        let source = try topologyEditorViewSources()
 
         XCTAssertFalse(source.contains("#if DEBUG"))
         XCTAssertTrue(source.contains("static let current = Policy(isEnabled: _isDebugAssertConfiguration())"))
         XCTAssertTrue(source.contains("guard TopologyRemoteLinkLANReleaseGate.current.isEnabled else"))
         XCTAssertTrue(source.contains("TopologyRemoteLinkLANReleaseGate.current.endpointConfigurations("))
-        XCTAssertTrue(source.contains("private func flushLANRemoteLinkOutboundFrames() {\n        guard TopologyRemoteLinkLANReleaseGate.current.isEnabled else { return }"))
+        XCTAssertTrue(source.contains("func flushLANRemoteLinkOutboundFrames() {\n        guard TopologyRemoteLinkLANReleaseGate.current.isEnabled else { return }"))
         XCTAssertTrue(source.contains("if TopologyRemoteLinkLANReleaseGate.current.isEnabled {\n                Picker"))
         XCTAssertTrue(source.contains("remoteLink.localNetwork.releaseGate.detail"))
         XCTAssertTrue(source.contains("design.configuration.remote-link.local-network-release-gate.notice"))
@@ -1120,10 +1120,6 @@ final class TopologyRemoteLinkLANReleaseGateTests: XCTestCase {
                 XCTAssertTrue(source.contains("\"\(key)\" = \""), "Missing \(key) in \(locale)")
             }
         }
-    }
-
-    private var editorViewURL: URL {
-        repositoryIOSURL.appendingPathComponent("FiliusPad/TopologyEditor/View/TopologyEditorView.swift")
     }
 
     private func localizationURL(locale: String) -> URL {
