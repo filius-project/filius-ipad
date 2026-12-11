@@ -51,6 +51,22 @@ struct FiliusPadApp: App {
                 onRestoreAppPreferences: restoreAppPreferences
             )
                 .preferredColorScheme(.light)
+                // Hosted at the scene root, not inside TopologyEditorView: on iPadOS 27 an alert
+                // presented from the editor (which stacks many sheets/alerts and gates hit testing
+                // during launch restore) stays on screen after Dismiss and swallows all touches.
+                .alert(
+                    FiliusLocalization.t("persistence.alert.title"),
+                    isPresented: persistenceAlertPresented
+                ) {
+                    Button(FiliusLocalization.t("ui.70afe9eff3f2")) {
+                        editorState.dismissPersistenceError()
+                    }
+                } message: {
+                    if let failure = editorState.lastPersistenceError {
+                        Text(failure.localizedAlertMessage)
+                            .accessibilityIdentifier("persistence.error.alert")
+                    }
+                }
                 .environment(\.locale, appPreferences.language.localeIdentifier.map(Locale.init(identifier:)) ?? .autoupdatingCurrent)
                 .onAppear {
                     guard !hasAttemptedLaunchRestore else {
@@ -74,6 +90,17 @@ struct FiliusPadApp: App {
                     autosaveTask?.cancel()
                 }
         }
+    }
+
+    private var persistenceAlertPresented: Binding<Bool> {
+        Binding(
+            get: { editorState.lastPersistenceError != nil },
+            set: { isPresented in
+                if !isPresented {
+                    editorState.dismissPersistenceError()
+                }
+            }
+        )
     }
 
     @MainActor
