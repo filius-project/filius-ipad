@@ -255,6 +255,18 @@ struct TopologyProductSettingsSheet: View {
                     .accessibilityIdentifier("productShell.settings.language.picker")
                 }
 
+                Section(FiliusLocalization.t("settings.appearance.title")) {
+                    Toggle(
+                        FiliusLocalization.t("settings.appearance.classicLayout"),
+                        isOn: $preferences.classicLayoutEnabled
+                    )
+                    .accessibilityIdentifier("productShell.settings.appearance.classicLayout.toggle")
+
+                    Text(FiliusLocalization.t("settings.appearance.classicLayout.detail"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section(FiliusLocalization.t("settings.simulationDetails.title")) {
                     Toggle(
                         FiliusLocalization.t("settings.simulationDetails.detailedProtocolBehavior"),

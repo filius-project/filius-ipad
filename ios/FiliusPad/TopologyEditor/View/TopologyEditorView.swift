@@ -171,8 +171,10 @@ struct TopologyEditorView: View {
 
     var editorBase: some View {
         VStack(spacing: 0) {
-            mainMenu
-                .zIndex(2)
+            if showsClassicChrome {
+                mainMenu
+                    .zIndex(2)
+            }
 
             if isPersistenceBusy {
                 Text(FiliusLocalization.t("persistence.restore.inProgress"))
@@ -193,7 +195,13 @@ struct TopologyEditorView: View {
             }
 
             GeometryReader { proxy in
-                editorWorkspace(width: proxy.size.width)
+                Group {
+                    if showsClassicChrome || usesCompactEditorLayout(width: proxy.size.width) {
+                        editorWorkspace(width: proxy.size.width)
+                    } else {
+                        modernWorkspace
+                    }
+                }
                     .onAppear {
                         isRegularEditorLayout = !usesCompactEditorLayout(width: proxy.size.width)
                     }
@@ -529,40 +537,44 @@ struct TopologyEditorView: View {
         .accessibilityIdentifier("documentation.status")
     }
 
+    var topologyCanvas: some View {
+        TopologyCanvasView(
+            state: state,
+            onTap: handleCanvasTap,
+            onNodeDragChanged: handleNodeDragChanged,
+            onNodeDragEnded: handleNodeDragEnded,
+            onDocumentationSelect: { send(.selectDocumentationItem(itemID: $0)) },
+            onDocumentationDragChanged: handleDocumentationDragChanged,
+            onDocumentationDragEnded: handleDocumentationDragEnded,
+            onCanvasPan: handleCanvasPan,
+            onCanvasPanEnded: {
+                nodeDragInFlight = false
+                documentationDragInFlight = false
+            },
+            onMarqueeSelection: { screenRect in
+                send(.selectNodes(in: state.viewport.screenRectToWorld(screenRect)))
+            },
+            onMagnify: handleCanvasMagnify,
+            onMagnifyEnded: { },
+            onConfigureNode: { requestDesignConfiguration(for: $0) },
+            onDeleteNode: deleteNodeFromContextMenu,
+            onStartConnection: startConnectionFromContextMenu,
+            onInspectRuntimeNode: { send(.openRuntimeDevice(nodeID: $0)) },
+            onDeleteLink: { send(.deleteLink(linkID: $0)) }
+        )
+        // Nodes are positioned in the panned canvas coordinate space. Clip
+        // that rendering to the canvas viewport so it cannot paint over the
+        // persistent toolbar, palette, or configuration strip.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .dropDestination(for: String.self) { items, location in
+            handlePaletteDrop(items: items, location: location)
+        }
+    }
+
     var canvasWorkspace: some View {
         VStack(spacing: 0) {
-            TopologyCanvasView(
-                state: state,
-                onTap: handleCanvasTap,
-                onNodeDragChanged: handleNodeDragChanged,
-                onNodeDragEnded: handleNodeDragEnded,
-                onDocumentationSelect: { send(.selectDocumentationItem(itemID: $0)) },
-                onDocumentationDragChanged: handleDocumentationDragChanged,
-                onDocumentationDragEnded: handleDocumentationDragEnded,
-                onCanvasPan: handleCanvasPan,
-                onCanvasPanEnded: {
-                    nodeDragInFlight = false
-                    documentationDragInFlight = false
-                },
-                onMarqueeSelection: { screenRect in
-                    send(.selectNodes(in: state.viewport.screenRectToWorld(screenRect)))
-                },
-                onMagnify: handleCanvasMagnify,
-                onMagnifyEnded: { },
-                onConfigureNode: { requestDesignConfiguration(for: $0) },
-                onDeleteNode: deleteNodeFromContextMenu,
-                onStartConnection: startConnectionFromContextMenu,
-                onInspectRuntimeNode: { send(.openRuntimeDevice(nodeID: $0)) },
-                onDeleteLink: { send(.deleteLink(linkID: $0)) }
-            )
-            // Nodes are positioned in the panned canvas coordinate space. Clip
-            // that rendering to the canvas viewport so it cannot paint over the
-            // persistent toolbar, palette, or configuration strip.
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-            .dropDestination(for: String.self) { items, location in
-                handlePaletteDrop(items: items, location: location)
-            }
+            topologyCanvas
 
             if state.workspaceMode == .documentation && state.simulationPhase == .stopped {
                 documentationStatusStrip

@@ -811,6 +811,24 @@
 "gnutella.network.bootstrapHelp" = "Saisissez l’adresse IP d’un autre pair Gnutella actif, puis rejoignez son réseau.";
 "gnutella.search.joinHint" = "Rejoignez d’abord un pair. Les résultats proviennent du réseau Gnutella connecté.";
 // Fonctionnalités expérimentales masquées avant la publication
+"modern.document.title" = "Projet réseau";
+"modern.document.devices.one" = "%ld appareil";
+"modern.document.devices.other" = "%ld appareils";
+"modern.toolbar.devices" = "Appareils";
+"modern.toolbar.speed" = "Vitesse";
+"modern.toolbar.zoom" = "Zoom";
+"modern.toolbar.zoom.hint" = "Rétablit le zoom à la taille réelle";
+"modern.toolbar.share" = "Partager";
+"modern.mode.design" = "Conception";
+"modern.mode.simulate" = "Simuler";
+"modern.mode.document" = "Documenter";
+"modern.menu.export" = "Exporter";
+"modern.menu.exportProject" = "Projet Filius (.fls)";
+"modern.menu.exportImage" = "Image (PNG)";
+"modern.menu.exportPDF" = "Document PDF";
+"settings.appearance.title" = "Apparence";
+"settings.appearance.classicLayout" = "Disposition classique";
+"settings.appearance.classicLayout.detail" = "Affiche l’interface de Filius 1.0 avec la barre de menus et la palette d’appareils au lieu du nouveau design. Les fichiers de projet ne sont pas modifiés.";
 "settings.simulationDetails.title" = "Détails de la simulation";
 "settings.simulationDetails.detailedProtocolBehavior" = "Comportement détaillé des protocoles";
 "settings.simulationDetails.detailedProtocolBehavior.detail" = "Affiche des détails supplémentaires des protocoles, comme l’expiration des entrées ARP. Désactivé, la simulation se comporte comme Filius Java. Les fichiers de projet ne sont pas modifiés.";

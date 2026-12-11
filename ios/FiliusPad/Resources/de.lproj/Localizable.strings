@@ -811,6 +811,24 @@
 "gnutella.network.bootstrapHelp" = "Gib die IP-Adresse eines anderen laufenden Gnutella-Peers ein und tritt seinem Netzwerk bei.";
 "gnutella.search.joinHint" = "Tritt zuerst einem Peer bei. Suchergebnisse kommen aus dem verbundenen Gnutella-Netzwerk.";
 // Experimentelle, für die Veröffentlichung zurückgestellte Funktionen
+"modern.document.title" = "Netzwerkprojekt";
+"modern.document.devices.one" = "%ld Gerät";
+"modern.document.devices.other" = "%ld Geräte";
+"modern.toolbar.devices" = "Geräte";
+"modern.toolbar.speed" = "Tempo";
+"modern.toolbar.zoom" = "Zoom";
+"modern.toolbar.zoom.hint" = "Setzt den Zoom auf Originalgröße zurück";
+"modern.toolbar.share" = "Teilen";
+"modern.mode.design" = "Entwurf";
+"modern.mode.simulate" = "Simulieren";
+"modern.mode.document" = "Dokumentieren";
+"modern.menu.export" = "Exportieren";
+"modern.menu.exportProject" = "Filius-Projekt (.fls)";
+"modern.menu.exportImage" = "Bild (PNG)";
+"modern.menu.exportPDF" = "PDF-Dokument";
+"settings.appearance.title" = "Darstellung";
+"settings.appearance.classicLayout" = "Klassisches Layout";
+"settings.appearance.classicLayout.detail" = "Zeigt die Oberfläche von Filius 1.0 mit Menüleiste und Gerätepalette statt des neuen Designs. Projektdateien ändern sich dadurch nicht.";
 "settings.simulationDetails.title" = "Simulationsdetails";
 "settings.simulationDetails.detailedProtocolBehavior" = "Detailliertes Protokollverhalten";
 "settings.simulationDetails.detailedProtocolBehavior.detail" = "Zeigt zusätzliche Protokolldetails wie das Altern von ARP-Einträgen. Ausgeschaltet verhält sich die Simulation wie Java-Filius. Projektdateien ändern sich dadurch nicht.";

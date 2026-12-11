@@ -811,6 +811,24 @@
 "gnutella.network.bootstrapHelp" = "Enter the IP address of another running Gnutella peer, then join its network.";
 "gnutella.search.joinHint" = "Join a peer first. Search results are collected from the connected Gnutella network.";
 // Experimental release-gated features
+"modern.document.title" = "Network project";
+"modern.document.devices.one" = "%ld device";
+"modern.document.devices.other" = "%ld devices";
+"modern.toolbar.devices" = "Devices";
+"modern.toolbar.speed" = "Speed";
+"modern.toolbar.zoom" = "Zoom";
+"modern.toolbar.zoom.hint" = "Resets the zoom to actual size";
+"modern.toolbar.share" = "Share";
+"modern.mode.design" = "Design";
+"modern.mode.simulate" = "Simulate";
+"modern.mode.document" = "Document";
+"modern.menu.export" = "Export";
+"modern.menu.exportProject" = "Filius project (.fls)";
+"modern.menu.exportImage" = "Image (PNG)";
+"modern.menu.exportPDF" = "PDF document";
+"settings.appearance.title" = "Appearance";
+"settings.appearance.classicLayout" = "Classic layout";
+"settings.appearance.classicLayout.detail" = "Shows the Filius 1.0 interface with the menu bar and device palette instead of the new design. Project files are not affected.";
 "settings.simulationDetails.title" = "Simulation details";
 "settings.simulationDetails.detailedProtocolBehavior" = "Detailed protocol behavior";
 "settings.simulationDetails.detailedProtocolBehavior.detail" = "Shows extra protocol details such as ARP entries that expire. When off, the simulation behaves like Java Filius. Project files are not affected.";

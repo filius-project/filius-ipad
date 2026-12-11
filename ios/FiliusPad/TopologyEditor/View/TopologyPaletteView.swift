@@ -334,7 +334,7 @@ struct TopologyMainMenuView: View {
 }
 
 
-private struct TopologyPacketLossMomentaryControl: View {
+struct TopologyPacketLossMomentaryControl: View {
     let isActive: Bool
     let isEnabled: Bool
     let compact: Bool
@@ -386,7 +386,7 @@ private struct TopologyPacketLossMomentaryControl: View {
     }
 }
 
-private struct TopologyPacketLossMomentaryButtonStyle: ButtonStyle {
+struct TopologyPacketLossMomentaryButtonStyle: ButtonStyle {
     let isEnabled: Bool
     let onPressingChanged: (Bool) -> Void
 

@@ -106,12 +106,14 @@ struct LabeledIconButtonStyle: ButtonStyle {
     }
 }
 
-private struct VerticalIconAndTitleLabelStyle: LabelStyle {
+struct VerticalIconAndTitleLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 3) {
             configuration.icon.font(.system(size: 18, weight: .medium))
             configuration.title.font(.system(size: 11, weight: .semibold))
         }
+        .lineLimit(1)
+        .fixedSize()
     }
 }
 

@@ -99,3 +99,5 @@ runtime.app.gnutella
 runtime.cmd.windowTitle
 product.legal.gplV2
 product.legal.gplV3
+modern.menu.exportImage
+modern.toolbar.zoom

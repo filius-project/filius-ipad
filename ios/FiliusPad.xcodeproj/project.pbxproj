@@ -18,10 +18,12 @@
 		A11500000000000000000001 /* TopologyEditorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000005 /* TopologyEditorState.swift */; };
 		A11600000000000000000001 /* TopologyEditorReducerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000006 /* TopologyEditorReducerTests.swift */; };
 		A11700000000000000000001 /* FiliusPadUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000007 /* FiliusPadUITests.swift */; };
+		EFA909157727AC28B497BA57 /* TopologyModernLayoutUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 997C6FD931CB52E6775314A4 /* TopologyModernLayoutUITests.swift */; };
 		A11800000000000000000001 /* TopologyEditorReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000008 /* TopologyEditorReducer.swift */; };
 		A11900000000000000000001 /* TopologyValidationError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000009 /* TopologyValidationError.swift */; };
 		A12000000000000000000001 /* TopologyEditorDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */; };
 		A12100000000000000000001 /* TopologyEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000011 /* TopologyEditorView.swift */; };
+		E8680055B36FB867AA5B34E7 /* TopologyEditorView+ModernShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 086B85A9C64754FB9E4977D7 /* TopologyEditorView+ModernShell.swift */; };
 		0A446A335AA63FD96F889CB1 /* FiliusTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */; };
 		030832B738439ED7CDAAF4D5 /* TopologyRuntimeDeviceSheet+Infrastructure.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */; };
 		2EBC716F306C8C87B12A683A /* TopologyRuntimeDeviceSheet+Desktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */; };
@@ -135,10 +137,12 @@
 		A21200000000000000000005 /* TopologyEditorState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorState.swift; sourceTree = "<group>"; };
 		A21200000000000000000006 /* TopologyEditorReducerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorReducerTests.swift; sourceTree = "<group>"; };
 		A21200000000000000000007 /* FiliusPadUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusPadUITests.swift; sourceTree = "<group>"; };
+		997C6FD931CB52E6775314A4 /* TopologyModernLayoutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyModernLayoutUITests.swift; sourceTree = "<group>"; };
 		A21200000000000000000008 /* TopologyEditorReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorReducer.swift; sourceTree = "<group>"; };
 		A21200000000000000000009 /* TopologyValidationError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyValidationError.swift; sourceTree = "<group>"; };
 		A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorDiagnosticsTests.swift; sourceTree = "<group>"; };
 		A21200000000000000000011 /* TopologyEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorView.swift; sourceTree = "<group>"; };
+		086B85A9C64754FB9E4977D7 /* TopologyEditorView+ModernShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyEditorView+ModernShell.swift"; sourceTree = "<group>"; };
 		311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusTheme.swift; sourceTree = "<group>"; };
 		B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyRuntimeDeviceSheet+Infrastructure.swift"; sourceTree = "<group>"; };
 		3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyRuntimeDeviceSheet+Desktop.swift"; sourceTree = "<group>"; };
@@ -363,6 +367,7 @@
 			isa = PBXGroup;
 			children = (
 				A21200000000000000000007 /* FiliusPadUITests.swift */,
+				997C6FD931CB52E6775314A4 /* TopologyModernLayoutUITests.swift */,
 				C01300000000000000000002 /* TopologyVisualRegressionUITests.swift */,
 				A21200000000000000000017 /* TopologyEditorTouchFlowUITests.swift */,
 				A21200000000000000000018 /* TopologySimulationRuntimeUITests.swift */,
@@ -391,6 +396,7 @@
 			isa = PBXGroup;
 			children = (
 				A21200000000000000000011 /* TopologyEditorView.swift */,
+				086B85A9C64754FB9E4977D7 /* TopologyEditorView+ModernShell.swift */,
 				311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */,
 				B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */,
 				3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */,
@@ -618,6 +624,7 @@
 				A11800000000000000000001 /* TopologyEditorReducer.swift in Sources */,
 				A11900000000000000000001 /* TopologyValidationError.swift in Sources */,
 				A12100000000000000000001 /* TopologyEditorView.swift in Sources */,
+				E8680055B36FB867AA5B34E7 /* TopologyEditorView+ModernShell.swift in Sources */,
 				0A446A335AA63FD96F889CB1 /* FiliusTheme.swift in Sources */,
 				030832B738439ED7CDAAF4D5 /* TopologyRuntimeDeviceSheet+Infrastructure.swift in Sources */,
 				2EBC716F306C8C87B12A683A /* TopologyRuntimeDeviceSheet+Desktop.swift in Sources */,
@@ -681,6 +688,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A11700000000000000000001 /* FiliusPadUITests.swift in Sources */,
+				EFA909157727AC28B497BA57 /* TopologyModernLayoutUITests.swift in Sources */,
 				C01300000000000000000001 /* TopologyVisualRegressionUITests.swift in Sources */,
 				A12700000000000000000001 /* TopologyEditorTouchFlowUITests.swift in Sources */,
 				A12800000000000000000001 /* TopologySimulationRuntimeUITests.swift in Sources */,
