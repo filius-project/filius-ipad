@@ -287,7 +287,6 @@ struct TopologyDesignDeviceConfigurationEditor: View {
                 // Labeled so a filled-in field still says what it is.
                 LabeledContent(FiliusLocalization.t("editor.field.name")) {
                     TextField(FiliusLocalization.t("editor.field.name"), text: $draft.displayName)
-                        .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.words)
                         .accessibilityIdentifier("design.configuration.name")
                 }
@@ -588,7 +587,6 @@ struct TopologyDesignDeviceConfigurationEditor: View {
     private func ipv4Field(_ title: String, text: Binding<String>, identifier: String) -> some View {
         LabeledContent(title) {
             TextField(title, text: text)
-                .multilineTextAlignment(.trailing)
                 .keyboardType(.numbersAndPunctuation)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()

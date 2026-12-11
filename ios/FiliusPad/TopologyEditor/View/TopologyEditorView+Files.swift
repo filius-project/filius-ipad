@@ -112,6 +112,14 @@ extension TopologyEditorView {
             importedState.lastPersistedRevision = importedState.persistenceRevision > 0
                 ? importedState.persistenceRevision - 1
                 : 0
+            if !showsClassicChrome {
+                // The glass toolbar and device palette float over the canvas;
+                // Java-made projects often start at the top-left corner, under them.
+                importedState.viewport = importedState.viewport.keeping(
+                    importedState.graph.nodes.map(\.position),
+                    atOrBeyond: CGPoint(x: 180, y: 160)
+                )
+            }
             filiusSupplementalArchiveEntries = [:]
             filiusOpaqueContent = .empty
             onExternalStateReplacement(importedState)
