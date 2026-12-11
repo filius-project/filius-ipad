@@ -9,14 +9,10 @@ enum TopologyJavaRouteTableColumn: Int, CaseIterable, Equatable, Hashable {
 
     var title: String {
         switch self {
-        case .destination:
-            return "Ziel"
-        case .subnetMask:
-            return "Netzmaske"
-        case .nextGateway:
-            return "Nächstes Gateway"
-        case .interface:
-            return "Über Schnittstelle"
+        case .destination: FiliusLocalization.t("routeTable.column.destination")
+        case .subnetMask: FiliusLocalization.t("routeTable.column.subnetMask")
+        case .nextGateway: FiliusLocalization.t("routeTable.column.nextGateway")
+        case .interface: FiliusLocalization.t("routeTable.column.interface")
         }
     }
 }

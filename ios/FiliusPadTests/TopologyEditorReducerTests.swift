@@ -202,7 +202,7 @@ final class TopologyEditorReducerTests: XCTestCase {
     func testPlacedNodesReceivePersistentJavaDisplayNames() {
         var state = TopologyEditorState()
         let kinds: [TopologyNodeKind] = [.pc, .notebook, .networkSwitch, .router, .gateway]
-        let expectedNames = ["Rechner", "Notebook", "Switch", "Vermittlungsrechner", "Gateway"]
+        let expectedNames = kinds.map(TopologyNode.defaultDisplayName(for:))
 
         for (index, kind) in kinds.enumerated() {
             _ = addNode(kind: kind, at: CGPoint(x: CGFloat(index * 20), y: 20), to: &state)

@@ -1007,3 +1007,10 @@
 "packet.highlight.showOnNetwork" = "Show on network";
 "runtime.command.stop" = "Stop command";
 "runtime.command.busy" = "A command is still running. Press Ctrl+C or the stop button to interrupt it.";
+"routeTable.column.destination" = "Destination";
+"routeTable.column.subnetMask" = "Netmask";
+"routeTable.column.nextGateway" = "Next gateway";
+"routeTable.column.interface" = "Via interface";
+"design.port.role.configurable" = "Configurable";
+"design.port.role.localNetwork" = "Local network";
+"design.port.role.networkPort" = "Network port";

@@ -1007,3 +1007,10 @@
 "packet.highlight.showOnNetwork" = "Im Netzwerk zeigen";
 "runtime.command.stop" = "Befehl abbrechen";
 "runtime.command.busy" = "Ein Befehl läuft noch. Mit Strg+C oder der Stopp-Taste abbrechen.";
+"routeTable.column.destination" = "Ziel";
+"routeTable.column.subnetMask" = "Netzmaske";
+"routeTable.column.nextGateway" = "Nächstes Gateway";
+"routeTable.column.interface" = "Über Schnittstelle";
+"design.port.role.configurable" = "Konfigurierbar";
+"design.port.role.localNetwork" = "Lokales Netz";
+"design.port.role.networkPort" = "Netzwerkanschluss";

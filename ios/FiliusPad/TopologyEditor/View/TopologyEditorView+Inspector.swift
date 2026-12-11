@@ -237,14 +237,14 @@ extension TopologyEditorView {
             if node.kind == .gateway {
                 role = index == 0 ? "WAN" : "LAN"
             } else if node.kind == .router {
-                role = "Konfigurierbar"
+                role = FiliusLocalization.t("design.port.role.configurable")
             } else if node.kind == .remoteLink {
-                role = "Lokales Netz"
+                role = FiliusLocalization.t("design.port.role.localNetwork")
             } else {
-                role = "Netzwerkanschluss"
+                role = FiliusLocalization.t("design.port.role.networkPort")
             }
 
-            var connectionDescription = "Nicht verbunden"
+            var connectionDescription = FiliusLocalization.t("runtime.remote.notConnected")
             if let connectedLink {
                 let peerNodeID = connectedLink.sourceNodeID == node.id
                     ? connectedLink.targetNodeID

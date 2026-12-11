@@ -34,7 +34,7 @@ struct TopologyConnectionPortPickerSheet: View {
                     }
                 }
             }
-            .navigationTitle(isSourceSelection ? "Quellanschluss" : "Zielanschluss")
+            .navigationTitle(FiliusLocalization.t(isSourceSelection ? "ui.1d6129e131f3" : "ui.052fb67185d7"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

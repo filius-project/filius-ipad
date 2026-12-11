@@ -634,7 +634,7 @@ struct TopologyEditorView: View {
                 )
             }
 
-            Text(state.simulationPhase == .running ? "Aktionsmodus" : "Entwurfsmodus")
+            Text(FiliusLocalization.t(state.simulationPhase == .running ? "ui.16deaad00862" : "ui.41ecdc4dbc9b"))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Color.black.opacity(0.72))
                 .padding(.trailing, 14)
