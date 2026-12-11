@@ -22,6 +22,13 @@
 		A11900000000000000000001 /* TopologyValidationError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000009 /* TopologyValidationError.swift */; };
 		A12000000000000000000001 /* TopologyEditorDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */; };
 		A12100000000000000000001 /* TopologyEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000011 /* TopologyEditorView.swift */; };
+		F5AF7C64F906017E0442818B /* RuntimeDesktopViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829ACC57B04A9ABD853C062F /* RuntimeDesktopViews.swift */; };
+		0AAAE79FD1096BFD03A351BA /* RuntimeHTMLWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6286B45DD0A37EC9C3846FAD /* RuntimeHTMLWebView.swift */; };
+		046ECBBBD6047E1A92DAFD93 /* TopologyConnectionPortPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C4AAFDE6D224485044FB42F /* TopologyConnectionPortPickerSheet.swift */; };
+		9A684C0CE11973D686FD955B /* TopologyDataExchangeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069A46F86EE7AEB2D1A81410 /* TopologyDataExchangeViews.swift */; };
+		6C2C70923011B719B34C26D6 /* TopologyDesignDeviceConfigurationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3AB6244614E811BB0FBCBC7 /* TopologyDesignDeviceConfigurationEditor.swift */; };
+		80BB3EBB2C5F87F9198A69FB /* TopologyGatewayConfigurationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 082C65A81025E0B309FFFC83 /* TopologyGatewayConfigurationViews.swift */; };
+		1EE1BBE9FE163D807045D3EC /* TopologyProjectFileSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4013D22BC73C263BEA8927 /* TopologyProjectFileSupport.swift */; };
 		A12200000000000000000001 /* TopologyCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000012 /* TopologyCanvasView.swift */; };
 		A12300000000000000000001 /* TopologyPaletteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000013 /* TopologyPaletteView.swift */; };
 		A12400000000000000000001 /* ViewportTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000014 /* ViewportTransform.swift */; };
@@ -120,6 +127,13 @@
 		A21200000000000000000009 /* TopologyValidationError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyValidationError.swift; sourceTree = "<group>"; };
 		A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorDiagnosticsTests.swift; sourceTree = "<group>"; };
 		A21200000000000000000011 /* TopologyEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorView.swift; sourceTree = "<group>"; };
+		829ACC57B04A9ABD853C062F /* RuntimeDesktopViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeDesktopViews.swift; sourceTree = "<group>"; };
+		6286B45DD0A37EC9C3846FAD /* RuntimeHTMLWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeHTMLWebView.swift; sourceTree = "<group>"; };
+		4C4AAFDE6D224485044FB42F /* TopologyConnectionPortPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyConnectionPortPickerSheet.swift; sourceTree = "<group>"; };
+		069A46F86EE7AEB2D1A81410 /* TopologyDataExchangeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyDataExchangeViews.swift; sourceTree = "<group>"; };
+		D3AB6244614E811BB0FBCBC7 /* TopologyDesignDeviceConfigurationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyDesignDeviceConfigurationEditor.swift; sourceTree = "<group>"; };
+		082C65A81025E0B309FFFC83 /* TopologyGatewayConfigurationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyGatewayConfigurationViews.swift; sourceTree = "<group>"; };
+		0A4013D22BC73C263BEA8927 /* TopologyProjectFileSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyProjectFileSupport.swift; sourceTree = "<group>"; };
 		A21200000000000000000012 /* TopologyCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyCanvasView.swift; sourceTree = "<group>"; };
 		A21200000000000000000013 /* TopologyPaletteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyPaletteView.swift; sourceTree = "<group>"; };
 		A21200000000000000000014 /* ViewportTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewportTransform.swift; sourceTree = "<group>"; };
@@ -353,6 +367,13 @@
 			isa = PBXGroup;
 			children = (
 				A21200000000000000000011 /* TopologyEditorView.swift */,
+				829ACC57B04A9ABD853C062F /* RuntimeDesktopViews.swift */,
+				6286B45DD0A37EC9C3846FAD /* RuntimeHTMLWebView.swift */,
+				4C4AAFDE6D224485044FB42F /* TopologyConnectionPortPickerSheet.swift */,
+				069A46F86EE7AEB2D1A81410 /* TopologyDataExchangeViews.swift */,
+				D3AB6244614E811BB0FBCBC7 /* TopologyDesignDeviceConfigurationEditor.swift */,
+				082C65A81025E0B309FFFC83 /* TopologyGatewayConfigurationViews.swift */,
+				0A4013D22BC73C263BEA8927 /* TopologyProjectFileSupport.swift */,
 				A21200000000000000000055 /* TopologyEditorUndoCoordinator.swift */,
 				A21200000000000000000012 /* TopologyCanvasView.swift */,
 				A21200000000000000000013 /* TopologyPaletteView.swift */,
@@ -561,6 +582,13 @@
 				A11800000000000000000001 /* TopologyEditorReducer.swift in Sources */,
 				A11900000000000000000001 /* TopologyValidationError.swift in Sources */,
 				A12100000000000000000001 /* TopologyEditorView.swift in Sources */,
+				F5AF7C64F906017E0442818B /* RuntimeDesktopViews.swift in Sources */,
+				0AAAE79FD1096BFD03A351BA /* RuntimeHTMLWebView.swift in Sources */,
+				046ECBBBD6047E1A92DAFD93 /* TopologyConnectionPortPickerSheet.swift in Sources */,
+				9A684C0CE11973D686FD955B /* TopologyDataExchangeViews.swift in Sources */,
+				6C2C70923011B719B34C26D6 /* TopologyDesignDeviceConfigurationEditor.swift in Sources */,
+				80BB3EBB2C5F87F9198A69FB /* TopologyGatewayConfigurationViews.swift in Sources */,
+				1EE1BBE9FE163D807045D3EC /* TopologyProjectFileSupport.swift in Sources */,
 				A16600000000000000000001 /* TopologyEditorUndoCoordinator.swift in Sources */,
 				A12200000000000000000001 /* TopologyCanvasView.swift in Sources */,
 				A12300000000000000000001 /* TopologyPaletteView.swift in Sources */,

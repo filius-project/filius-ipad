@@ -259,7 +259,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--swift-source",
         type=Path,
-        default=Path("ios/FiliusPad/TopologyEditor/View/TopologyEditorView.swift"),
+        default=Path("ios/FiliusPad/TopologyEditor/View/TopologyProjectFileSupport.swift"),
     )
     parser.add_argument(
         "--test-source",
