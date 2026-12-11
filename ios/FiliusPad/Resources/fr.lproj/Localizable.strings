@@ -976,3 +976,13 @@
 "project.replace.confirmNew" = "Remplacer par un nouveau projet";
 "project.replace.exportFirst" = "Enregistrer d’abord le projet actuel";
 "project.replace.cancel" = "Annuler";
+"menu.resetSimulation" = "Réinitialiser la simulation";
+"runtime.sat.age" = "âge %@ s";
+"packet.filter.placeholder" = "Rechercher ou filtrer, p. ex. tcp 192.168.0.2:49152 <-> 192.168.0.3:80";
+"packet.filter.label" = "Filtre de paquets";
+"packet.filter.active" = "Filtre actif";
+"packet.filter.clear" = "Effacer le filtre";
+"packet.filter.count" = "%1$ld sur %2$ld affichés";
+"packet.filter.invalid" = "Filtre de connexion non valide. Exemple : udp 192.168.0.2 <-> 192.168.0.10:53";
+"packet.filter.connection" = "Filtrer cette connexion";
+"packet.highlight.showOnNetwork" = "Afficher sur le réseau";

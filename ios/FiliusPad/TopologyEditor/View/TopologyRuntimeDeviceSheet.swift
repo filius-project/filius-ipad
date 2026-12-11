@@ -3437,7 +3437,7 @@ struct TopologyRuntimeDeviceSheet: View {
                         HStack {
                             Text(FiliusLocalization.t("runtime.port", entry.portLabel))
                             Spacer()
-                            Text(FiliusLocalization.t("runtime.updated", String(entry.updatedAtMilliseconds)))
+                            Text(FiliusLocalization.t("runtime.sat.age", String(entry.ageMilliseconds / 1_000)))
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -5240,6 +5240,7 @@ private struct TopologyLayeredExchangeWindow: View {
     @State private var showsApplication = true
     @State private var autoscroll = true
     @State private var presentedLayerPath: TopologyPresentedLayerPath?
+    @State private var filterText = ""
 
     init(
         tabs: [TopologyPacketCaptureTab],
@@ -5335,6 +5336,7 @@ private struct TopologyLayeredExchangeWindow: View {
                     exportButton
                     resetButton
                 }
+                connectionFilterField
             }
             .padding(8)
             .background(Color(uiColor: .systemBackground))
@@ -5363,6 +5365,108 @@ private struct TopologyLayeredExchangeWindow: View {
             .padding(.horizontal, 8)
             .frame(height: 38)
             .background(Color(uiColor: .systemBackground))
+            connectionFilterField
+                .padding(.horizontal, 8)
+                .padding(.bottom, 6)
+                .background(Color(uiColor: .systemBackground))
+        }
+    }
+
+    private var connectionQuery: TopologyPacketConnectionQuery {
+        TopologyPacketConnectionQuery.parse(filterText)
+    }
+
+    private var connectionSummaries: [UInt64: TopologyPacketConnectionSummary] {
+        TopologyPacketConnectionFilter.summaries(for: rows)
+    }
+
+    /// Summary for the packet of one row only, so per-row actions stay cheap with large captures.
+    private func rowConnectionSummaries(for row: TopologyPacketMessageRow) -> [UInt64: TopologyPacketConnectionSummary] {
+        guard let packetIdentity = row.trace.packetIdentity else { return [:] }
+        return TopologyPacketConnectionFilter.summaries(
+            for: rows.filter { $0.trace.packetIdentity == packetIdentity }
+        )
+    }
+
+    private var connectionFilterField: some View {
+        let query = connectionQuery
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                if query.isActive {
+                    Image(systemName: "line.3.horizontal.decrease.circle.fill")
+                        .foregroundStyle(Color.orange)
+                        .accessibilityLabel(FiliusLocalization.t("packet.filter.active"))
+                        .accessibilityIdentifier("runtime.packet-exchange.filter.active")
+                }
+                TextField(
+                    FiliusLocalization.t("packet.filter.placeholder"),
+                    text: $filterText
+                )
+                .textFieldStyle(.roundedBorder)
+                .font(.caption.monospaced())
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityLabel(FiliusLocalization.t("packet.filter.label"))
+                .accessibilityIdentifier("runtime.packet-exchange.filter.field")
+                if !filterText.isEmpty {
+                    Button {
+                        filterText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(FiliusLocalization.t("packet.filter.clear"))
+                    .accessibilityIdentifier("runtime.packet-exchange.filter.clear")
+                }
+                if query.isActive {
+                    Text(FiliusLocalization.t("packet.filter.count", selectedRows.count, layerFilteredRows.count))
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("runtime.packet-exchange.filter.count")
+                }
+            }
+            if query.isInvalid {
+                Text(FiliusLocalization.t("packet.filter.invalid"))
+                    .font(.caption2)
+                    .foregroundStyle(Color.orange)
+                    .accessibilityIdentifier("runtime.packet-exchange.filter.invalid")
+            }
+        }
+    }
+
+    private func filterConnection(of row: TopologyPacketMessageRow) {
+        guard let text = TopologyPacketConnectionFilter.connectionQueryText(
+            for: row,
+            summaries: rowConnectionSummaries(for: row)
+        ) else { return }
+        filterText = text
+        selectedRowID = row.id
+    }
+
+    private func canFilterConnection(of row: TopologyPacketMessageRow) -> Bool {
+        TopologyPacketConnectionFilter.connectionQueryText(for: row, summaries: rowConnectionSummaries(for: row)) != nil
+    }
+
+    private func showOnNetwork(_ row: TopologyPacketMessageRow) {
+        let path = packetLayerPath(row.exchangeIdentity, false)
+        let endpoints = TopologyFramePathHighlight.cableEndpoints(in: path.steps)
+        TopologyCableHighlightCenter.shared.show(endpoints, revealNetwork: true)
+    }
+
+    @ViewBuilder
+    private func rowContextMenu(_ row: TopologyPacketMessageRow) -> some View {
+        if canFilterConnection(of: row) {
+            Button {
+                filterConnection(of: row)
+            } label: {
+                Label(FiliusLocalization.t("packet.filter.connection"), systemImage: "line.3.horizontal.decrease.circle")
+            }
+        }
+        Button {
+            showOnNetwork(row)
+        } label: {
+            Label(FiliusLocalization.t("packet.highlight.showOnNetwork"), systemImage: "point.3.connected.trianglepath.dotted")
         }
     }
 
@@ -5427,6 +5531,18 @@ private struct TopologyLayeredExchangeWindow: View {
     }
 
     private var selectedRows: [TopologyPacketMessageRow] {
+        let query = connectionQuery
+        guard case .connection = query else {
+            return TopologyPacketConnectionFilter.filter(layerFilteredRows, query: query, summaries: [:])
+        }
+        return TopologyPacketConnectionFilter.filter(
+            layerFilteredRows,
+            query: query,
+            summaries: connectionSummaries
+        )
+    }
+
+    private var layerFilteredRows: [TopologyPacketMessageRow] {
         rows.filter { row in
             guard row.trace.interfaceID == selectedInterfaceID else { return false }
             switch row.trace.layer {
@@ -5454,6 +5570,8 @@ private struct TopologyLayeredExchangeWindow: View {
                                 packetRow(row)
                             }
                             .buttonStyle(.plain)
+                            .simultaneousGesture(TapGesture(count: 2).onEnded { filterConnection(of: row) })
+                            .contextMenu { rowContextMenu(row) }
                             .id(row.id)
                             .accessibilityIdentifier("runtime.packet-exchange.row.\(row.id)")
                         }
@@ -5480,6 +5598,8 @@ private struct TopologyLayeredExchangeWindow: View {
                     compactPacketRow(row)
                 }
                 .buttonStyle(.plain)
+                .simultaneousGesture(TapGesture(count: 2).onEnded { filterConnection(of: row) })
+                .contextMenu { rowContextMenu(row) }
                 .listRowInsets(EdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 10))
                 .listRowBackground(
                     selectedRowID == row.id
@@ -5607,6 +5727,20 @@ private struct TopologyLayeredExchangeWindow: View {
                             path: packetLayerPath(row.exchangeIdentity, false)
                         )
                     }
+                }
+                .font(.caption2)
+                .buttonStyle(.bordered)
+                HStack {
+                    if canFilterConnection(of: row) {
+                        Button(FiliusLocalization.t("packet.filter.connection")) {
+                            filterConnection(of: row)
+                        }
+                        .accessibilityIdentifier("runtime.packet-exchange.filter.connection")
+                    }
+                    Button(FiliusLocalization.t("packet.highlight.showOnNetwork")) {
+                        showOnNetwork(row)
+                    }
+                    .accessibilityIdentifier("runtime.packet-exchange.show-on-network")
                 }
                 .font(.caption2)
                 .buttonStyle(.bordered)

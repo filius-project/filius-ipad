@@ -89,6 +89,7 @@ struct TopologyEditorView: View {
     @State private var isShowingGuidedTour = false
     @StateObject private var undoCoordinator = TopologyEditorUndoCoordinator()
     @StateObject private var lanRemoteLinkController = TopologyRemoteLinkLANController()
+    @ObservedObject private var cableHighlights = TopologyCableHighlightCenter.shared
 
     private let canvasWorldBounds = CGRect(x: -10_000, y: -10_000, width: 20_000, height: 20_000)
 
@@ -147,6 +148,12 @@ struct TopologyEditorView: View {
         }
         .onChange(of: stateReplacementGeneration, handleStateReplacement)
         .onChange(of: scenePhase) { _, _ in reconcileLANRemoteLinks() }
+        .onChange(of: cableHighlights.revealRequestCount) { _, _ in
+            // "Show on network" in the packet view closes the device view so the canvas highlight is visible.
+            if state.openedRuntimeDeviceID != nil {
+                send(.closeRuntimeDevice)
+            }
+        }
         .onChange(of: appPreferences.experimentalProtocolApplicationsEnabled) { _, enabled in
             if !enabled {
                 isShowingProtocolApplicationBuilder = false
@@ -1781,6 +1788,12 @@ struct TopologyEditorView: View {
         send(.stopSimulation)
     }
 
+    private func handleResetSimulation() {
+        send(.setSimulationSpeed(percent: appPreferences.simulationSpeed.percent))
+        send(.setDetailedProtocolBehavior(enabled: appPreferences.detailedProtocolBehaviorEnabled))
+        send(.resetSimulation)
+    }
+
     private func handlePaletteDragPrepared(_ kind: TopologyNodeKind) {
         guard state.simulationPhase == .stopped, state.workspaceMode == .design else {
             return
@@ -2170,6 +2183,7 @@ struct TopologyEditorView: View {
             onEnterDesign: { send(.setWorkspaceMode(mode: .design)) },
             onStartSimulation: handleStartSimulation,
             onStopSimulation: handleStopSimulation,
+            onResetSimulation: handleResetSimulation,
             onShowProtocolApplicationBuilder: {
                 guard appPreferences.experimentalProtocolApplicationsEnabled else { return }
                 isShowingProtocolApplicationBuilder = true

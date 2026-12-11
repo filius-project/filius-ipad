@@ -72,6 +72,8 @@
 		A16900000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A22000000000000000000002 /* InfoPlist.strings */; };
 		A17000000000000000000001 /* TopologyDNSResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000058 /* TopologyDNSResolver.swift */; };
 		A17100000000000000000001 /* TopologyDNSResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000059 /* TopologyDNSResolverTests.swift */; };
+		A17200000000000000000001 /* TopologyPacketConnectionQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000F01 /* TopologyPacketConnectionQuery.swift */; };
+		A17300000000000000000001 /* TopologyPacketConnectionQueryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000F02 /* TopologyPacketConnectionQueryTests.swift */; };
 		A24000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A23000000000000000000001 /* Assets.xcassets */; };
 		C01300000000000000000001 /* TopologyVisualRegressionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01300000000000000000002 /* TopologyVisualRegressionUITests.swift */; };
 		C0F100000000000000000003 /* FiliusProjectDocumentTypeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0F100000000000000000002 /* FiliusProjectDocumentTypeTests.swift */; };
@@ -166,6 +168,8 @@
 		A21200000000000000000057 /* TopologyRemoteLinkLANController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyRemoteLinkLANController.swift; sourceTree = "<group>"; };
 		A21200000000000000000058 /* TopologyDNSResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyDNSResolver.swift; sourceTree = "<group>"; };
 		A21200000000000000000059 /* TopologyDNSResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyDNSResolverTests.swift; sourceTree = "<group>"; };
+		A21200000000000000000F01 /* TopologyPacketConnectionQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyPacketConnectionQuery.swift; sourceTree = "<group>"; };
+		A21200000000000000000F02 /* TopologyPacketConnectionQueryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyPacketConnectionQueryTests.swift; sourceTree = "<group>"; };
 		A21300000000000000000001 /* FiliusPad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiliusPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A21300000000000000000002 /* FiliusPadTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiliusPadTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A21300000000000000000003 /* FiliusPadUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiliusPadUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -280,6 +284,7 @@
 				D90800000000000000000001 /* TopologyRuntimeWebAdministration.swift */,
 				A21200000000000000000005 /* TopologyEditorState.swift */,
 				A21200000000000000000058 /* TopologyDNSResolver.swift */,
+				A21200000000000000000F01 /* TopologyPacketConnectionQuery.swift */,
 				A21200000000000000000056 /* TopologyRemoteLinkWireProtocol.swift */,
 				A21200000000000000000057 /* TopologyRemoteLinkLANController.swift */,
 				A21200000000000000000038 /* TopologyVirtualFileSystem.swift */,
@@ -311,6 +316,7 @@
 				D90900000000000000000001 /* TopologyRuntimeWebVirtualHostsTests.swift */,
 				D90A00000000000000000001 /* TopologyRuntimeWebAdministrationTests.swift */,
 				A21200000000000000000059 /* TopologyDNSResolverTests.swift */,
+				A21200000000000000000F02 /* TopologyPacketConnectionQueryTests.swift */,
 			);
 			path = FiliusPadTests;
 			sourceTree = "<group>";
@@ -541,6 +547,7 @@
 				D80800000000000000000001 /* TopologyRuntimeWebAdministration.swift in Sources */,
 				A11500000000000000000001 /* TopologyEditorState.swift in Sources */,
 				A17000000000000000000001 /* TopologyDNSResolver.swift in Sources */,
+				A17200000000000000000001 /* TopologyPacketConnectionQuery.swift in Sources */,
 				A16700000000000000000001 /* TopologyRemoteLinkWireProtocol.swift in Sources */,
 				A16800000000000000000001 /* TopologyRemoteLinkLANController.swift in Sources */,
 				A14800000000000000000001 /* TopologyVirtualFileSystem.swift in Sources */,
@@ -589,6 +596,7 @@
 				D80900000000000000000001 /* TopologyRuntimeWebVirtualHostsTests.swift in Sources */,
 				D80A00000000000000000001 /* TopologyRuntimeWebAdministrationTests.swift in Sources */,
 				A17100000000000000000001 /* TopologyDNSResolverTests.swift in Sources */,
+				A17300000000000000000001 /* TopologyPacketConnectionQueryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

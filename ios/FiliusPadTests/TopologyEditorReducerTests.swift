@@ -2243,6 +2243,42 @@ final class TopologyEditorReducerTests: XCTestCase {
         XCTAssertTrue(consoleLines.last?.hasPrefix("rtt min/avg/max/mdev = ") == true)
     }
 
+    func testResetSimulationKeepsConfigurationAndClearsRuntimeState() {
+        var state = TopologyEditorState()
+
+        let sourceNodeID = addNode(kind: .pc, at: CGPoint(x: 30, y: 30), to: &state)
+        let targetNodeID = addNode(kind: .pc, at: CGPoint(x: 280, y: 30), to: &state)
+        connect(sourceNodeID, targetNodeID, state: &state)
+        saveRuntimeIP(nodeID: sourceNodeID, ipAddress: "192.168.0.10", subnetMask: "255.255.255.0", state: &state)
+        saveRuntimeIP(nodeID: targetNodeID, ipAddress: "192.168.0.20", subnetMask: "255.255.255.0", state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .resetSimulation)
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .simulationResetIgnoredWhileStopped)
+        XCTAssertEqual(state.simulationPhase, .stopped)
+
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastPingEvent?.code, .pingSucceeded)
+        XCTAssertFalse(state.networkRuntime.arpCacheEntries(nodeID: sourceNodeID).isEmpty)
+        XCTAssertFalse(state.networkRuntime.state.packetTraces.isEmpty)
+        XCTAssertFalse((state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []).isEmpty)
+        let configurationBeforeReset = state.runtimeDeviceConfigurations
+        let linkCountBeforeReset = state.graph.links.count
+
+        TopologyEditorReducer.reduce(state: &state, action: .resetSimulation)
+
+        XCTAssertEqual(state.simulationPhase, .running)
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .simulationReset)
+        XCTAssertEqual(state.runtimeDeviceConfigurations, configurationBeforeReset)
+        XCTAssertEqual(state.graph.links.count, linkCountBeforeReset)
+        XCTAssertTrue(state.networkRuntime.arpCacheEntries(nodeID: sourceNodeID).isEmpty)
+        XCTAssertTrue(state.networkRuntime.state.packetTraces.isEmpty)
+        XCTAssertTrue((state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []).isEmpty)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastPingEvent?.code, .pingSucceeded)
+    }
+
     func testExecutePingSucceedsAcrossDirectPCToNotebookCable() {
         var state = TopologyEditorState()
 

@@ -25,6 +25,7 @@ struct TopologyCanvasView: View {
     @State private var marqueeCurrent: CGPoint?
     @State private var draggingNodeID: UUID?
     @State private var magnification: CGFloat = 1
+    @ObservedObject private var cableHighlights = TopologyCableHighlightCenter.shared
 
     var body: some View {
         GeometryReader { proxy in
@@ -37,6 +38,8 @@ struct TopologyCanvasView: View {
                     linkLayer
                         .accessibilityIdentifier("canvas.linkLayer")
 
+                    cableHighlightLayer
+
                     nodeLayer
                         .accessibilityIdentifier("canvas.nodeLayer")
 
@@ -48,6 +51,8 @@ struct TopologyCanvasView: View {
 
                     linkLayer
                         .accessibilityIdentifier("canvas.linkLayer")
+
+                    cableHighlightLayer
 
                     nodeLayer
                         .accessibilityIdentifier("canvas.nodeLayer")
@@ -151,6 +156,46 @@ struct TopologyCanvasView: View {
                         .accessibilityIdentifier("canvas.link.\(link.id.uuidString)")
                 }
             }
+        }
+    }
+
+    /// Amber pulse on the cables that the frame selected in the packet view crossed.
+    @ViewBuilder
+    private var cableHighlightLayer: some View {
+        let highlightedLinkIDs = TopologyFramePathHighlight.linkIDs(
+            endpoints: cableHighlights.endpoints,
+            links: state.graph.links
+        )
+        if !highlightedLinkIDs.isEmpty {
+            let highlightedLinks = state.graph.links.filter { highlightedLinkIDs.contains($0.id) }
+            let parallelCableOffsets = TopologyLink.parallelCableOffsets(for: state.graph.links)
+            let positionsByNodeID = Dictionary(
+                state.graph.nodes.map { ($0.id, $0.position) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            TimelineView(.animation) { context in
+                let seconds = context.date.timeIntervalSinceReferenceDate
+                let pulse = 0.45 + 0.55 * (sin(seconds * 2 * Double.pi * 2) + 1) / 2
+                ZStack {
+                    ForEach(highlightedLinks) { link in
+                        if let source = positionsByNodeID[link.sourceNodeID],
+                           let target = positionsByNodeID[link.targetNodeID] {
+                            javaCablePath(
+                                from: source,
+                                to: target,
+                                controlOffset: parallelCableOffsets[link.id, default: 0]
+                            )
+                            .stroke(
+                                Color(red: 1.0, green: 0.62, blue: 0.0).opacity(pulse),
+                                style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round)
+                            )
+                        }
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityIdentifier("canvas.cableHighlight")
         }
     }
 

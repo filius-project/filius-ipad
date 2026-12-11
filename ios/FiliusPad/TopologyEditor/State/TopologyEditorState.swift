@@ -22,6 +22,8 @@ enum TopologyRuntimeEventCode: String, Equatable {
     case simulationStartIgnoredAlreadyRunning
     case simulationStopped
     case simulationStopIgnoredAlreadyStopped
+    case simulationReset
+    case simulationResetIgnoredWhileStopped
     case simulationTickAdvanced
     case simulationTickIgnoredWhileStopped
     case simulationSpeedChanged
@@ -1688,6 +1690,7 @@ enum TopologyEditorAction: Equatable {
     case completeConnection(nodeID: UUID?, portID: UUID?)
     case startSimulation
     case stopSimulation
+    case resetSimulation
     case setSimulationSpeed(percent: Int?)
     case setGlobalPacketLoss(enabled: Bool?)
     case setDetailedProtocolBehavior(enabled: Bool?)

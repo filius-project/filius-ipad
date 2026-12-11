@@ -862,6 +862,25 @@ enum TopologyEditorReducer {
             stopSimulationRuntime(state: &state)
             recordRuntimeEvent(state: &state, code: .simulationStopped)
 
+        case .resetSimulation:
+            guard state.simulationPhase == .running else {
+                recordRuntimeEvent(state: &state, code: .simulationResetIgnoredWhileStopped)
+                return
+            }
+            // Restart with the current topology and configuration. Runtime state (ARP, MAC tables,
+            // NAT, connections, pending packets, captures) and terminal output start fresh;
+            // project data such as files and installed software is untouched.
+            let openedDeviceID = state.openedRuntimeDeviceID
+            stopSimulationRuntime(state: &state)
+            state.runtimeConsoleEntriesByNodeID.removeAll()
+            reduce(state: &state, action: .startSimulation)
+            guard state.simulationPhase == .running else { return }
+            if let openedDeviceID, state.graph.containsNode(id: openedDeviceID) {
+                state.openedRuntimeDeviceID = openedDeviceID
+            }
+            state.lastAction = TopologyEditorAction.resetSimulation.debugName
+            recordRuntimeEvent(state: &state, code: .simulationReset)
+
         case let .simulationTick(step):
             guard let step, step > 0 else {
                 setMalformedRuntimePayload(
@@ -6195,12 +6214,27 @@ enum TopologyEditorReducer {
         filterIPAddress: String?
     ) {
         guard requireNetworkInspectionSimulation(state: &state, sourceNodeID: sourceNodeID, command: "arp") else { return }
+        state.networkRuntime.removeExpiredARPCacheEntries(nodeID: sourceNodeID)
         let entries = state.networkRuntime.arpCacheEntries(nodeID: sourceNodeID).filter {
             filterIPAddress == nil || $0.ipAddress == filterIPAddress
         }
-        appendConsoleLine(state: &state, nodeID: sourceNodeID, line: "Internet Address       Physical Address")
+        let showsAge = state.networkRuntime.state.detailedProtocolBehaviorEnabled
+        appendConsoleLine(
+            state: &state,
+            nodeID: sourceNodeID,
+            line: showsAge
+                ? "Internet Address       Physical Address       Age"
+                : "Internet Address       Physical Address"
+        )
         for entry in entries {
-            appendConsoleLine(state: &state, nodeID: sourceNodeID, line: "\(entry.ipAddress) \(entry.macAddress)")
+            let line: String
+            if showsAge {
+                let ageSeconds = state.networkRuntime.elapsedMilliseconds(since: entry.updatedAtMilliseconds) / 1_000
+                line = "\(entry.ipAddress) \(entry.macAddress) \(ageSeconds)s"
+            } else {
+                line = "\(entry.ipAddress) \(entry.macAddress)"
+            }
+            appendConsoleLine(state: &state, nodeID: sourceNodeID, line: line)
         }
         if entries.isEmpty { appendConsoleLine(state: &state, nodeID: sourceNodeID, line: "(no ARP entries)") }
         completeNetworkInspectionCommand(state: &state, sourceNodeID: sourceNodeID, command: "arp", detail: "entries=\(entries.count);filter=\(filterIPAddress ?? "all")")
@@ -8234,6 +8268,8 @@ private extension TopologyEditorAction {
             return "startSimulation"
         case .stopSimulation:
             return "stopSimulation"
+        case .resetSimulation:
+            return "resetSimulation"
         case .setSimulationSpeed:
             return "setSimulationSpeed"
         case .setGlobalPacketLoss:

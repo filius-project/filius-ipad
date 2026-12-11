@@ -449,6 +449,8 @@ struct TopologySwitchSATEntry: Identifiable, Equatable {
     let portID: UUID
     let portLabel: String
     let updatedAtMilliseconds: UInt64
+    /// Simulated time since the entry was last learned.
+    var ageMilliseconds: UInt64 = 0
 
     var id: String { macAddress }
 }
@@ -1364,6 +1366,7 @@ extension TopologyNetworkRuntimeEngine {
         if let localInterface = interfaces.first(where: { $0.ipAddress == targetIPAddress }) {
             return localInterface.macAddress
         }
+        removeARPCacheEntryIfExpired(nodeID: nodeID, ipAddress: targetIPAddress)
         if let cached = state.arpCachesByNodeID[nodeID]?[targetIPAddress] { return cached.macAddress }
 
         let selectedInterface: TopologyRuntimeNetworkInterface?
@@ -2546,7 +2549,8 @@ extension TopologyNetworkRuntimeEngine {
                 macAddress: macAddress,
                 portID: portID,
                 portLabel: labelsByPortID[portID] ?? "?",
-                updatedAtMilliseconds: updatedAtByMAC[macAddress] ?? 0
+                updatedAtMilliseconds: updatedAtByMAC[macAddress] ?? 0,
+                ageMilliseconds: elapsedMilliseconds(since: updatedAtByMAC[macAddress] ?? 0)
             )
         }.sorted { lhs, rhs in
             if lhs.macAddress == rhs.macAddress { return lhs.portID.uuidString < rhs.portID.uuidString }
@@ -7242,12 +7246,40 @@ struct TopologyNetworkRuntimeCompatibilityRouteResolver {
 // MARK: - Packet capture and Java message/layer viewer projections
 
 extension TopologyNetworkRuntimeEngine {
-    func arpCacheEntries(nodeID: UUID) -> [TopologyRuntimeARPCacheEntry] {
-        (state.arpCachesByNodeID[nodeID] ?? [:]).values.sorted { lhs, rhs in
-            lhs.ipAddress == rhs.ipAddress
-                ? lhs.macAddress < rhs.macAddress
-                : lhs.ipAddress < rhs.ipAddress
+    /// ARP entries expire this long after they were last learned, when detailed protocol behavior is on.
+    /// Lookups never refresh an entry; only received ARP traffic does.
+    static let arpEntryLifetimeMilliseconds: UInt64 = 600_000
+
+    func elapsedMilliseconds(since timeMilliseconds: UInt64) -> UInt64 {
+        state.currentTimeMilliseconds >= timeMilliseconds ? state.currentTimeMilliseconds - timeMilliseconds : 0
+    }
+
+    func isARPCacheEntryExpired(_ entry: TopologyRuntimeARPCacheEntry) -> Bool {
+        guard state.detailedProtocolBehaviorEnabled else { return false }
+        return elapsedMilliseconds(since: entry.updatedAtMilliseconds) >= Self.arpEntryLifetimeMilliseconds
+    }
+
+    mutating func removeARPCacheEntryIfExpired(nodeID: UUID, ipAddress: String) {
+        guard let entry = state.arpCachesByNodeID[nodeID]?[ipAddress], isARPCacheEntryExpired(entry) else { return }
+        removeARPCacheEntry(nodeID: nodeID, ipAddress: ipAddress)
+    }
+
+    /// Removes expired entries of one node. Called whenever the table is read for display.
+    mutating func removeExpiredARPCacheEntries(nodeID: UUID) {
+        guard let entries = state.arpCachesByNodeID[nodeID] else { return }
+        for entry in entries.values where isARPCacheEntryExpired(entry) {
+            removeARPCacheEntry(nodeID: nodeID, ipAddress: entry.ipAddress)
         }
+    }
+
+    func arpCacheEntries(nodeID: UUID) -> [TopologyRuntimeARPCacheEntry] {
+        (state.arpCachesByNodeID[nodeID] ?? [:]).values
+            .filter { !isARPCacheEntryExpired($0) }
+            .sorted { lhs, rhs in
+                lhs.ipAddress == rhs.ipAddress
+                    ? lhs.macAddress < rhs.macAddress
+                    : lhs.ipAddress < rhs.ipAddress
+            }
     }
 
     mutating func removeARPCacheEntry(nodeID: UUID, ipAddress: String) {

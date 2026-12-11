@@ -131,6 +131,7 @@ struct TopologyMainMenuView: View {
     let onEnterDesign: () -> Void
     let onStartSimulation: () -> Void
     let onStopSimulation: () -> Void
+    let onResetSimulation: () -> Void
     let onShowProtocolApplicationBuilder: () -> Void
     let onExportDetailedReport: () -> Void
     let onShowHelp: () -> Void
@@ -172,6 +173,7 @@ struct TopologyMainMenuView: View {
                     simulationPhase == .running ? onStopSimulation() : onEnterDesign()
                 }
                 modeButton(FiliusLocalization.t("menu.simulationMode"), image: "allgemein/aktionsmodus.png", identifier: "runtime.control.start", selected: simulationPhase == .running, enabled: workspaceMode == .design && simulationPhase == .stopped) { onStartSimulation() }
+                resetSimulationButton
                 modeButton(FiliusLocalization.t("menu.documentation"), image: "allgemein/dokumodus.png", identifier: "java.mode.documentation", selected: simulationPhase == .stopped && workspaceMode == .documentation, enabled: simulationPhase == .stopped) { onEnterDocumentation() }
             }
             speedControl
@@ -203,6 +205,7 @@ struct TopologyMainMenuView: View {
             toolbarGroup {
                 compactModeButton(FiliusLocalization.t("menu.designMode"), image: "hammer", identifier: "runtime.control.stop", selected: simulationPhase == .stopped && workspaceMode == .design, enabled: simulationPhase == .running || workspaceMode != .design) { simulationPhase == .running ? onStopSimulation() : onEnterDesign() }
                 compactModeButton(FiliusLocalization.t("menu.simulationMode"), image: "play.fill", identifier: "runtime.control.start", selected: simulationPhase == .running, enabled: workspaceMode == .design && simulationPhase == .stopped) { onStartSimulation() }
+                resetSimulationButton
                 compactModeButton(FiliusLocalization.t("menu.documentation"), image: "pencil", identifier: "java.mode.documentation", selected: simulationPhase == .stopped && workspaceMode == .documentation, enabled: simulationPhase == .stopped) { onEnterDocumentation() }
             }
             speedControl
@@ -305,6 +308,18 @@ struct TopologyMainMenuView: View {
         .disabled(!enabled || isPersistenceBusy)
         .accessibilityIdentifier(identifier)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Restarts the running simulation with the current configuration; only available while it runs.
+    private var resetSimulationButton: some View {
+        compactModeButton(
+            FiliusLocalization.t("menu.resetSimulation"),
+            image: "arrow.counterclockwise",
+            identifier: "runtime.control.reset",
+            selected: false,
+            enabled: simulationPhase == .running,
+            action: onResetSimulation
+        )
     }
 
     private func compactModeButton(_ title: String, image: String, identifier: String, selected: Bool, enabled: Bool = true, action: @escaping () -> Void) -> some View {
