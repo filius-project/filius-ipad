@@ -284,9 +284,13 @@ struct TopologyDesignDeviceConfigurationEditor: View {
     private var configurationForm: some View {
         Form {
             Section(FiliusLocalization.t("ui.945d2bcd535c")) {
-                TextField(FiliusLocalization.t("editor.field.name"), text: $draft.displayName)
-                    .textInputAutocapitalization(.words)
-                    .accessibilityIdentifier("design.configuration.name")
+                // Labeled so a filled-in field still says what it is.
+                LabeledContent(FiliusLocalization.t("editor.field.name")) {
+                    TextField(FiliusLocalization.t("editor.field.name"), text: $draft.displayName)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("design.configuration.name")
+                }
                 LabeledContent(FiliusLocalization.t("ui.edcaf9aaa282"), value: nodeKindLabel)
             }
 
@@ -582,11 +586,14 @@ struct TopologyDesignDeviceConfigurationEditor: View {
 
     @ViewBuilder
     private func ipv4Field(_ title: String, text: Binding<String>, identifier: String) -> some View {
-        TextField(title, text: text)
-            .keyboardType(.numbersAndPunctuation)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .accessibilityIdentifier(identifier)
+        LabeledContent(title) {
+            TextField(title, text: text)
+                .multilineTextAlignment(.trailing)
+                .keyboardType(.numbersAndPunctuation)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier(identifier)
+        }
     }
 
     private var isValid: Bool {
