@@ -1014,3 +1014,24 @@
 "design.port.role.configurable" = "Konfigurierbar";
 "design.port.role.localNetwork" = "Lokales Netz";
 "design.port.role.networkPort" = "Netzwerkanschluss";
+
+/* Layer lens (redesign phase 2) */
+"lens.accessibility" = "Schichtenlupe";
+"lens.off" = "Aus";
+"lens.layer.1" = "Kabel";
+"lens.layer.2" = "MAC";
+"lens.layer.3" = "IP";
+"lens.layer.4" = "Ports";
+"lens.layer.7" = "Programme";
+"lens.line.ports" = "%ld von %ld Anschlüssen belegt";
+"lens.zone.title" = "Netz %@ · %@";
+"lens.hint.title.1" = "Kabel-Lupe";
+"lens.hint.title.2" = "MAC-Lupe";
+"lens.hint.title.3" = "IP-Lupe";
+"lens.hint.title.4" = "Port-Lupe";
+"lens.hint.title.7" = "Programm-Lupe";
+"lens.hint.body.1" = "Schicht 1 sind die Kabel. Jedes Gerät zeigt, wie viele seiner Anschlüsse belegt sind.";
+"lens.hint.body.2" = "Schicht 2 nutzt MAC-Adressen. Hier arbeiten Switches: Sie leiten Rahmen nach MAC-Adresse weiter.";
+"lens.hint.body.3" = "Jede farbige Fläche ist ein Netz. Der Router verbindet sie und hat deshalb in jedem eine Adresse.";
+"lens.hint.body.4" = "Schicht 4 nutzt Ports. Ein Server wartet auf einem festen Port auf Anfragen, etwa 80 fürs Web.";
+"lens.hint.body.7" = "Schicht 7 sind die Programme, die man benutzt. Programme werden im Simulationsmodus installiert.";

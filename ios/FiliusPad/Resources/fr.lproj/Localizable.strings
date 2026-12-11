@@ -1014,3 +1014,24 @@
 "design.port.role.configurable" = "Configurable";
 "design.port.role.localNetwork" = "Réseau local";
 "design.port.role.networkPort" = "Port réseau";
+
+/* Layer lens (redesign phase 2) */
+"lens.accessibility" = "Loupe des couches";
+"lens.off" = "Désactivée";
+"lens.layer.1" = "Câbles";
+"lens.layer.2" = "MAC";
+"lens.layer.3" = "IP";
+"lens.layer.4" = "Ports";
+"lens.layer.7" = "Applis";
+"lens.line.ports" = "%ld ports câblés sur %ld";
+"lens.zone.title" = "Réseau %@ · %@";
+"lens.hint.title.1" = "Loupe câbles";
+"lens.hint.title.2" = "Loupe MAC";
+"lens.hint.title.3" = "Loupe IP";
+"lens.hint.title.4" = "Loupe ports";
+"lens.hint.title.7" = "Loupe applis";
+"lens.hint.body.1" = "La couche 1, ce sont les câbles. Chaque appareil indique combien de ses ports sont branchés.";
+"lens.hint.body.2" = "La couche 2 utilise les adresses MAC. Les switchs y travaillent : ils transmettent les trames selon l'adresse MAC.";
+"lens.hint.body.3" = "Chaque zone colorée est un réseau. Le routeur les relie, il a donc une adresse dans chacun.";
+"lens.hint.body.4" = "La couche 4 utilise des ports. Un serveur attend les requêtes sur un port fixe, comme 80 pour le web.";
+"lens.hint.body.7" = "La couche 7, ce sont les applications utilisées. Elles s'installent en mode Simulation.";

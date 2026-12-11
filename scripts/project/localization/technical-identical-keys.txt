@@ -103,3 +103,6 @@ modern.menu.exportImage
 modern.toolbar.zoom
 design.port.role.configurable
 routeTable.column.destination
+lens.layer.2
+lens.layer.3
+lens.layer.4

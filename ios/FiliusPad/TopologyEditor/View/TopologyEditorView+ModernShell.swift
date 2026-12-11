@@ -44,6 +44,25 @@ extension TopologyEditorView {
                 modernToolPill.padding(16)
             }
         }
+        .overlay(alignment: .bottom) {
+            if isModernCanvasVisible {
+                // Centred, but never under the tool pill on a narrow screen.
+                HStack(spacing: 0) {
+                    Spacer(minLength: isModernDesignCanvas ? 196 : 16)
+                    FiliusLensPill(lens: $layerLens)
+                    Spacer(minLength: 16)
+                }
+                .padding(.bottom, 16)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if let layerLens, isModernCanvasVisible, regularInspectorNodeID == nil {
+                FiliusLensHint(lens: layerLens)
+                    .padding(.trailing, 16)
+                    .padding(.top, modernTopBarHeight + 20)
+                    .transition(.opacity)
+            }
+        }
         .overlay(alignment: .trailing) {
             if let nodeID = regularInspectorNodeID {
                 designDeviceEditor(for: nodeID, presentation: .liveInspector)
@@ -71,6 +90,7 @@ extension TopologyEditorView {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: regularInspectorNodeID)
+        .animation(.easeInOut(duration: 0.2), value: layerLens)
         .animation(.easeInOut(duration: 0.2), value: isHardwarePaletteCollapsed)
         .onChange(of: state.selectedNodeIDs) { _, _ in
             handleRegularInspectorSelectionChange()
@@ -95,6 +115,10 @@ extension TopologyEditorView {
                 switchDesignConfiguration(to: nodeID)
             }
         }
+    }
+
+    private var isModernCanvasVisible: Bool {
+        !(state.workspaceMode == .documentation && state.simulationPhase == .stopped)
     }
 
     private var isModernDesignCanvas: Bool {

@@ -57,6 +57,8 @@ struct TopologyEditorView: View {
     @State var documentationDragInFlight = false
     @State var isHardwarePaletteCollapsed = false
     @State var modernTopBarHeight: CGFloat = 60
+    /// The layer lens is view state: it changes no project data and adds no undo step.
+    @State var layerLens: FiliusLayer?
     @State var simulationTickTask: Task<Void, Never>?
     @State var simulationClockDriver = TopologySimulationClockDriver()
     @State var designConfigurationNodeID: UUID?
@@ -562,7 +564,8 @@ struct TopologyEditorView: View {
             onStartConnection: startConnectionFromContextMenu,
             onInspectRuntimeNode: { send(.openRuntimeDevice(nodeID: $0)) },
             onDeleteLink: { send(.deleteLink(linkID: $0)) },
-            nodeStyle: showsClassicChrome ? .classic : .tile
+            nodeStyle: showsClassicChrome ? .classic : .tile,
+            lens: showsClassicChrome ? nil : layerLens
         )
         // Nodes are positioned in the panned canvas coordinate space. Clip
         // that rendering to the canvas viewport so it cannot paint over the

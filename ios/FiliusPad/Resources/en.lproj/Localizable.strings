@@ -1014,3 +1014,24 @@
 "design.port.role.configurable" = "Configurable";
 "design.port.role.localNetwork" = "Local network";
 "design.port.role.networkPort" = "Network port";
+
+/* Layer lens (redesign phase 2) */
+"lens.accessibility" = "Layer lens";
+"lens.off" = "Off";
+"lens.layer.1" = "Cables";
+"lens.layer.2" = "MAC";
+"lens.layer.3" = "IP";
+"lens.layer.4" = "Ports";
+"lens.layer.7" = "Apps";
+"lens.line.ports" = "%ld of %ld ports cabled";
+"lens.zone.title" = "Network %@ · %@";
+"lens.hint.title.1" = "Cable lens";
+"lens.hint.title.2" = "MAC lens";
+"lens.hint.title.3" = "IP lens";
+"lens.hint.title.4" = "Port lens";
+"lens.hint.title.7" = "App lens";
+"lens.hint.body.1" = "Layer 1 is the cables. Each device shows how many of its ports are plugged in.";
+"lens.hint.body.2" = "Layer 2 uses MAC addresses. Switches work here: they forward frames by MAC address.";
+"lens.hint.body.3" = "Each coloured area is one network. The router connects them, so it has an address in each.";
+"lens.hint.body.4" = "Layer 4 uses ports. A server waits for requests on a fixed port, like 80 for the web.";
+"lens.hint.body.7" = "Layer 7 is the apps people use. Apps are installed in Simulate mode.";

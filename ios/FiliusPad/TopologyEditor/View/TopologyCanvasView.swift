@@ -21,6 +21,8 @@ struct TopologyCanvasView: View {
     let onDeleteLink: (UUID) -> Void
     /// Classic draws the Java bitmaps; tile is the redesign (Figma R1).
     var nodeStyle: TopologyCanvasNodeStyle = .classic
+    /// Redesign layer lens; only the tile style draws it.
+    var lens: FiliusLayer?
 
     @State private var panTranslation: CGSize = .zero
     @State private var marqueeStart: CGPoint?
@@ -50,6 +52,10 @@ struct TopologyCanvasView: View {
                     // Design mode and generated reports put rectangles behind the
                     // topology, while text remains above those rectangles.
                     documentationLayer(showing: .rectangle)
+
+                    if lens == .network && nodeStyle == .tile {
+                        FiliusLensZonesLayer(state: state)
+                    }
 
                     linkLayer
                         .accessibilityIdentifier("canvas.linkLayer")
@@ -290,7 +296,10 @@ struct TopologyCanvasView: View {
     private func tileNodeView(_ node: TopologyNode) -> some View {
         let isSelected = state.selectedNodeIDs.contains(node.id)
         let screenPosition = state.viewport.worldToScreen(node.position)
-        let layerColor = FiliusLayer.highest(for: node.kind).color
+        let highestLayer = FiliusLayer.highest(for: node.kind)
+        // Devices that do not work on the chosen lens layer turn grey.
+        let isBelowLens = lens.map { highestLayer.rawValue < $0.rawValue } ?? false
+        let layerColor = isBelowLens ? FiliusTheme.disabledText : highestLayer.color
         let ipAddress = state.runtimeDeviceConfigurations[node.id]?.ipAddress ?? ""
         let labelBlockHeight: CGFloat = 21
 
@@ -302,7 +311,7 @@ struct TopologyCanvasView: View {
                 } else {
                     Image(systemName: TopologyCanvasNodeStyle.symbol(for: node.kind))
                         .font(.system(size: 24, weight: .medium))
-                        .foregroundStyle(FiliusTheme.ink)
+                        .foregroundStyle(isBelowLens ? FiliusTheme.disabledText : FiliusTheme.ink)
                 }
             }
             .frame(width: 60, height: 60)
@@ -312,12 +321,31 @@ struct TopologyCanvasView: View {
                     .stroke(isSelected ? FiliusTheme.brandRed : layerColor, lineWidth: isSelected ? 3 : 2)
             }
             .shadow(color: FiliusTheme.shadow.opacity(0.1), radius: 7, y: 4)
+            .overlay(alignment: .topTrailing) {
+                if lens != nil {
+                    FiliusLayerBadge(layer: highestLayer).offset(x: 10, y: -8)
+                }
+            }
 
             Text(state.displayLabel(for: node))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(FiliusTheme.ink)
                 .lineLimit(1)
                 .frame(height: 17)
+        }
+        .overlay(alignment: .top) {
+            if let lens {
+                VStack(spacing: 1) {
+                    ForEach(state.lensLines(for: node, lens: lens), id: \.self) { line in
+                        Text(line)
+                    }
+                }
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(lens.color)
+                .lineLimit(1)
+                .fixedSize()
+                .offset(y: 83)
+            }
         }
         // The tile centre is the cable endpoint, like the Java image centre.
         .position(x: screenPosition.x, y: screenPosition.y + (labelBlockHeight / 2))
