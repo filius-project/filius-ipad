@@ -1285,12 +1285,13 @@ final class TopologyNetworkRuntimeEngineTests: XCTestCase {
 
         XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
         XCTAssertEqual(arpRequestCount(engine), 1)
+        let learnedAt = engine.state.arpCachesByNodeID[sourceNodeID]?["192.168.0.20"]?.updatedAtMilliseconds ?? 0
 
-        engine.handle(.advance(toMilliseconds: TopologyNetworkRuntimeEngine.arpEntryLifetimeMilliseconds - 1))
+        engine.handle(.advance(toMilliseconds: learnedAt + TopologyNetworkRuntimeEngine.arpEntryLifetimeMilliseconds - 1))
         XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
         XCTAssertEqual(arpRequestCount(engine), 1, "a lookup within the lifetime uses the cache")
 
-        engine.handle(.advance(toMilliseconds: TopologyNetworkRuntimeEngine.arpEntryLifetimeMilliseconds))
+        engine.handle(.advance(toMilliseconds: learnedAt + TopologyNetworkRuntimeEngine.arpEntryLifetimeMilliseconds))
         XCTAssertTrue(engine.arpCacheEntries(nodeID: sourceNodeID).isEmpty, "reading the table hides expired entries")
         XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
         XCTAssertEqual(arpRequestCount(engine), 2, "an expired entry triggers a new ARP request")
