@@ -811,6 +811,9 @@
 "gnutella.network.bootstrapHelp" = "Gib die IP-Adresse eines anderen laufenden Gnutella-Peers ein und tritt seinem Netzwerk bei.";
 "gnutella.search.joinHint" = "Tritt zuerst einem Peer bei. Suchergebnisse kommen aus dem verbundenen Gnutella-Netzwerk.";
 // Experimentelle, für die Veröffentlichung zurückgestellte Funktionen
+"settings.simulationDetails.title" = "Simulationsdetails";
+"settings.simulationDetails.detailedProtocolBehavior" = "Detailliertes Protokollverhalten";
+"settings.simulationDetails.detailedProtocolBehavior.detail" = "Zeigt zusätzliche Protokolldetails wie das Altern von ARP-Einträgen. Ausgeschaltet verhält sich die Simulation wie Java-Filius. Projektdateien ändern sich dadurch nicht.";
 "settings.experimental.title" = "Experimentelle Funktionen";
 "settings.experimental.protocolApplications" = "Protokollanwendungen aktivieren";
 "settings.experimental.protocolApplications.detail" = "Der iPad-Protokollbaukasten ist ein fortgeschrittenes natives, deklaratives Experiment. Er ist standardmäßig deaktiviert, da er weder ein Java-Quelltextcompiler noch mit beliebigen benutzerdefinierten Java-Anwendungen kompatibel ist.";

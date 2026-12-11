@@ -889,6 +889,8 @@ struct TopologyNetworkRuntimeState: Equatable {
     var currentTimeMilliseconds: UInt64 = 0
     var simulationSpeedPercent = TopologyNetworkRuntimeSpeed.defaultPercent
     var globalPacketLossEnabled = false
+    /// Filius II style protocol details (ARP aging, DHCP address checks). Off keeps Java Filius behavior.
+    var detailedProtocolBehaviorEnabled = false
     var seed: UInt64
     var topologySnapshot: TopologyNetworkRuntimeTopologySnapshot = .empty
     var pendingEvents: [TopologyNetworkRuntimeScheduledEvent] = []
@@ -1004,6 +1006,7 @@ struct TopologyNetworkRuntimeEngine: Equatable {
     private var udpPortRandom: TopologyJavaCompatibleRandom
     private var tcpPortRandom: TopologyJavaCompatibleRandom
     private var runtimeSpeed: TopologyNetworkRuntimeSpeed
+    private var detailedProtocolBehaviorEnabled = false
     private let packetTraceRetentionPolicy: TopologyPacketTraceRetentionPolicy
     private var isProcessingScheduledEvents = false
     private var pendingIPv4TransmissionsByARPKey: [TopologyPendingARPKey: [TopologyPendingIPv4Transmission]] = [:]
@@ -1030,6 +1033,16 @@ struct TopologyNetworkRuntimeEngine: Equatable {
         state.simulationSpeedPercent = runtimeSpeed.percent
     }
 
+    var isDetailedProtocolBehaviorEnabled: Bool {
+        detailedProtocolBehaviorEnabled
+    }
+
+    /// Applies immediately and survives start/stop, like the simulation speed.
+    mutating func setDetailedProtocolBehaviorEnabled(_ enabled: Bool) {
+        detailedProtocolBehaviorEnabled = enabled
+        state.detailedProtocolBehaviorEnabled = enabled
+    }
+
     mutating func setGlobalPacketLossEnabled(_ enabled: Bool) {
         state.globalPacketLossEnabled = state.phase == .running && enabled
     }
@@ -1050,6 +1063,7 @@ struct TopologyNetworkRuntimeEngine: Equatable {
             state.phase = .running
             state.currentTimeMilliseconds = initialTimeMilliseconds
             state.simulationSpeedPercent = runtimeSpeed.percent
+            state.detailedProtocolBehaviorEnabled = detailedProtocolBehaviorEnabled
             state.topologySnapshot = snapshot
             random = TopologyJavaCompatibleRandom(seed: seed)
             udpPortRandom = TopologyJavaCompatibleRandom(seed: seed ^ 0x5544_5050)

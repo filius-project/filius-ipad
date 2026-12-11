@@ -27,6 +27,7 @@ enum TopologyRuntimeEventCode: String, Equatable {
     case simulationSpeedChanged
     case globalPacketLossChanged
     case globalPacketLossChangeIgnoredWhileStopped
+    case detailedProtocolBehaviorChanged
     case simulationFaultReported
     case simulationFaultRejectedMalformedPayload
     case runtimeDeviceOpened
@@ -1689,6 +1690,7 @@ enum TopologyEditorAction: Equatable {
     case stopSimulation
     case setSimulationSpeed(percent: Int?)
     case setGlobalPacketLoss(enabled: Bool?)
+    case setDetailedProtocolBehavior(enabled: Bool?)
     case simulationTick(step: UInt64?)
     case simulationFault(code: String?, message: String?)
     case setLANRemoteLinkConnectionState(nodeID: UUID?, connectionState: TopologyRemoteLinkLANConnectionState?)

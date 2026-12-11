@@ -394,6 +394,23 @@ final class TopologyEditorReducerTests: XCTestCase {
         XCTAssertEqual(nextRuntime.deviceConfigurations[nodeID], configuration)
     }
 
+    func testDetailedProtocolBehaviorDefaultsOffInEngineAndSurvivesRestart() {
+        var state = TopologyEditorState()
+        XCTAssertFalse(state.networkRuntime.isDetailedProtocolBehaviorEnabled)
+
+        TopologyEditorReducer.reduce(state: &state, action: .setDetailedProtocolBehavior(enabled: true))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .detailedProtocolBehaviorChanged)
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        XCTAssertTrue(state.networkRuntime.state.detailedProtocolBehaviorEnabled)
+
+        TopologyEditorReducer.reduce(state: &state, action: .stopSimulation)
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        XCTAssertTrue(state.networkRuntime.state.detailedProtocolBehaviorEnabled)
+
+        TopologyEditorReducer.reduce(state: &state, action: .setDetailedProtocolBehavior(enabled: false))
+        XCTAssertFalse(state.networkRuntime.state.detailedProtocolBehaviorEnabled)
+    }
+
     func testGlobalPacketLossActionRequiresRunningSimulationAndResetsOnStop() {
         var state = TopologyEditorState()
 

@@ -17,6 +17,7 @@ The roadmap records accepted product/parity milestones, not every branch or impl
 | M011 | Documentation mode, product shell/settings/simulation speed, German-English-French localization, and constrained protocol application builder | **Completed** | M011 slice records, localization verifier, and Swift oracles |
 | M012 | Bounded lossless `.fls` preservation for unknown JavaBean/XML and supplemental archive content, with native-edit precedence and fail-closed safety limits | **Completed** | M012/S01 fixture, static verifier, two-cycle Swift oracle, XCTest coverage, full Java configuration corpus, and accepted Apple CI |
 | M013 | Adaptive experience quality: executable visual regression, clearer toolbar and palette, two-way software management, shared runtime navigation, context-preserving inspectors, responsive dense views, keyboard/context actions, and marquee editing | **Completed** | [M013 acceptance](milestones/M013-experience-quality-acceptance.md), reviewed visual baselines, 382 unit tests, and 40 UI tests |
+| M014 | Filius II feature parity: traffic visibility, protocol detail setting, home router, `.fls2` import ([scope](filius-ii-parity.md)) | **In progress** | [Filius II parity scope](filius-ii-parity.md) |
 
 ## Status vocabulary
 
@@ -26,4 +27,4 @@ The roadmap records accepted product/parity milestones, not every branch or impl
 
 ## Planning rule
 
-The tracked M001-M013 product/parity chain is complete. New parity defects must be filed with reproducible evidence and closed with focused regression coverage; physical-device validation and Apple release readiness remain separate acceptance dimensions.
+The tracked M001-M013 product/parity chain is complete. M014 is in progress. New parity defects must be filed with reproducible evidence and closed with focused regression coverage; physical-device validation and Apple release readiness remain separate acceptance dimensions.

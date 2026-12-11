@@ -811,6 +811,9 @@
 "gnutella.network.bootstrapHelp" = "Enter the IP address of another running Gnutella peer, then join its network.";
 "gnutella.search.joinHint" = "Join a peer first. Search results are collected from the connected Gnutella network.";
 // Experimental release-gated features
+"settings.simulationDetails.title" = "Simulation details";
+"settings.simulationDetails.detailedProtocolBehavior" = "Detailed protocol behavior";
+"settings.simulationDetails.detailedProtocolBehavior.detail" = "Shows extra protocol details such as ARP entries that expire. When off, the simulation behaves like Java Filius. Project files are not affected.";
 "settings.experimental.title" = "Experimental features";
 "settings.experimental.protocolApplications" = "Enable protocol applications";
 "settings.experimental.protocolApplications.detail" = "The iPad protocol builder is an advanced, native declarative experiment. It is disabled by default because it is not a Java source-code compiler and is not compatible with arbitrary Java custom applications.";

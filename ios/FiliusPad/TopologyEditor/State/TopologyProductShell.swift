@@ -136,7 +136,8 @@ struct TopologyAppPreferences: Codable, Equatable {
         showsVirtualClock: true,
         language: .system,
         experimentalProtocolApplicationsEnabled: false,
-        hasCompletedGuidedTour: false
+        hasCompletedGuidedTour: false,
+        detailedProtocolBehaviorEnabled: true
     )
 
     private(set) var simulationSpeed: TopologySimulationSpeed
@@ -144,19 +145,23 @@ struct TopologyAppPreferences: Codable, Equatable {
     var language: FiliusAppLanguage
     var experimentalProtocolApplicationsEnabled: Bool
     var hasCompletedGuidedTour: Bool
+    /// Filius II style protocol details in the simulation (ARP aging, DHCP address checks).
+    var detailedProtocolBehaviorEnabled: Bool
 
     init(
         simulationSpeed: TopologySimulationSpeed = TopologySimulationSpeed(),
         showsVirtualClock: Bool = true,
         language: FiliusAppLanguage = .system,
         experimentalProtocolApplicationsEnabled: Bool = false,
-        hasCompletedGuidedTour: Bool = false
+        hasCompletedGuidedTour: Bool = false,
+        detailedProtocolBehaviorEnabled: Bool = true
     ) {
         self.simulationSpeed = simulationSpeed
         self.showsVirtualClock = showsVirtualClock
         self.language = language
         self.experimentalProtocolApplicationsEnabled = experimentalProtocolApplicationsEnabled
         self.hasCompletedGuidedTour = hasCompletedGuidedTour
+        self.detailedProtocolBehaviorEnabled = detailedProtocolBehaviorEnabled
     }
 
     init(from decoder: Decoder) throws {
@@ -170,6 +175,10 @@ struct TopologyAppPreferences: Codable, Equatable {
             forKey: .experimentalProtocolApplicationsEnabled
         ) ?? false
         hasCompletedGuidedTour = try container.decodeIfPresent(Bool.self, forKey: .hasCompletedGuidedTour) ?? false
+        detailedProtocolBehaviorEnabled = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .detailedProtocolBehaviorEnabled
+        ) ?? true
     }
 
     mutating func setSimulationSpeed(percent: Int) {

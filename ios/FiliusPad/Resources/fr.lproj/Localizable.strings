@@ -811,6 +811,9 @@
 "gnutella.network.bootstrapHelp" = "Saisissez l’adresse IP d’un autre pair Gnutella actif, puis rejoignez son réseau.";
 "gnutella.search.joinHint" = "Rejoignez d’abord un pair. Les résultats proviennent du réseau Gnutella connecté.";
 // Fonctionnalités expérimentales masquées avant la publication
+"settings.simulationDetails.title" = "Détails de la simulation";
+"settings.simulationDetails.detailedProtocolBehavior" = "Comportement détaillé des protocoles";
+"settings.simulationDetails.detailedProtocolBehavior.detail" = "Affiche des détails supplémentaires des protocoles, comme l’expiration des entrées ARP. Désactivé, la simulation se comporte comme Filius Java. Les fichiers de projet ne sont pas modifiés.";
 "settings.experimental.title" = "Fonctionnalités expérimentales";
 "settings.experimental.protocolApplications" = "Activer les applications de protocole";
 "settings.experimental.protocolApplications.detail" = "Le constructeur de protocoles iPad est une fonctionnalité native déclarative destinée aux utilisateurs avancés. Il est désactivé par défaut car ce n’est pas un compilateur Java et il n’est pas compatible avec les applications Java personnalisées arbitraires.";

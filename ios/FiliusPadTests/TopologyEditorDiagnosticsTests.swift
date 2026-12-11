@@ -1179,6 +1179,18 @@ final class TopologyAppPreferencesTests: XCTestCase {
 
         XCTAssertTrue(decoded.experimentalProtocolApplicationsEnabled)
     }
+
+    func testDetailedProtocolBehaviorIsEnabledByDefaultAndForLegacyPreferences() throws {
+        XCTAssertTrue(TopologyAppPreferences.defaults.detailedProtocolBehaviorEnabled)
+        let legacy = try JSONDecoder().decode(TopologyAppPreferences.self, from: Data("{}".utf8))
+        XCTAssertTrue(legacy.detailedProtocolBehaviorEnabled)
+    }
+
+    func testDetailedProtocolBehaviorPreferenceRoundTrips() throws {
+        let preferences = TopologyAppPreferences(detailedProtocolBehaviorEnabled: false)
+        let decoded = try JSONDecoder().decode(TopologyAppPreferences.self, from: JSONEncoder().encode(preferences))
+        XCTAssertFalse(decoded.detailedProtocolBehaviorEnabled)
+    }
 }
 
 final class TopologyParityAssetLoaderTests: XCTestCase {

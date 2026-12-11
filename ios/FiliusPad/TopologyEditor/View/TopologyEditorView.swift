@@ -155,6 +155,9 @@ struct TopologyEditorView: View {
         .onChange(of: appPreferences.simulationSpeed) { _, newSpeed in
             send(.setSimulationSpeed(percent: newSpeed.percent))
         }
+        .onChange(of: appPreferences.detailedProtocolBehaviorEnabled) { _, enabled in
+            send(.setDetailedProtocolBehavior(enabled: enabled))
+        }
         .onDisappear(perform: handleViewDisappear)
     }
 
@@ -1770,6 +1773,7 @@ struct TopologyEditorView: View {
     private func handleStartSimulation() {
         undoCoordinator.removeAllActions()
         send(.setSimulationSpeed(percent: appPreferences.simulationSpeed.percent))
+        send(.setDetailedProtocolBehavior(enabled: appPreferences.detailedProtocolBehaviorEnabled))
         send(.startSimulation)
     }
 

@@ -802,6 +802,21 @@ enum TopologyEditorReducer {
                 detail: "enabled=\(enabled)"
             )
 
+        case let .setDetailedProtocolBehavior(enabled):
+            guard let enabled else {
+                setMalformedRuntimePayload(
+                    state: &state,
+                    reason: "setDetailedProtocolBehavior requires enabled"
+                )
+                return
+            }
+            state.networkRuntime.setDetailedProtocolBehaviorEnabled(enabled)
+            recordRuntimeEvent(
+                state: &state,
+                code: .detailedProtocolBehaviorChanged,
+                detail: "enabled=\(enabled)"
+            )
+
         case .startSimulation:
             guard state.simulationPhase != .running else {
                 recordRuntimeEvent(
@@ -8223,6 +8238,8 @@ private extension TopologyEditorAction {
             return "setSimulationSpeed"
         case .setGlobalPacketLoss:
             return "setGlobalPacketLoss"
+        case .setDetailedProtocolBehavior:
+            return "setDetailedProtocolBehavior"
         case .simulationTick:
             return "simulationTick"
         case .simulationFault:
