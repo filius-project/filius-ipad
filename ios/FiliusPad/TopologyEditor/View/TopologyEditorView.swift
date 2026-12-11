@@ -560,7 +560,8 @@ struct TopologyEditorView: View {
             onDeleteNode: deleteNodeFromContextMenu,
             onStartConnection: startConnectionFromContextMenu,
             onInspectRuntimeNode: { send(.openRuntimeDevice(nodeID: $0)) },
-            onDeleteLink: { send(.deleteLink(linkID: $0)) }
+            onDeleteLink: { send(.deleteLink(linkID: $0)) },
+            nodeStyle: showsClassicChrome ? .classic : .tile
         )
         // Nodes are positioned in the panned canvas coordinate space. Clip
         // that rendering to the canvas viewport so it cannot paint over the

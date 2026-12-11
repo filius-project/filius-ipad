@@ -811,6 +811,7 @@
 "gnutella.network.bootstrapHelp" = "Gib die IP-Adresse eines anderen laufenden Gnutella-Peers ein und tritt seinem Netzwerk bei.";
 "gnutella.search.joinHint" = "Tritt zuerst einem Peer bei. Suchergebnisse kommen aus dem verbundenen Gnutella-Netzwerk.";
 // Experimentelle, für die Veröffentlichung zurückgestellte Funktionen
+"context.copyIPAddress" = "IP-Adresse kopieren";
 "modern.document.title" = "Netzwerkprojekt";
 "modern.document.devices.one" = "%ld Gerät";
 "modern.document.devices.other" = "%ld Geräte";

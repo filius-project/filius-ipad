@@ -19,6 +19,8 @@ struct TopologyCanvasView: View {
     let onStartConnection: (UUID) -> Void
     let onInspectRuntimeNode: (UUID) -> Void
     let onDeleteLink: (UUID) -> Void
+    /// Classic draws the Java bitmaps; tile is the redesign (Figma R1).
+    var nodeStyle: TopologyCanvasNodeStyle = .classic
 
     @State private var panTranslation: CGSize = .zero
     @State private var marqueeStart: CGPoint?
@@ -207,7 +209,15 @@ struct TopologyCanvasView: View {
         }
     }
 
+    @ViewBuilder
     private func nodeView(_ node: TopologyNode) -> some View {
+        switch nodeStyle {
+        case .classic: classicNodeView(node)
+        case .tile: tileNodeView(node)
+        }
+    }
+
+    private func classicNodeView(_ node: TopologyNode) -> some View {
         let isSelected = state.selectedNodeIDs.contains(node.id)
         let screenPosition = state.viewport.worldToScreen(node.position)
         let iconSize = javaIconSize(for: node.kind)
@@ -257,6 +267,83 @@ struct TopologyCanvasView: View {
                 Button(FiliusLocalization.t("ui.ffa5a8a7e21d"), role: .destructive) { onDeleteNode(node.id) }
             } else if node.kind.isPCClassEndpoint {
                 Button(FiliusLocalization.t("context.inspectRuntime")) { onInspectRuntimeNode(node.id) }
+            }
+        }
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 6)
+                .onChanged { drag in
+                    draggingNodeID = node.id
+                    marqueeStart = nil
+                    marqueeCurrent = nil
+                    onNodeDragChanged(node.id, drag.translation)
+                }
+                .onEnded { _ in
+                    onNodeDragEnded(node.id)
+                    Task { @MainActor in
+                        await Task.yield()
+                        draggingNodeID = nil
+                    }
+                }
+        )
+    }
+
+    private func tileNodeView(_ node: TopologyNode) -> some View {
+        let isSelected = state.selectedNodeIDs.contains(node.id)
+        let screenPosition = state.viewport.worldToScreen(node.position)
+        let layerColor = FiliusLayer.highest(for: node.kind).color
+        let ipAddress = state.runtimeDeviceConfigurations[node.id]?.ipAddress ?? ""
+        let labelBlockHeight: CGFloat = 21
+
+        return VStack(spacing: 4) {
+            Group {
+                if node.kind == .remoteLink {
+                    RemoteLinkSymbolView(status: state.remoteLinkVisualState(for: node.id))
+                        .padding(8)
+                } else {
+                    Image(systemName: TopologyCanvasNodeStyle.symbol(for: node.kind))
+                        .font(.system(size: 24, weight: .medium))
+                        .foregroundStyle(FiliusTheme.ink)
+                }
+            }
+            .frame(width: 60, height: 60)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous)
+                    .stroke(isSelected ? FiliusTheme.brandRed : layerColor, lineWidth: isSelected ? 3 : 2)
+            }
+            .shadow(color: FiliusTheme.shadow.opacity(0.1), radius: 7, y: 4)
+
+            Text(state.displayLabel(for: node))
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(FiliusTheme.ink)
+                .lineLimit(1)
+                .frame(height: 17)
+        }
+        // The tile centre is the cable endpoint, like the Java image centre.
+        .position(x: screenPosition.x, y: screenPosition.y + (labelBlockHeight / 2))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(FiliusLocalization.t("canvas.node", state.displayLabel(for: node), accessibilityNodeLabel(for: node.kind)))
+        .accessibilityHint(state.simulationPhase == .running ? FiliusLocalization.t("ui.a8000a8ff0b8") : FiliusLocalization.t("ui.7b0cc03c8d1d"))
+        .accessibilityValue(state.remoteLinkVisualState(for: node.id)?.localizedDescription ?? "")
+        .accessibilityAddTraits(state.simulationPhase == .running ? .isButton : [])
+        .accessibilityIdentifier("canvas.node.\(node.id.uuidString)")
+        .contextMenu {
+            if state.simulationPhase == .stopped {
+                if node.kind != .unsupported {
+                    Button(FiliusLocalization.t("ui.a2eb163fcbf0"), systemImage: "slider.horizontal.3") { onConfigureNode(node.id) }
+                }
+                Button(FiliusLocalization.t("context.connect"), systemImage: FiliusSymbol.cable.rawValue) { onStartConnection(node.id) }
+            } else if node.kind.isPCClassEndpoint {
+                Button(FiliusLocalization.t("context.inspectRuntime"), systemImage: "macwindow") { onInspectRuntimeNode(node.id) }
+            }
+            if !ipAddress.isEmpty, ipAddress != "0.0.0.0" {
+                Button(FiliusLocalization.t("context.copyIPAddress"), systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = ipAddress
+                }
+            }
+            if state.simulationPhase == .stopped {
+                Divider()
+                Button(FiliusLocalization.t("ui.ffa5a8a7e21d"), systemImage: "trash", role: .destructive) { onDeleteNode(node.id) }
             }
         }
         .highPriorityGesture(
@@ -524,6 +611,23 @@ private struct TopologyCanvasNodeIcon: View {
             return "point.3.connected.trianglepath.dotted"
         case .unsupported:
             return "questionmark.circle"
+        }
+    }
+}
+
+enum TopologyCanvasNodeStyle: Equatable {
+    case classic
+    case tile
+
+    static func symbol(for kind: TopologyNodeKind) -> String {
+        switch kind {
+        case .pc: "desktopcomputer"
+        case .notebook: "laptopcomputer"
+        case .networkSwitch: "rectangle.connected.to.line.below"
+        case .router: "wifi.router"
+        case .gateway: "globe"
+        case .remoteLink: "point.3.connected.trianglepath.dotted"
+        case .unsupported: "questionmark.circle"
         }
     }
 }

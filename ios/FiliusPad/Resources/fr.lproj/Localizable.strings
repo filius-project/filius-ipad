@@ -811,6 +811,7 @@
 "gnutella.network.bootstrapHelp" = "Saisissez l’adresse IP d’un autre pair Gnutella actif, puis rejoignez son réseau.";
 "gnutella.search.joinHint" = "Rejoignez d’abord un pair. Les résultats proviennent du réseau Gnutella connecté.";
 // Fonctionnalités expérimentales masquées avant la publication
+"context.copyIPAddress" = "Copier l’adresse IP";
 "modern.document.title" = "Projet réseau";
 "modern.document.devices.one" = "%ld appareil";
 "modern.document.devices.other" = "%ld appareils";

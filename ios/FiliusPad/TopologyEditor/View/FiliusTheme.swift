@@ -24,6 +24,16 @@ enum FiliusLayer: Int, CaseIterable, Identifiable {
     case physical = 1, dataLink = 2, network = 3, transport = 4, application = 7
 
     var id: Int { rawValue }
+
+    /// The highest layer a device works on, which colours its tile.
+    static func highest(for kind: TopologyNodeKind) -> FiliusLayer {
+        switch kind {
+        case .pc, .notebook: .application
+        case .router, .gateway: .network
+        case .networkSwitch: .dataLink
+        case .remoteLink, .unsupported: .physical
+        }
+    }
     var badge: String { "L\(rawValue)" }
 
     var color: Color {
