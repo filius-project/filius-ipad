@@ -41,6 +41,11 @@ extension TopologyEditorView {
         case .select:
             if let hitNodeID {
                 send(.selectSingleNode(nodeID: hitNodeID))
+                // The glass layout has no Configure button: tapping a device opens its
+                // inspector. Placing a device does not, so the canvas stays clear.
+                if !showsClassicChrome, designConfigurationNodeID == nil {
+                    switchDesignConfiguration(to: hitNodeID)
+                }
             } else if let hitLinkID = hitTestLink(at: screenPoint) {
                 send(.selectSingleLink(linkID: hitLinkID))
             } else {

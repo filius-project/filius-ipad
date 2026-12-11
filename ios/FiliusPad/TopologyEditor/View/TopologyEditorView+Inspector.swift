@@ -82,9 +82,7 @@ extension TopologyEditorView {
     }
 
     func handleRegularInspectorSelectionChange() {
-        // The glass layout has no Configure button: selecting a device opens its inspector.
-        let opensOnSelection = !showsClassicChrome && state.activeTool == .select && state.simulationPhase == .stopped
-        guard designConfigurationNodeID != nil || opensOnSelection else { return }
+        guard designConfigurationNodeID != nil else { return }
         let targetNodeID: UUID?
         if state.selectedNodeIDs.count == 1,
            let selectedNodeID = state.selectedNodeIDs.first,
