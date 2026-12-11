@@ -982,6 +982,17 @@ struct TopologyPersistenceFailure: Equatable {
     let occurredAt: Date
 }
 
+extension TopologyPersistenceFailure {
+    var localizedAlertMessage: String {
+        FiliusLocalization.t(
+            "persistence.failure.message",
+            operation.rawValue,
+            code.rawValue,
+            detail
+        )
+    }
+}
+
 
 struct TopologyRuntimeWebAdministrationConfiguration: Codable, Equatable {
     static let defaultPort = 80
