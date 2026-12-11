@@ -262,7 +262,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         nargs="+",
         default=[
-            Path("ios/FiliusPad/TopologyEditor/View/TopologyEditorView.swift"),
+            Path("ios/FiliusPad/TopologyEditor/View/TopologyEditorView+Files.swift"),
             Path("ios/FiliusPad/TopologyEditor/View/TopologyProjectFileSupport.swift"),
         ],
     )
