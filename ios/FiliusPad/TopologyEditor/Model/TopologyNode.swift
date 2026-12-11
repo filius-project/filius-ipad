@@ -96,7 +96,7 @@ struct TopologyNode: Identifiable, Equatable {
         // Like Java Filius, new devices are named in the app's language
         // (German: Rechner, Vermittlungsrechner, ...).
         switch kind {
-        case .pc: FiliusLocalization.t("model.pc")
+        case .pc: FiliusLocalization.t("palette.pc")
         case .notebook: FiliusLocalization.t("model.notebook")
         case .networkSwitch: FiliusLocalization.t("model.switch")
         case .router: FiliusLocalization.t("model.router")
