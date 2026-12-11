@@ -986,3 +986,5 @@
 "packet.filter.invalid" = "Filtre de connexion non valide. Exemple : udp 192.168.0.2 <-> 192.168.0.10:53";
 "packet.filter.connection" = "Filtrer cette connexion";
 "packet.highlight.showOnNetwork" = "Afficher sur le réseau";
+"runtime.command.stop" = "Interrompre la commande";
+"runtime.command.busy" = "Une commande est encore en cours. Appuyez sur Ctrl+C ou sur le bouton d’arrêt pour l’interrompre.";

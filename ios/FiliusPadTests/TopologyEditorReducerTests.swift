@@ -2243,6 +2243,100 @@ final class TopologyEditorReducerTests: XCTestCase {
         XCTAssertTrue(consoleLines.last?.hasPrefix("rtt min/avg/max/mdev = ") == true)
     }
 
+    private func prepareProgressiveCommandNetwork(state: inout TopologyEditorState) -> UUID {
+        let sourceNodeID = addNode(kind: .pc, at: CGPoint(x: 30, y: 30), to: &state)
+        let targetNodeID = addNode(kind: .pc, at: CGPoint(x: 280, y: 30), to: &state)
+        let switchNodeID = addNode(kind: .networkSwitch, at: CGPoint(x: 150, y: 100), to: &state)
+        connect(sourceNodeID, switchNodeID, state: &state)
+        connect(targetNodeID, switchNodeID, state: &state)
+        saveRuntimeIP(nodeID: sourceNodeID, ipAddress: "192.168.0.10", subnetMask: "255.255.255.0", state: &state)
+        saveRuntimeIP(nodeID: targetNodeID, ipAddress: "192.168.0.20", subnetMask: "255.255.255.0", state: &state)
+        TopologyEditorReducer.reduce(state: &state, action: .setProgressiveCommandOutput(enabled: true))
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        return sourceNodeID
+    }
+
+    private func pingReplyCount(_ state: TopologyEditorState, nodeID: UUID) -> Int {
+        (state.runtimeConsoleEntriesByNodeID[nodeID] ?? []).filter { $0.contains("icmp_seq=") }.count
+    }
+
+    func testProgressivePingRevealsRepliesOverTimeAndStopsMidPing() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .pingSucceeded)
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 1)
+        XCTAssertNotNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+
+        TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 1_000))
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 2)
+
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .runtimeCommandInterrupted)
+        XCTAssertNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+        let lines = state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []
+        XCTAssertEqual(lines.last, "^C")
+        XCTAssertFalse(lines.contains { $0.contains("ping statistics") })
+
+        TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 5_000))
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 2)
+        XCTAssertEqual(state.runtimeConsoleEntriesByNodeID[sourceNodeID]?.last, "^C")
+    }
+
+    func testProgressivePingCompletesWithStatisticsWhenNotInterrupted() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        for _ in 0..<3 {
+            TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 1_000))
+        }
+
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 4)
+        XCTAssertNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+        XCTAssertTrue(state.runtimeConsoleEntriesByNodeID[sourceNodeID]?.last?.hasPrefix("rtt min/avg/max/mdev = ") == true)
+    }
+
+    func testProgressiveTraceCanBeStoppedBeforeThePathLine() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "trace 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .traceSucceeded)
+        XCTAssertTrue(state.runtimeConsoleEntriesByNodeID[sourceNodeID]?.last?.hasPrefix("Trace to 192.168.0.20 succeeded") == true)
+        XCTAssertNotNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 1_000))
+
+        let lines = state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []
+        XCTAssertEqual(lines.last, "^C")
+        XCTAssertFalse(lines.contains { $0.hasPrefix("Path: ") })
+    }
+
+    func testCommandIsRejectedWhileRunningAndAcceptedAfterStop() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .runtimeCommandRejectedWhileRunning)
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 1)
+
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .runtimeCommandInterruptIgnored)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .pingSucceeded)
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 2)
+        XCTAssertNotNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+
+        TopologyEditorReducer.reduce(state: &state, action: .stopSimulation)
+        XCTAssertTrue(state.runtimeRunningCommandsByNodeID.isEmpty)
+    }
+
     func testResetSimulationKeepsConfigurationAndClearsRuntimeState() {
         var state = TopologyEditorState()
 

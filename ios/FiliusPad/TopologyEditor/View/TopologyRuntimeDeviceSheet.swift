@@ -167,6 +167,8 @@ struct TopologyRuntimeDeviceSheet: View {
     let onStopProtocolServer: (UUID) -> Void
     let onSendProtocolClientMessage: (UUID, String, UUID) -> Void
     let onExecuteCommand: (String) -> Void
+    let isCommandRunning: Bool
+    let onInterruptCommand: () -> Void
     let onDHCPLease: (String, String) -> Void
     let onDHCPRelease: () -> Void
     let onDNSAddTypedRecord: (String, TopologyDNSRecordType, String, UInt32) -> Void
@@ -351,6 +353,8 @@ struct TopologyRuntimeDeviceSheet: View {
         onStopProtocolServer: @escaping (UUID) -> Void,
         onSendProtocolClientMessage: @escaping (UUID, String, UUID) -> Void,
         onExecuteCommand: @escaping (String) -> Void,
+        isCommandRunning: Bool = false,
+        onInterruptCommand: @escaping () -> Void = {},
         onDHCPLease: @escaping (String, String) -> Void,
         onDHCPRelease: @escaping () -> Void,
         onDNSAddTypedRecord: @escaping (String, TopologyDNSRecordType, String, UInt32) -> Void,
@@ -478,6 +482,8 @@ struct TopologyRuntimeDeviceSheet: View {
         self.onStopProtocolServer = onStopProtocolServer
         self.onSendProtocolClientMessage = onSendProtocolClientMessage
         self.onExecuteCommand = onExecuteCommand
+        self.isCommandRunning = isCommandRunning
+        self.onInterruptCommand = onInterruptCommand
         self.onDHCPLease = onDHCPLease
         self.onDHCPRelease = onDHCPRelease
         self.onDNSAddTypedRecord = onDNSAddTypedRecord
@@ -1532,6 +1538,20 @@ struct TopologyRuntimeDeviceSheet: View {
                     .textFieldStyle(.plain)
                     .onSubmit(executeTerminalCommand)
                     .accessibilityIdentifier("runtime.device.command")
+
+                if isCommandRunning {
+                    Button(action: onInterruptCommand) {
+                        Image(systemName: "xmark.octagon")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color(red: 0.85, green: 0.85, blue: 0.85))
+                            .frame(width: 38, height: 32)
+                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    }
+                    .buttonStyle(RuntimeDesktopIconButtonStyle())
+                    .keyboardShortcut("c", modifiers: .control)
+                    .accessibilityLabel(FiliusLocalization.t("runtime.command.stop"))
+                    .accessibilityIdentifier("runtime.device.command.stop")
+                }
 
                 Button(action: executeTerminalCommand) {
                     Image(systemName: "arrow.turn.down.left")

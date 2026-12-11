@@ -1282,6 +1282,10 @@ struct TopologyEditorView: View {
             onExecuteCommand: { command in
                 send(.executePing(nodeID: nodeID, command: command))
             },
+            isCommandRunning: state.runtimeRunningCommandsByNodeID[nodeID] != nil,
+            onInterruptCommand: {
+                send(.interruptRuntimeCommand(nodeID: nodeID))
+            },
             onDHCPLease: { ipAddress, subnetMask in
                 send(.runtimeDHCPLease(nodeID: nodeID, ipAddress: ipAddress, subnetMask: subnetMask))
             },
@@ -1781,6 +1785,7 @@ struct TopologyEditorView: View {
         undoCoordinator.removeAllActions()
         send(.setSimulationSpeed(percent: appPreferences.simulationSpeed.percent))
         send(.setDetailedProtocolBehavior(enabled: appPreferences.detailedProtocolBehaviorEnabled))
+        send(.setProgressiveCommandOutput(enabled: true))
         send(.startSimulation)
     }
 
