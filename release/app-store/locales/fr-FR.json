@@ -1,12 +1,12 @@
 {
   "locale": "fr-FR",
-  "name": "Filius on iPad",
-  "subtitle": "TODO_FRENCH_SUBTITLE",
-  "description": "TODO_FRENCH_DESCRIPTION",
-  "keywords": "TODO_FRENCH_KEYWORDS",
-  "promotionalText": "TODO_FRENCH_PROMOTIONAL_TEXT_OR_NONE",
-  "whatsNew": "TODO_COPY_FROM_RELEASE_NOTES",
-  "supportURL": "TODO_HTTPS_SUPPORT_URL",
-  "privacyPolicyURL": "TODO_HTTPS_PRIVACY_POLICY_URL",
+  "name": "Filius for iPad",
+  "subtitle": "Créer et simuler des réseaux",
+  "description": "Filius for iPad apporte sur iPad le célèbre simulateur de réseaux FILIUS. Construisez un réseau informatique au doigt ou avec l’Apple Pencil, configurez chaque appareil, lancez la simulation et observez ce qui se passe réellement sur le réseau.\n\nConçu pour les cours d’informatique (SNT, NSI), l’apprentissage en autonomie et les démonstrations. Sans compte, sans publicité, sans pistage : tout reste sur votre iPad.\n\nCONCEVOIR\n• Placez ordinateurs, portables, switchs, routeurs et passerelles, puis reliez-les par des câbles\n• Configurez adresses IP, masques, passerelles, DNS et DHCP\n• Déplacez et zoomez sur de grands réseaux ; annulez et rétablissez chaque étape\n\nSIMULER\n• Ethernet, ARP, IPv4, ICMP, UDP et TCP\n• Routage statique, RIP, DHCP, DNS, NAT, redirection de ports et règles de pare-feu\n• Examinez pas à pas les paquets envoyés et reçus par chaque appareil\n• Ralentissez la simulation pour la classe\n\nDES APPLICATIONS SUR LES ORDINATEURS SIMULÉS\n• Ligne de commande avec ping, ipconfig et plus\n• Navigateur web et serveur web\n• Client et serveur de messagerie\n• Serveur DNS, serveur écho et client simple\n• Explorateur de fichiers, éditeur de texte, visionneuse d’images et pair-à-pair Gnutella\n\nCOMPATIBLE AVEC FILIUS SUR ORDINATEUR\n• Ouvrez et enregistrez les fichiers .fls de la version Java\n• Échangez vos projets via l’app Fichiers, AirDrop ou un ENT\n• Documentez votre réseau et exportez-le en PDF ou PNG\n\nEn allemand, anglais et français.\n\nBasé sur Filius de Dr Stefan Freischlad et le projet Filius. Filius on iPad est maintenu de manière indépendante et n’est ni publié ni pris en charge officiellement par le projet Filius d’origine. Code source : github.com/filius-project/filius-ipad (GPL).",
+  "keywords": "réseau,simulateur,informatique,NSI,SNT,lycée,routeur,switch,IP,DNS,TCP,DHCP,enseignement",
+  "promotionalText": "Construisez des réseaux au doigt, lancez la simulation et suivez chaque paquet. Ouvre et enregistre les projets FILIUS (.fls) de la version bureau.",
+  "whatsNew": "Première version de Filius for iPad.",
+  "supportURL": "https://filius.app/fr/support/",
+  "privacyPolicyURL": "https://filius.app/fr/privacy/",
   "reviewedBy": "TODO_FLUENT_REVIEWER"
 }

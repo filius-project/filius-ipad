@@ -966,3 +966,10 @@
 "runtime.webAdministration.networkRequired" = "Add at least one allowed source network before enabling administration.";
 "runtime.webAdministration.invalidPort" = "Enter an administration port between 1 and 65535.";
 "runtime.webAdministration.enableRequired" = "Enable web administration before starting it.";
+"project.replace.title" = "Replace current project?";
+"project.replace.openMessage" = "Opening “%@” replaces the project you are working on. Changes that you have not saved as a .fls file will be lost.";
+"project.replace.newMessage" = "A new project replaces the project you are working on. Changes that you have not saved as a .fls file will be lost.";
+"project.replace.confirmOpen" = "Replace and Open";
+"project.replace.confirmNew" = "Replace with New Project";
+"project.replace.exportFirst" = "Save Current Project First";
+"project.replace.cancel" = "Cancel";

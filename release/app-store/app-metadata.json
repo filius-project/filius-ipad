@@ -9,20 +9,22 @@
   "submissionSDKMinimum": "26.0",
   "submissionRequirementEffectiveDate": "2026-04-28",
   "sku": "TODO_RELEASE_OWNER_ASSIGN_SKU",
-  "primaryCategory": "TODO_PRODUCT_OWNER_SELECT_CATEGORY",
-  "secondaryCategory": "TODO_PRODUCT_OWNER_SELECT_OR_NONE",
+  "primaryCategory": "Education",
+  "secondaryCategory": "Developer Tools",
   "contentRights": "REVIEW_REQUIRED",
   "ageRatingOwner": "TODO_ASSIGN_ACCOUNTABLE_OWNER",
   "copyright": "TODO_LEGAL_OWNER_APPROVE",
-  "supportURL": "TODO_HTTPS_SUPPORT_URL",
-  "marketingURL": "TODO_HTTPS_MARKETING_URL_OR_NONE",
-  "privacyPolicyURL": "TODO_HTTPS_PRIVACY_POLICY_URL",
+  "supportURL": "https://filius.app/support/",
+  "marketingURL": "https://filius.app/",
+  "privacyPolicyURL": "https://filius.app/privacy/",
   "reviewContact": {
     "owner": "TODO_ASSIGN_REVIEW_CONTACT",
     "email": "TODO_APP_STORE_CONNECT_ONLY",
     "phone": "TODO_APP_STORE_CONNECT_ONLY"
   },
   "appStoreConnectAppId": "TODO_CREATED_BY_APPLE_ACCOUNT_OWNER",
-  "screenshotPlan": "TODO_LIST_REQUIRED_IPAD_DISPLAY_CLASSES",
-  "notes": "Tracked inventory only. Replace placeholders with approved non-secret values before release mode may pass."
+  "screenshotPlan": "13-inch iPad (2064x2752 or 2752x2064 landscape) required; up to 10 per locale for de-DE, en-US, fr-FR. Smaller iPad sizes are scaled by App Store Connect. Plan: docs/release/app-store-submission-plan.md",
+  "notes": "Tracked inventory only. Replace placeholders with approved non-secret values before release mode may pass.",
+  "appStoreName": "Filius for iPad",
+  "homeScreenName": "Filius"
 }

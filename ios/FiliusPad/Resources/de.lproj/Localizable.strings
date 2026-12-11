@@ -966,3 +966,10 @@
 "runtime.webAdministration.networkRequired" = "Fügen Sie mindestens ein erlaubtes Quellnetz hinzu, bevor Sie die Administration aktivieren.";
 "runtime.webAdministration.invalidPort" = "Geben Sie einen Administrationsport zwischen 1 und 65535 ein.";
 "runtime.webAdministration.enableRequired" = "Aktivieren Sie die Webadministration, bevor Sie sie starten.";
+"project.replace.title" = "Aktuelles Projekt ersetzen?";
+"project.replace.openMessage" = "Wenn du „%@“ öffnest, wird das aktuelle Projekt ersetzt. Änderungen, die du nicht als .fls-Datei gespeichert hast, gehen verloren.";
+"project.replace.newMessage" = "Ein neues Projekt ersetzt das aktuelle Projekt. Änderungen, die du nicht als .fls-Datei gespeichert hast, gehen verloren.";
+"project.replace.confirmOpen" = "Ersetzen und öffnen";
+"project.replace.confirmNew" = "Durch neues Projekt ersetzen";
+"project.replace.exportFirst" = "Aktuelles Projekt zuerst speichern";
+"project.replace.cancel" = "Abbrechen";

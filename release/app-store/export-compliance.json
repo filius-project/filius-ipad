@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "releaseBinaryReviewed": false,
-  "usesEncryption": "REVIEW_REQUIRED",
+  "usesEncryption": true,
   "exemptionApplies": "REVIEW_REQUIRED",
   "nonExemptDocumentationRequired": "REVIEW_REQUIRED",
   "infoPlistDeclaration": "REVIEW_REQUIRED",
   "classificationReference": "TODO_IF_REQUIRED",
   "owner": "TODO_ASSIGN_EXPORT_COMPLIANCE_OWNER",
   "decisionDate": "TODO_YYYY_MM_DD",
-  "rationale": "TODO_BINARY_AND_DEPENDENCY_BASED_RATIONALE",
+  "rationale": "Source audit 2026-12-10: no third-party SDKs and no HTTPS/URLSession. CryptoKit is used for SHA-256 digests (TopologyEmail) and, in Remote Link, for HKDF-SHA256 key derivation plus ChaChaPoly payload encryption over plain TCP (TopologyRemoteLinkWireProtocol). LAN Remote Link is gated off in Release (TopologyRemoteLinkLANReleaseGate uses _isDebugAssertConfiguration), but the code is still compiled into the binary. Owner must decide the App Store Connect answers (encryption only via Apple's OS frameworks) before setting ITSAppUsesNonExemptEncryption.",
   "evidence": "TODO_LINK_PRIVATE_APPROVAL_RECORD"
 }

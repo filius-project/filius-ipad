@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>Filius on iPad</string>
+    <string>Filius</string>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
@@ -51,7 +51,7 @@
         <string>_filiuslink._tcp</string>
     </array>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Filius uses your local network to connect Remote Link devices between iPads.</string>
+    <string>Filius uses the local network to connect simulations running on two iPads.</string>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UISupportedInterfaceOrientations~ipad</key>

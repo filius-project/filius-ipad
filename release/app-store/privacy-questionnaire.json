@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "releaseBinaryReviewed": false,
-  "dataCollectionDecision": "REVIEW_REQUIRED",
-  "trackingDecision": "REVIEW_REQUIRED",
+  "dataCollectionDecision": "DATA_NOT_COLLECTED",
+  "trackingDecision": "NO_TRACKING",
   "privacyPolicyApproved": false,
-  "privacyManifestStatus": "REVIEW_REQUIRED",
-  "requiredReasonAPIReview": "REVIEW_REQUIRED",
-  "thirdPartySDKInventory": "TODO_ARCHIVE_BASED_INVENTORY",
+  "privacyManifestStatus": "PRESENT_ios/FiliusPad/PrivacyInfo.xcprivacy",
+  "requiredReasonAPIReview": "Source audit 2026-12-10: only UserDefaults (CA92.1, app preferences). No file-timestamp, system-boot-time, disk-space or active-keyboard APIs found. Revalidate against the archive.",
+  "thirdPartySDKInventory": "NONE_APPLE_FRAMEWORKS_ONLY (SwiftUI, Foundation, UIKit, Network, CryptoKit)",
   "dataCategories": [],
   "retentionAndDeletionOwner": "TODO_ASSIGN_PRIVACY_OWNER",
   "approval": {

@@ -67,6 +67,7 @@ struct TopologyEditorView: View {
     @State private var connectionPortPickerNodeID: UUID?
     @State private var pendingRouterPortRemoval: RouterPortRemovalItem?
     @State private var isImportingFiliusProject = false
+    @State private var pendingProjectReplacement: PendingProjectReplacement?
     @State private var filiusExportSession: FiliusProjectExportSession?
     // Explicit Java-compatible archive entries are session data, never native autosave data.
     @State private var filiusSupplementalArchiveEntries: [String: Data] = [:]
@@ -326,6 +327,27 @@ struct TopologyEditorView: View {
         } message: { failure in
             Text(persistenceAlertMessage(for: failure))
                 .accessibilityIdentifier("persistence.error.alert")
+        }
+        .alert(
+            FiliusLocalization.t("project.replace.title"),
+            isPresented: projectReplacementAlertPresented,
+            presenting: pendingProjectReplacement
+        ) { replacement in
+            Button(FiliusLocalization.t(replacement.confirmKey), role: .destructive) {
+                confirmPendingProjectReplacement()
+            }
+            .accessibilityIdentifier("project.replace.confirm")
+            Button(FiliusLocalization.t("project.replace.exportFirst")) {
+                pendingProjectReplacement = nil
+                prepareFiliusProjectExport()
+            }
+            .accessibilityIdentifier("project.replace.exportFirst")
+            Button(FiliusLocalization.t("project.replace.cancel"), role: .cancel) {
+                pendingProjectReplacement = nil
+            }
+            .accessibilityIdentifier("project.replace.cancel")
+        } message: { replacement in
+            Text(replacement.message)
         }
     }
 
@@ -1449,10 +1471,59 @@ struct TopologyEditorView: View {
     }
 
     private func handleFiliusProjectImport(_ result: Result<[URL], Error>) {
+        let url: URL
         do {
-            guard let url = try result.get().first else {
+            guard let selectedURL = try result.get().first else {
                 return
             }
+            url = selectedURL
+        } catch {
+            guard !isUserCancellation(error) else { return }
+            projectFileNotice = ProjectFileNotice(
+                title: FiliusLocalization.t("project.openFailed.title"),
+                message: projectFileErrorMessage(error)
+            )
+            return
+        }
+        if currentProjectHasContent {
+            pendingProjectReplacement = .open(url)
+        } else {
+            importFiliusProject(at: url)
+        }
+    }
+
+    private func requestNewProject() {
+        if currentProjectHasContent {
+            pendingProjectReplacement = .new
+        } else {
+            handleNewProject()
+        }
+    }
+
+    private var currentProjectHasContent: Bool {
+        !state.graph.nodes.isEmpty || !state.documentationItems.isEmpty
+    }
+
+    private func confirmPendingProjectReplacement() {
+        guard let replacement = pendingProjectReplacement else { return }
+        pendingProjectReplacement = nil
+        switch replacement {
+        case let .open(url):
+            importFiliusProject(at: url)
+        case .new:
+            handleNewProject()
+        }
+    }
+
+    private var projectReplacementAlertPresented: Binding<Bool> {
+        Binding(
+            get: { pendingProjectReplacement != nil },
+            set: { if !$0 { pendingProjectReplacement = nil } }
+        )
+    }
+
+    private func importFiliusProject(at url: URL) {
+        do {
             let accessedSecurityScope = url.startAccessingSecurityScopedResource()
             defer {
                 if accessedSecurityScope {
@@ -2086,7 +2157,7 @@ struct TopologyEditorView: View {
                 }
                 send(.setGlobalPacketLoss(enabled: enabled))
             },
-            onNewProject: handleNewProject,
+            onNewProject: requestNewProject,
             onOpenProject: { isImportingFiliusProject = true },
             onSaveProject: prepareFiliusProjectExport,
             onUndo: undoCoordinator.undo,
@@ -2138,7 +2209,7 @@ struct TopologyEditorView: View {
         switch command {
         case .newProject:
             guard state.simulationPhase == .stopped else { return }
-            handleNewProject()
+            requestNewProject()
         case .openProject:
             guard state.simulationPhase == .stopped else { return }
             isImportingFiliusProject = true
@@ -2943,6 +3014,27 @@ private struct JavaConfigurationBackground: View {
                 .resizable(resizingMode: .tile)
         } else {
             FiliusExperienceTokens.javaPanelSurface
+        }
+    }
+}
+
+private enum PendingProjectReplacement {
+    case open(URL)
+    case new
+
+    var confirmKey: String {
+        switch self {
+        case .open: return "project.replace.confirmOpen"
+        case .new: return "project.replace.confirmNew"
+        }
+    }
+
+    var message: String {
+        switch self {
+        case let .open(url):
+            return FiliusLocalization.t("project.replace.openMessage", url.lastPathComponent)
+        case .new:
+            return FiliusLocalization.t("project.replace.newMessage")
         }
     }
 }
