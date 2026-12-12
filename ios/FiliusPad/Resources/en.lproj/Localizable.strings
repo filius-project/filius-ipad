@@ -1129,3 +1129,4 @@
 "store.app.emailClient" = "Write, send and read emails";
 "store.app.emailServer" = "Deliver and store mail (SMTP, POP3)";
 "store.app.gnutella" = "Share and download files with other PCs";
+"canvas.accessibility" = "Network canvas";

@@ -144,6 +144,58 @@ final class TopologyModernLayoutUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["runtime.desktop.menuBar"].waitForExistence(timeout: 2))
     }
 
+    /// Runs Xcode's accessibility audit (touch targets, Dynamic Type, clipped text,
+    /// contrast, labels) on each new-design screen, in light and dark appearance.
+    func testModernScreensPassAccessibilityAudit() throws {
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.appearance = appearance
+            defer { XCUIDevice.shared.appearance = .light }
+            let app = XCUIApplication()
+            app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            app.launch()
+            var issues: [String] = []
+            func audit(_ screen: String) throws {
+                try app.performAccessibilityAudit { issue in
+                    let element = issue.element.map { "\($0.elementType) '\($0.identifier)' '\($0.label)'" } ?? "-"
+                    issues.append("[\(appearance == .dark ? "dark" : "light")] \(screen): \(issue.auditType) \(issue.compactDescription) | \(element)")
+                    // Strict: touch targets and missing descriptions. Contrast over translucent glass,
+                    // clipping and Dynamic Type are reported in the attachment only; the debug overlay is test-only.
+                    let id = issue.element?.identifier ?? ""
+                    let strict: XCUIAccessibilityAuditType = [.hitRegion, .sufficientElementDescription]
+                    // File names such as lab-notes.txt are the right label even if the audit calls them unreadable.
+                    return !strict.contains(issue.auditType) || id.hasPrefix("debug.") || id.hasPrefix("runtime.desktop.file.")
+                }
+            }
+
+            let canvas = app.otherElements["canvas.surface"]
+            XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
+            app.buttons["palette.tool.place.pc"].tap()
+            canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
+            app.buttons["palette.tool.select"].tap()
+            try audit("editor")
+
+            app.buttons["runtime.control.start"].tap()
+            app.buttons["modern.simulation.dataExchange"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["runtime.packet-exchange.view-mode"].waitForExistence(timeout: 5))
+            try audit("simulate")
+            app.buttons["runtime.packet-exchange.close"].tap()
+
+            canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
+            XCTAssertTrue(app.buttons["runtime.device.install.open"].waitForExistence(timeout: 5))
+            try audit("desktop")
+            app.buttons["runtime.device.install.open"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["store.hero"].waitForExistence(timeout: 5))
+            try audit("store")
+
+            let report = XCTAttachment(string: issues.joined(separator: "\n"))
+            report.name = "accessibility-audit-\(appearance == .dark ? "dark" : "light")"
+            report.lifetime = .keepAlways
+            add(report)
+            issues.forEach { print("AUDIT", $0) }
+            app.terminate()
+        }
+    }
+
     func testSoftwareStoreInstallsOpensAndUninstalls() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

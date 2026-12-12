@@ -612,7 +612,31 @@ extension TopologyRuntimeDeviceSheet {
 
     // Header: device chip, Desktop / Data exchange / Network, Close.
     private var modernDesktopHeader: some View {
-        HStack(spacing: 10) {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                modernDeviceChip
+                Spacer(minLength: 8)
+                modernHeaderTabs
+                Spacer(minLength: 8)
+                modernCloseButton
+            }
+            // Narrow window: the tabs move to a second row.
+            VStack(spacing: 8) {
+                HStack(spacing: 10) {
+                    modernDeviceChip
+                    Spacer(minLength: 8)
+                    modernCloseButton
+                }
+                ScrollView(.horizontal, showsIndicators: false) { modernHeaderTabs }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .foregroundStyle(.white)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.workspace.deviceBar")
+    }
+
+    private var modernDeviceChip: some View {
             HStack(spacing: 10) {
                 Image(systemName: nodeKind == .notebook ? "laptopcomputer" : "desktopcomputer")
                     .font(.subheadline)
@@ -624,7 +648,7 @@ extension TopologyRuntimeDeviceSheet {
                     .accessibilityIdentifier("runtime.device.sheet.title")
                 HStack(spacing: 5) {
                     Circle().fill(Color(hex: 0x4ADE80)).frame(width: 7, height: 7)
-                    Text(runtimeNetworkStatusLabel).font(.caption.monospaced())
+                    Text(runtimeNetworkStatusLabel).font(.caption.monospaced()).fixedSize()
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
@@ -633,9 +657,9 @@ extension TopologyRuntimeDeviceSheet {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .modernDesktopGlass(cornerRadius: 18)
+    }
 
-            Spacer(minLength: 8)
-
+    private var modernHeaderTabs: some View {
             HStack(spacing: 2) {
                 modernHeaderTab(FiliusLocalization.t("desktop.tab.desktop"), symbol: "menubar.dock.rectangle",
                                 selected: isRuntimeDesktopVisible && !isRuntimeNetworkInfoExpanded,
@@ -656,9 +680,9 @@ extension TopologyRuntimeDeviceSheet {
             }
             .padding(3)
             .modernDesktopGlass(cornerRadius: 16)
+    }
 
-            Spacer(minLength: 8)
-
+    private var modernCloseButton: some View {
             Button(action: onClose) {
                 Label(FiliusLocalization.t("ui.e9b450d14bc2"), systemImage: "xmark")
                     .font(.subheadline.weight(.semibold))
@@ -668,10 +692,6 @@ extension TopologyRuntimeDeviceSheet {
             }
             .buttonStyle(RuntimeDesktopIconButtonStyle())
             .accessibilityIdentifier("runtime.device.close")
-        }
-        .foregroundStyle(.white)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("runtime.workspace.deviceBar")
     }
 
     private func modernHeaderTab(_ title: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -688,7 +708,8 @@ extension TopologyRuntimeDeviceSheet {
             .padding(.vertical, 7)
             .foregroundStyle(selected ? FiliusTheme.ink : .white)
             .background(selected ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
     }
 
     private var packetExchangeDestination: some View {
@@ -740,19 +761,25 @@ extension TopologyRuntimeDeviceSheet {
                     Text(modernActiveAppName).font(.footnote.weight(.bold))
                     Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
                 }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+                .padding(.vertical, -7)
             }
             .accessibilityIdentifier("runtime.desktop.menu.app")
             Spacer(minLength: 8)
             Image(systemName: "wifi").font(.caption).accessibilityHidden(true)
-            Text(runtimeNetworkStatusLabel).font(.caption.monospaced())
+            // The IP gives way first in a narrow window; the device chip shows it too.
+            Text(runtimeNetworkStatusLabel).font(.caption.monospaced()).lineLimit(1).layoutPriority(-1)
             TimelineView(.everyMinute) { context in
                 Text(context.date, format: .dateTime.weekday(.abbreviated).hour().minute())
                     .font(.footnote.weight(.medium))
+                    .fixedSize()
             }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 18)
         .frame(height: 30)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .background(Color.white.opacity(0.16))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("runtime.desktop.menuBar")
@@ -760,10 +787,17 @@ extension TopologyRuntimeDeviceSheet {
 
     // Desktop: Network widget on the left, files from the virtual file system on the right.
     private var modernDesktopSurface: some View {
-        HStack(alignment: .top) {
-            modernNetworkWidget
-            Spacer(minLength: 16)
-            modernDesktopFiles
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top) {
+                modernNetworkWidget
+                Spacer(minLength: 16)
+                modernDesktopFiles
+            }
+            // Narrow window: the Network tab shows the same values.
+            HStack(alignment: .top) {
+                Spacer(minLength: 0)
+                modernDesktopFiles
+            }
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -855,8 +889,9 @@ extension TopologyRuntimeDeviceSheet {
                 HStack(spacing: 8) {
                     Button(action: returnToRuntimeDesktop) {
                         Circle().fill(Color(hex: 0xFF5F57)).frame(width: 13, height: 13)
-                            .frame(width: 30, height: 30)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
+                            .padding(-7)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(FiliusLocalization.t("desktop.menu.closeWindow"))
@@ -916,6 +951,8 @@ extension TopologyRuntimeDeviceSheet {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("runtime.terminal.chip.\(word)")
                 }
@@ -947,6 +984,7 @@ extension TopologyRuntimeDeviceSheet {
         .modernDesktopGlass(cornerRadius: 22)
         .padding(.horizontal, 16)
         .accessibilityElement(children: .contain)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityIdentifier("runtime.workspace.taskbar")
     }
 

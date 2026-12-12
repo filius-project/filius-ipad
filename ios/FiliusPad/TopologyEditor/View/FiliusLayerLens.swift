@@ -188,12 +188,13 @@ struct FiliusLensPill: View {
                 }
                 .foregroundStyle(FiliusTheme.secondaryText)
                 .padding(.horizontal, 14)
-                .frame(height: 39)
+                .frame(height: 44)
+                .contentShape(Rectangle())
             }
             .accessibilityIdentifier("lens.option.off")
             .accessibilityAddTraits(lens == nil ? .isSelected : [])
 
-            Rectangle().fill(Color.black.opacity(0.12)).frame(width: 1, height: 24)
+            Rectangle().fill(FiliusTheme.secondaryText.opacity(0.3)).frame(width: 1, height: 24)
 
             ForEach(FiliusLayer.allCases) { layer in
                 let isSelected = lens == layer
@@ -204,7 +205,8 @@ struct FiliusLensPill: View {
                     }
                     .foregroundStyle(isSelected ? Color.white : FiliusTheme.ink)
                     .padding(.horizontal, 14)
-                    .frame(height: 39)
+                    .frame(height: 44)
+                    .contentShape(Rectangle())
                     .background(isSelected ? layer.color : .clear,
                                 in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.bar, style: .continuous))
                 }
@@ -217,6 +219,7 @@ struct FiliusLensPill: View {
         .fixedSize()
         .padding(6)
         .filiusGlass(cornerRadius: FiliusTheme.Radius.pill)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(FiliusLocalization.t("lens.accessibility"))
     }
@@ -281,7 +284,7 @@ struct FiliusLensZonesLayer: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(FiliusTheme.panel.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .fixedSize()
                     .offset(x: rect.minX + 18, y: rect.minY - 14)
                     .accessibilityIdentifier("lens.zone.\(zone.subnet.label)")

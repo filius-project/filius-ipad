@@ -268,6 +268,8 @@ extension TopologyRuntimeDeviceSheet {
             Spacer()
             Button(FiliusLocalization.t("store.seeAll")) { storeCategory = category }
                 .font(.footnote.weight(.medium))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
                 .accessibilityIdentifier("store.seeAll.\(category.rawValue)")
         }
         .padding(.top, 4)
@@ -370,6 +372,8 @@ extension TopologyRuntimeDeviceSheet {
                 .foregroundStyle(installed || onDark ? Color.white : Color(hex: 0x2563EB))
                 .background(installed ? Color(hex: 0x2563EB) : (onDark ? Color.white.opacity(0.2) : Color.black.opacity(0.07)),
                             in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(FiliusLocalization.t(installed ? "store.open.label" : "store.get.label", program.desktopName))

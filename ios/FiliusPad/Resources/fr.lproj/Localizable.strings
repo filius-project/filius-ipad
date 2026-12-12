@@ -1129,3 +1129,4 @@
 "store.app.emailClient" = "Écrire, envoyer et lire des e-mails";
 "store.app.emailServer" = "Distribuer et stocker le courrier (SMTP, POP3)";
 "store.app.gnutella" = "Partager et télécharger des fichiers avec d'autres PC";
+"canvas.accessibility" = "Plan du réseau";

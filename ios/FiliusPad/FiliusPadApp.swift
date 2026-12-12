@@ -50,7 +50,6 @@ struct FiliusPadApp: App {
                 onExternalStateReplacement: replaceEditorState,
                 onRestoreAppPreferences: restoreAppPreferences
             )
-                .preferredColorScheme(.light)
                 .environment(\.locale, appPreferences.language.localeIdentifier.map(Locale.init(identifier:)) ?? .autoupdatingCurrent)
                 .onAppear {
                     guard !hasAttemptedLaunchRestore else {

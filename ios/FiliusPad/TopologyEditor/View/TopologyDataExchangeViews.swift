@@ -47,6 +47,7 @@ struct TopologyLayeredExchangeWindow: View {
     let onExport: (UUID?) -> Void
     let onClose: () -> Void
 
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @State private var selectedInterfaceID: UUID?
     @State private var selectedRowID: UInt64?
     @State private var showsNetworkAccess = true
@@ -1043,6 +1044,16 @@ extension TopologyLayeredExchangeWindow {
                     }
                     connectionFilterField
                 }
+                // Narrow window: the chips scroll.
+                VStack(alignment: .leading, spacing: 8) {
+                    ScrollView(.horizontal, showsIndicators: false) { modernLayerChips }
+                    HStack(spacing: 8) {
+                        Spacer(minLength: 0)
+                        exportButton
+                        resetButton
+                    }
+                    connectionFilterField
+                }
             }
             .font(.caption)
             if tabs.isEmpty {
@@ -1059,10 +1070,12 @@ extension TopologyLayeredExchangeWindow {
                     modernTimeline
                     modernPacketDetail
                 case .list:
-                    HStack(spacing: 0) {
+                    let layout = horizontalSizeClass == .compact
+                        ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+                    layout {
                         messageTable
                         Divider()
-                        messageDetails.frame(width: 290)
+                        messageDetails.frame(width: horizontalSizeClass == .compact ? nil : 290)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: FiliusTheme.Radius.button, style: .continuous))
                 }
@@ -1070,7 +1083,26 @@ extension TopologyLayeredExchangeWindow {
     }
 
     private var modernHeader: some View {
-        HStack(alignment: .top, spacing: 12) {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 12) {
+                modernTitleBlock
+                Spacer(minLength: 8)
+                modernViewModePicker
+                modernCloseButton
+            }
+            // Narrow window: the view switch moves below the title.
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 12) {
+                    modernTitleBlock
+                    Spacer(minLength: 0)
+                    modernCloseButton
+                }
+                modernViewModePicker
+            }
+        }
+    }
+
+    private var modernTitleBlock: some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(FiliusLocalization.t("ui.69c4593fb91f"))
                     .font(.title3.weight(.bold))
@@ -1082,7 +1114,9 @@ extension TopologyLayeredExchangeWindow {
                         .foregroundStyle(FiliusTheme.secondaryText)
                 }
             }
-            Spacer(minLength: 8)
+    }
+
+    private var modernViewModePicker: some View {
             Picker(FiliusLocalization.t("exchange.view"), selection: $viewMode) {
                 Text(FiliusLocalization.t("exchange.view.timeline")).tag(FiliusExchangeViewMode.timeline)
                 Text(FiliusLocalization.t("exchange.view.list")).tag(FiliusExchangeViewMode.list)
@@ -1090,12 +1124,14 @@ extension TopologyLayeredExchangeWindow {
             .pickerStyle(.segmented)
             .fixedSize()
             .accessibilityIdentifier("runtime.packet-exchange.view-mode")
+    }
+
+    private var modernCloseButton: some View {
             Button(action: onClose) {
                 Label(FiliusLocalization.t("ui.44424b18700e"), systemImage: "xmark")
             }
             .buttonStyle(LabeledIconButtonStyle())
             .accessibilityIdentifier("runtime.packet-exchange.close")
-        }
     }
 
     private var modernLayerChips: some View {
@@ -1121,6 +1157,8 @@ extension TopologyLayeredExchangeWindow {
             .padding(.vertical, 6)
             .background(layer.color.opacity(0.12), in: Capsule())
             .opacity(isOn.wrappedValue ? 1 : 0.4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])

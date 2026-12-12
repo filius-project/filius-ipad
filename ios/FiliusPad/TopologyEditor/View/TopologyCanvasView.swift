@@ -34,9 +34,12 @@ struct TopologyCanvasView: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                Color.white
-
-                TopologyCanvasParityBackground(simulationPhase: state.simulationPhase)
+                if nodeStyle == .tile {
+                    FiliusCanvasDotGrid()
+                } else {
+                    Color.white
+                    TopologyCanvasParityBackground(simulationPhase: state.simulationPhase)
+                }
 
                 if isEditingDocumentation {
                     linkLayer
@@ -84,6 +87,7 @@ struct TopologyCanvasView: View {
                     .contentShape(Rectangle())
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityElement()
+                    .accessibilityLabel(FiliusLocalization.t("canvas.accessibility"))
                     .accessibilityIdentifier("canvas.surface")
                     .allowsHitTesting(false)
             }
@@ -142,7 +146,7 @@ struct TopologyCanvasView: View {
                         .stroke(
                             state.selectedLinkIDs.contains(link.id)
                                 ? Color.accentColor
-                                : Color(
+                                : nodeStyle == .tile ? FiliusTheme.cable : Color(
                                     red: 64.0 / 255.0,
                                     green: 64.0 / 255.0,
                                     blue: 64.0 / 255.0
@@ -315,7 +319,7 @@ struct TopologyCanvasView: View {
                 }
             }
             .frame(width: 60, height: 60)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous))
+            .background(FiliusTheme.panel, in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous)
                     .stroke(isSelected ? FiliusTheme.brandRed : layerColor, lineWidth: isSelected ? 3 : 2)
@@ -657,5 +661,25 @@ enum TopologyCanvasNodeStyle: Equatable {
         case .remoteLink: "point.3.connected.trianglepath.dotted"
         case .unsupported: "questionmark.circle"
         }
+    }
+}
+
+/// Redesign canvas: a dot grid in theme colours, so it follows dark mode.
+private struct FiliusCanvasDotGrid: View {
+    var body: some View {
+        Canvas { context, size in
+            let spacing: CGFloat = 20
+            var y: CGFloat = spacing / 2
+            while y < size.height {
+                var x: CGFloat = spacing / 2
+                while x < size.width {
+                    context.fill(Path(ellipseIn: CGRect(x: x - 1, y: y - 1, width: 2, height: 2)), with: .color(FiliusTheme.gridDot))
+                    x += spacing
+                }
+                y += spacing
+            }
+        }
+        .background(FiliusTheme.canvasBackground)
+        .accessibilityHidden(true)
     }
 }

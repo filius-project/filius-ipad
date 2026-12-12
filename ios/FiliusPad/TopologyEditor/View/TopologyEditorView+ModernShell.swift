@@ -3,7 +3,7 @@ import UIKit
 
 /// Redesign Phase 1: floating glass chrome over a full-bleed canvas (Figma frame R1).
 /// Every control calls the same handlers as the classic layout, and reuses its
-/// accessibility identifiers. Compact widths keep the classic layout until Phase 6.
+/// accessibility identifiers. Narrow windows (Split View, Slide Over) stack the bars (Phase 6).
 extension TopologyEditorView {
     /// The redesign is the default. UI tests stay on the classic layout unless they opt in.
     var usesClassicLayout: Bool {
@@ -12,7 +12,7 @@ extension TopologyEditorView {
     }
 
     var showsClassicChrome: Bool {
-        usesClassicLayout || !isRegularEditorLayout
+        usesClassicLayout
     }
 
     var modernWorkspace: some View {
@@ -28,6 +28,7 @@ extension TopologyEditorView {
         }
         .overlay(alignment: .top) {
             modernTopBar
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { modernTopBarHeight = $0 }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
@@ -35,22 +36,30 @@ extension TopologyEditorView {
         .overlay(alignment: .leading) {
             if showsModernSidebar {
                 modernDeviceSidebar
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.leading, 16)
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
         }
         .overlay(alignment: .bottomLeading) {
             if isModernDesignCanvas {
-                modernToolPill.padding(16)
+                modernToolPill.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(16)
             }
         }
         .overlay(alignment: .bottom) {
             if isModernCanvasVisible && dataExchangeNodeID == nil {
                 // Centred, but never under the tool pill on a narrow screen.
-                HStack(spacing: 0) {
-                    Spacer(minLength: isModernDesignCanvas ? 196 : 16)
-                    FiliusLensPill(lens: $layerLens)
-                    Spacer(minLength: 16)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) {
+                        Spacer(minLength: isModernDesignCanvas ? 196 : 16)
+                        FiliusLensPill(lens: $layerLens)
+                        Spacer(minLength: 16)
+                    }
+                    // Narrow window: scrolls, and sits above the tool pill.
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        FiliusLensPill(lens: $layerLens).padding(.horizontal, 16).padding(.vertical, 6)
+                    }
+                    .padding(.bottom, isModernDesignCanvas ? 76 : 0)
                 }
                 .padding(.bottom, 16)
             }
@@ -78,7 +87,8 @@ extension TopologyEditorView {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if state.simulationPhase == .running && appPreferences.showsVirtualClock && dataExchangeNodeID == nil {
+            // Narrow windows show the time in the project chip only.
+            if state.simulationPhase == .running && appPreferences.showsVirtualClock && dataExchangeNodeID == nil && isRegularEditorLayout {
                 TopologyVirtualClockStatusView(
                     currentTimeMilliseconds: state.networkRuntime.state.currentTimeMilliseconds,
                     speed: appPreferences.simulationSpeed
@@ -159,6 +169,20 @@ extension TopologyEditorView {
                     modernActionToolbar
                 }
                 modernModeSwitch
+            }
+            // Narrow window: three rows, the toolbar scrolls, the modes stack icon over text.
+            VStack(spacing: 8) {
+                HStack(spacing: 0) {
+                    modernDocumentToolbar
+                    Spacer(minLength: 0)
+                }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    modernActionToolbar.padding(.vertical, 6)
+                }
+                ViewThatFits(in: .horizontal) {
+                    modernModeSwitch
+                    modernModeSwitch.labelStyle(.verticalIconAndTitle)
+                }
             }
         }
     }
@@ -273,7 +297,7 @@ extension TopologyEditorView {
                         RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous).fill(filled)
                     } else if selected {
                         RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous)
-                            .fill(Color.white.opacity(0.95))
+                            .fill(FiliusTheme.panel.opacity(0.95))
                             .shadow(color: FiliusTheme.shadow.opacity(0.08), radius: 3, y: 2)
                     }
                 }
@@ -532,6 +556,8 @@ extension TopologyEditorView {
                         Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
                     }
                     .foregroundStyle(FiliusTheme.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityLabel(FiliusLocalization.t("exchange.device"))
                 .accessibilityValue(deviceName)
@@ -560,7 +586,7 @@ extension TopologyEditorView {
         }
         .overlay(alignment: .top) { dataExchangeGrabber }
         .animation(.snappy, value: dataExchangeSize)
-        .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(FiliusTheme.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .filiusGlass(cornerRadius: 30)
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
@@ -573,7 +599,9 @@ extension TopologyEditorView {
             .frame(width: 44, height: 5)
             .padding(.vertical, 6)
             .padding(.horizontal, 30)
+            .frame(height: 44)
             .contentShape(Rectangle())
+            .padding(.vertical, -13.5)
             .gesture(
                 DragGesture(minimumDistance: 8).onEnded { drag in
                     let step = drag.translation.height < 0 ? 1 : -1

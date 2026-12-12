@@ -206,7 +206,7 @@ struct TopologyEditorView: View {
 
             GeometryReader { proxy in
                 Group {
-                    if showsClassicChrome || usesCompactEditorLayout(width: proxy.size.width) {
+                    if showsClassicChrome {
                         editorWorkspace(width: proxy.size.width)
                     } else {
                         modernWorkspace
@@ -221,6 +221,8 @@ struct TopologyEditorView: View {
             }
         }
         .background(FiliusExperienceTokens.javaPanelSurface)
+        // The redesign follows the system appearance; classic was drawn for light only.
+        .preferredColorScheme(showsClassicChrome ? .light : nil)
         .allowsHitTesting(!isPersistenceBusy)
         .overlay(alignment: .topLeading) {
             if isUITesting {

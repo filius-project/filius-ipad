@@ -1,12 +1,19 @@
 import SwiftUI
+import UIKit
 
 /// Redesign tokens, taken from the Figma file "Round 2 · A + layer lens" (frame R1).
 enum FiliusTheme {
     static let brandRed = Color(hex: 0xD90F1B)
-    static let ink = Color(hex: 0x17203F)
-    static let secondaryText = Color(hex: 0x6B7280)
-    static let disabledText = Color(hex: 0xA0A4B0)
-    static let canvasBackground = Color(hex: 0xF3F4F7)
+    // Light and dark pairs. Classic pins light, so it always gets the first value.
+    static let ink = Color(light: 0x17203F, dark: 0xE6E9F2)
+    static let secondaryText = Color(light: 0x6B7280, dark: 0x9CA3AF)
+    static let disabledText = Color(light: 0xA0A4B0, dark: 0x5B6170)
+    static let canvasBackground = Color(light: 0xF3F4F7, dark: 0x0F1320)
+    /// Solid panels and node tiles.
+    static let panel = Color(light: 0xFFFFFF, dark: 0x1C2233)
+    /// Canvas dot grid and cables.
+    static let gridDot = Color(light: 0xC9CDD6, dark: 0x2A3144)
+    static let cable = Color(light: 0x404040, dark: 0x8A93A8)
     static let shadow = Color(hex: 0x0F1733)
     /// Simulate mode accent (Figma R2).
     static let simulateGreen = Color(hex: 0x16A34A)
@@ -70,6 +77,12 @@ enum FiliusSymbol: String {
 }
 
 extension Color {
+    init(light: UInt32, dark: UInt32) {
+        self.init(UIColor { traits in
+            UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))
+        })
+    }
+
     init(hex: UInt32, opacity: Double = 1) {
         self.init(
             .sRGB,
@@ -90,7 +103,7 @@ private struct FiliusGlass<S: Shape>: ViewModifier {
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
-                .overlay(shape.stroke(Color.white.opacity(0.7), lineWidth: 1))
+                .overlay(shape.stroke(FiliusTheme.panel.opacity(0.7), lineWidth: 1))
                 .shadow(color: FiliusTheme.shadow.opacity(0.1), radius: 15, y: 10)
         }
     }
