@@ -1115,3 +1115,17 @@
 "store.get.label" = "Installer %@";
 "store.open.label" = "Ouvrir %@";
 "store.protocolApps" = "Apps de protocole";
+"store.app.commandPrompt" = "Taper des commandes comme ping et ipconfig";
+"store.app.fileExplorer" = "Parcourir les fichiers de cet ordinateur";
+"store.app.imageViewer" = "Afficher les images enregistrées";
+"store.app.textEditor" = "Écrire et modifier des fichiers texte";
+"store.app.webServer" = "Publier des pages web via HTTP";
+"store.app.webBrowser" = "Ouvrir les pages web d'autres ordinateurs";
+"store.app.echoServer" = "Renvoie tout ce qu'il reçoit";
+"store.app.simpleClient" = "Envoyer vos propres messages en TCP ou UDP";
+"store.app.dnsServer" = "Traduire des noms en adresses IP";
+"store.app.dhcpServer" = "Distribuer automatiquement des adresses IP";
+"store.app.firewall" = "Bloquer ou autoriser le trafic vers cet ordinateur";
+"store.app.emailClient" = "Écrire, envoyer et lire des e-mails";
+"store.app.emailServer" = "Distribuer et stocker le courrier (SMTP, POP3)";
+"store.app.gnutella" = "Partager et télécharger des fichiers avec d'autres PC";

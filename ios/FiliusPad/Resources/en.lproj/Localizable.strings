@@ -1115,3 +1115,17 @@
 "store.get.label" = "Install %@";
 "store.open.label" = "Open %@";
 "store.protocolApps" = "Protocol apps";
+"store.app.commandPrompt" = "Type commands like ping and ipconfig";
+"store.app.fileExplorer" = "Browse the files on this computer";
+"store.app.imageViewer" = "Look at pictures saved on this computer";
+"store.app.textEditor" = "Write and edit text files";
+"store.app.webServer" = "Serve web pages over HTTP";
+"store.app.webBrowser" = "Open web pages from other computers";
+"store.app.echoServer" = "Sends back whatever it receives";
+"store.app.simpleClient" = "Send your own messages over TCP or UDP";
+"store.app.dnsServer" = "Turn names into IP addresses";
+"store.app.dhcpServer" = "Hand out IP addresses automatically";
+"store.app.firewall" = "Block or allow traffic to this computer";
+"store.app.emailClient" = "Write, send and read emails";
+"store.app.emailServer" = "Deliver and store mail (SMTP, POP3)";
+"store.app.gnutella" = "Share and download files with other PCs";

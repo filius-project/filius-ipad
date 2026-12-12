@@ -90,6 +90,11 @@ extension TopologyRuntimeDeviceSheet {
 
 // MARK: - Redesign Phase 5: App Store-style Software app (Figma R4)
 
+extension TopologyRuntimeInstallableProgram {
+    /// Short, student-friendly text for the Software app; classic keeps desktopDescription.
+    var storeDescription: String { FiliusLocalization.t("store.app.\(rawValue)") }
+}
+
 enum FiliusStoreCategory: String, CaseIterable {
     case discover, clients, servers, tools, installed
 
@@ -219,7 +224,7 @@ extension TopologyRuntimeDeviceSheet {
         let query = storeSearch.trimmingCharacters(in: .whitespaces).lowercased()
         if !query.isEmpty {
             let hits = TopologyRuntimeInstallableProgram.allCases.filter {
-                $0.desktopName.lowercased().contains(query) || $0.desktopDescription.lowercased().contains(query)
+                $0.desktopName.lowercased().contains(query) || $0.storeDescription.lowercased().contains(query)
             }
             storeTitle(FiliusLocalization.t("store.results"))
             if hits.isEmpty {
@@ -323,7 +328,7 @@ extension TopologyRuntimeDeviceSheet {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(program.desktopName).font(.subheadline.weight(.semibold)).foregroundStyle(FiliusTheme.ink)
-                Text(program.desktopDescription)
+                Text(program.storeDescription)
                     .font(.caption)
                     .foregroundStyle(FiliusTheme.secondaryText)
                     .lineLimit(2)
