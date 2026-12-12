@@ -673,7 +673,8 @@ struct TopologyRuntimeDeviceSheet: View {
             .presentationDragIndicator(.visible)
         }
         .accessibilityIdentifier("runtime.device.sheet")
-        .preferredColorScheme(.light)
+        // The new design follows dark mode; classic was drawn for light only.
+        .preferredColorScheme(modernStyle ? nil : .light)
         .onChange(of: nodeID) {
             synchronizeServiceFields()
             synchronizeDesktopSuiteFields()

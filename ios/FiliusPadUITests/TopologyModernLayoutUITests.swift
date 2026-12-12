@@ -34,6 +34,8 @@ final class TopologyModernLayoutUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
 
         start.tap()
+        // The first tap right after a rotation can be swallowed by the simulator.
+        if !app.buttons["runtime.control.reset"].waitForExistence(timeout: 3) { start.tap() }
         XCTAssertTrue(app.buttons["runtime.control.reset"].waitForExistence(timeout: 5))
         attachScreenshot(app, named: "modern-simulating")
 

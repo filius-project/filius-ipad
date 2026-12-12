@@ -6,6 +6,8 @@ enum FiliusTheme {
     static let brandRed = Color(hex: 0xD90F1B)
     // Light and dark pairs. Classic pins light, so it always gets the first value.
     static let ink = Color(light: 0x17203F, dark: 0xE6E9F2)
+    /// Dark text for surfaces that stay white in both modes (selected chips, file icons).
+    static let inkOnLight = Color(hex: 0x17203F)
     static let secondaryText = Color(light: 0x6B7280, dark: 0x9CA3AF)
     static let disabledText = Color(light: 0xA0A4B0, dark: 0x5B6170)
     static let canvasBackground = Color(light: 0xF3F4F7, dark: 0x0F1320)

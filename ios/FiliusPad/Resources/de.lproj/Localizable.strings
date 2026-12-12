@@ -159,7 +159,7 @@
 "report.saved.title" = "Dokumentationsbericht gespeichert";
 "report.summary" = "Geräte: %ld   Kabel: %ld   Text: %ld   Rechtecke: %ld";
 "report.title" = "FILIUS-Dokumentationsbericht";
-"runtime.app.cmd" = "CMD";
+"runtime.app.cmd" = "Befehlszeile";
 "runtime.app.cmd.description" = "Befehlsshell für cat/cd/cp/del/ls/mkdir/mv/pwd/touch und Netzwerkdiagnose";
 "runtime.app.dhcpServer" = "DHCP-Server";
 "runtime.app.dhcpServer.description" = "Automatische DHCP-Adresszuweisung konfigurieren und aktiven Client-Lease prüfen";
@@ -235,7 +235,7 @@
 "ui.052fb67185d7" = "Zielanschluss";
 "ui.05d6665cc493" = "Manuelle Einstellungen";
 "ui.07af7cb30fca" = "Abbrechen";
-"ui.08e4da4e4f3b" = "CMD";
+"ui.08e4da4e4f3b" = "Befehlszeile";
 "ui.0cd3a981d184" = "Importierte Farbe beibehalten";
 "ui.0eb5ed506e49" = "Information";
 "ui.0f3a847b2804" = "Geometrie";
@@ -329,7 +329,7 @@
 "ui.7a49d1c1b2fb" = "Firewall konfigurieren";
 "ui.7afff4b5103b" = "Schritte";
 "ui.7b0cc03c8d1d" = "Topologieknoten";
-"ui.7bb2260523d6" = "Installieren Sie CMD über die Softwareinstallation und starten Sie es anschließend vom Desktop.";
+"ui.7bb2260523d6" = "Installieren Sie die Befehlszeile über die Softwareinstallation und starten Sie sie anschließend vom Desktop.";
 "ui.7c0dc3b89e65" = "Statische Adresszuweisung";
 "ui.7cb2ae1e5c3e" = "Schicht";
 "ui.80363d5ffaba" = "Grundeinstellungen";
@@ -382,7 +382,7 @@
 "ui.b6fc7490a035" = "rauf";
 "ui.b744461a8078" = "Zweck";
 "ui.b74af50bb9c6" = "Hilfe";
-"ui.b86c2d4b2678" = "CMD ist installiert. Starten Sie es vom Desktop, um Laufzeitbefehle auszuführen.";
+"ui.b86c2d4b2678" = "Die Befehlszeile ist installiert. Starten Sie sie vom Desktop, um Laufzeitbefehle auszuführen.";
 "ui.bae7d5be7082" = "Status";
 "ui.bcab7673e6e5" = "Eintrag Löschen";
 "ui.c304503bacaf" = "Quelladresstabelle";
@@ -535,7 +535,7 @@
 "runtime.field.subnetMask" = "Subnetzmaske";
 "runtime.field.defaultGateway" = "Standardgateway";
 "runtime.field.commandPrompt" = "cat <file> | cd [dir] | cp/del/ls/mkdir/mv/pwd/touch | ping <target> | help";
-"runtime.cmd.windowTitle" = "FILIUS CMD";
+"runtime.cmd.windowTitle" = "Befehlszeile";
 "runtime.cmd.banner" = "FILIUS-Befehlszeile";
 "runtime.cmd.helpHint" = "Mit 'help' werden die verfügbaren Befehle angezeigt.";
 "runtime.validation.valid" = "gültig";

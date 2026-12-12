@@ -156,7 +156,7 @@ extension TopologyRuntimeDeviceSheet {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
-                            .background(storeCategory == category ? Color.black.opacity(0.08) : .clear,
+                            .background(storeCategory == category ? Color.primary.opacity(0.08) : .clear,
                                         in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                             .contentShape(Rectangle())
                     }
@@ -172,7 +172,7 @@ extension TopologyRuntimeDeviceSheet {
         }
         .padding(12)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(hex: 0xF2F3F7))
+        .background(Color(uiColor: .secondarySystemBackground))
     }
 
     private var storeCategoryChips: some View {
@@ -189,8 +189,8 @@ extension TopologyRuntimeDeviceSheet {
                                 .font(.footnote.weight(.semibold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .foregroundStyle(storeCategory == category ? .white : FiliusTheme.ink)
-                                .background(storeCategory == category ? FiliusTheme.ink : Color.black.opacity(0.06), in: Capsule())
+                                .foregroundStyle(storeCategory == category ? FiliusTheme.canvasBackground : FiliusTheme.ink)
+                                .background(storeCategory == category ? FiliusTheme.ink : Color.primary.opacity(0.06), in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("store.category.\(category.rawValue)")
@@ -212,7 +212,7 @@ extension TopologyRuntimeDeviceSheet {
         .font(.subheadline)
         .padding(.horizontal, 9)
         .padding(.vertical, 6)
-        .background(Color.black.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     private var storeInstalledSummary: String {
@@ -370,7 +370,7 @@ extension TopologyRuntimeDeviceSheet {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 5)
                 .foregroundStyle(installed || onDark ? Color.white : Color(hex: 0x2563EB))
-                .background(installed ? Color(hex: 0x2563EB) : (onDark ? Color.white.opacity(0.2) : Color.black.opacity(0.07)),
+                .background(installed ? Color(hex: 0x2563EB) : (onDark ? Color.white.opacity(0.2) : Color.primary.opacity(0.08)),
                             in: Capsule())
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())

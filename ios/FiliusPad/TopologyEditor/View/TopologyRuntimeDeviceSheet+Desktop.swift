@@ -706,7 +706,7 @@ extension TopologyRuntimeDeviceSheet {
             .lineLimit(1)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .foregroundStyle(selected ? FiliusTheme.ink : .white)
+            .foregroundStyle(selected ? FiliusTheme.inkOnLight : .white)
             .background(selected ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -843,7 +843,7 @@ extension TopologyRuntimeDeviceSheet {
                     VStack(spacing: 4) {
                         Image(systemName: entry.content.isDirectory ? "folder.fill" : entry.content.isImage ? "photo" : "doc.text")
                             .font(.title3)
-                            .foregroundStyle(entry.content.isDirectory ? Color.white : FiliusTheme.ink)
+                            .foregroundStyle(entry.content.isDirectory ? Color.white : FiliusTheme.inkOnLight)
                             .frame(width: 48, height: 56)
                             .background(entry.content.isDirectory ? Color(hex: 0x38BDF8) : Color.white,
                                         in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1051,7 +1051,7 @@ extension TopologyRuntimeDeviceSheet {
 extension TopologyRuntimeInstallableProgram {
     var dockColor: Color {
         switch self {
-        case .commandPrompt: return FiliusTheme.ink
+        case .commandPrompt: return FiliusTheme.inkOnLight
         case .webBrowser: return Color(hex: 0x2563EB)
         case .fileExplorer: return Color(hex: 0x0EA5E9)
         case .textEditor: return Color(hex: 0xF59E0B)

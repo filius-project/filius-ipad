@@ -159,7 +159,7 @@
 "report.saved.title" = "Documentation report saved";
 "report.summary" = "Devices: %ld   Cables: %ld   Text: %ld   Rectangles: %ld";
 "report.title" = "FILIUS Documentation Report";
-"runtime.app.cmd" = "CMD";
+"runtime.app.cmd" = "Command line";
 "runtime.app.cmd.description" = "Command shell for cat/cd/cp/del/ls/mkdir/mv/pwd/touch and network diagnostics";
 "runtime.app.dhcpServer" = "DHCP server";
 "runtime.app.dhcpServer.description" = "Configure automatic DHCP address assignment and inspect the active client lease";
@@ -235,7 +235,7 @@
 "ui.052fb67185d7" = "Target port";
 "ui.05d6665cc493" = "Manual configuration";
 "ui.07af7cb30fca" = "Cancel";
-"ui.08e4da4e4f3b" = "CMD";
+"ui.08e4da4e4f3b" = "Command line";
 "ui.0cd3a981d184" = "Keep imported colour";
 "ui.0eb5ed506e49" = "Information";
 "ui.0f3a847b2804" = "Geometry";
@@ -329,7 +329,7 @@
 "ui.7a49d1c1b2fb" = "Configure firewall";
 "ui.7afff4b5103b" = "Steps";
 "ui.7b0cc03c8d1d" = "Topology node";
-"ui.7bb2260523d6" = "Install CMD from Software Installation, then launch it from the desktop.";
+"ui.7bb2260523d6" = "Install Command line from Software Installation, then launch it from the desktop.";
 "ui.7c0dc3b89e65" = "Static Address Assignment";
 "ui.7cb2ae1e5c3e" = "Layer";
 "ui.80363d5ffaba" = "Base Settings";
@@ -382,7 +382,7 @@
 "ui.b6fc7490a035" = "move up";
 "ui.b744461a8078" = "Purpose";
 "ui.b74af50bb9c6" = "Help";
-"ui.b86c2d4b2678" = "CMD is installed. Launch it from the desktop to run runtime commands.";
+"ui.b86c2d4b2678" = "Command line is installed. Launch it from the desktop to run runtime commands.";
 "ui.bae7d5be7082" = "Status";
 "ui.bcab7673e6e5" = "Delete entry";
 "ui.c304503bacaf" = "Source Address Table";
@@ -535,7 +535,7 @@
 "runtime.field.subnetMask" = "Subnet mask";
 "runtime.field.defaultGateway" = "Default gateway";
 "runtime.field.commandPrompt" = "cat <file> | cd [dir] | cp/del/ls/mkdir/mv/pwd/touch | ping <target> | help";
-"runtime.cmd.windowTitle" = "FILIUS CMD";
+"runtime.cmd.windowTitle" = "Command line";
 "runtime.cmd.banner" = "FILIUS Command Line";
 "runtime.cmd.helpHint" = "Type 'help' to show available commands.";
 "runtime.validation.valid" = "valid";

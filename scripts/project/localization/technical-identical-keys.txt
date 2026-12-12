@@ -23,7 +23,6 @@ palette.pc
 palette.switch
 persistence.code
 product.version
-runtime.app.cmd
 runtime.dnsRecord
 runtime.eventCount
 runtime.kind.gateway
@@ -38,7 +37,6 @@ settings.clock.display
 ui.0324282dffc1
 ui.0351a971d122
 ui.0401e23e6030
-ui.08e4da4e4f3b
 ui.0eb5ed506e49
 ui.10a159f4e31f
 ui.276e2316b951
@@ -96,7 +94,6 @@ runtime.firewall.rule
 email.logs.entry
 gnutella.title
 runtime.app.gnutella
-runtime.cmd.windowTitle
 product.legal.gplV2
 product.legal.gplV3
 modern.menu.exportImage
