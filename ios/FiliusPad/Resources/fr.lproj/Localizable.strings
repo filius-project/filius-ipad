@@ -1051,3 +1051,11 @@
 "whatsNew.item.lens.detail" = "Choisissez une couche en bas du plan de travail pour voir les câbles, adresses MAC, réseaux IP, ports ou applications de chaque appareil.";
 "whatsNew.item.inspector.title" = "Modifier les appareils sur le côté";
 "whatsNew.item.inspector.detail" = "Sélectionnez un appareil pour modifier ses réglages dans le panneau de droite. Les changements s'appliquent tout de suite, sans bouton Enregistrer.";
+"tour.files.detail.modern" = "Touchez le nom du projet en haut à gauche pour créer, ouvrir ou enregistrer un projet. Partager envoie le fichier du projet, et Plus contient les mêmes commandes.";
+"tour.design.detail.modern" = "Choisissez un appareil dans Appareils à gauche, puis touchez ou faites-le glisser sur le plan de travail. Câble en bas à gauche relie les ports, Sélection permet de modifier.";
+"tour.canvas.detail.modern" = "Touchez un appareil pour le modifier dans le panneau de droite. Les changements s'appliquent tout de suite, sans bouton Enregistrer. Un appui long affiche d'autres actions ; Annuler est en haut à droite.";
+"tour.lens.title" = "Loupe des couches";
+"tour.lens.detail" = "Choisissez une couche dans la barre en bas du plan de travail. Chaque appareil affiche alors les détails de cette couche : câbles, adresses MAC ou IP, ports ou applications. Désactivée les masque à nouveau.";
+"tour.simulation.detail.modern" = "Touchez Simuler en haut pour faire fonctionner le réseau. Touchez un appareil pour ouvrir son bureau, puis Conception pour modifier à nouveau le réseau.";
+"tour.documentation.detail.modern" = "Touchez Documenter en haut pour ajouter du texte et des formes à la topologie, changer leur apparence et exporter le résultat en image ou en PDF.";
+"tour.shortcuts.detail.modern" = "Commande-N, O et S pour les fichiers ; Commande-1, 2 et 3 pour Conception, Simuler et Documenter ; Commande-Z pour annuler ; Supprimer pour la sélection ; Échap pour annuler l'action. L'aide et cette présentation sont dans Plus.";

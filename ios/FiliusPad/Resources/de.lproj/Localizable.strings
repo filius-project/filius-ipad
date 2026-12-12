@@ -1051,3 +1051,11 @@
 "whatsNew.item.lens.detail" = "Unten auf der Arbeitsfläche eine Schicht wählen, um Kabel, MAC-Adressen, IP-Netze, Ports oder Anwendungen an jedem Gerät zu sehen.";
 "whatsNew.item.inspector.title" = "Geräte seitlich bearbeiten";
 "whatsNew.item.inspector.detail" = "Ein Gerät auswählen, um seine Einstellungen im Bereich rechts zu ändern. Änderungen gelten sofort, ohne Speichern-Schaltfläche.";
+"tour.files.detail.modern" = "Über den Projektnamen oben links lassen sich Projekte anlegen, öffnen und speichern. Teilen gibt die Projektdatei weiter, und unter Mehr stehen dieselben Dateibefehle.";
+"tour.design.detail.modern" = "Ein Gerät links unter Geräte auswählen und auf die Arbeitsfläche tippen oder ziehen. Mit Kabel unten links werden Anschlüsse verbunden, mit Auswahl wird bearbeitet.";
+"tour.canvas.detail.modern" = "Ein Tipp auf ein Gerät öffnet seine Einstellungen im Bereich rechts. Änderungen gelten sofort, ohne Speichern-Schaltfläche. Langes Drücken zeigt weitere Aktionen; Rückgängig ist oben rechts.";
+"tour.lens.title" = "Schichtenlupe";
+"tour.lens.detail" = "In der Leiste unten auf der Arbeitsfläche eine Schicht wählen. Dann zeigt jedes Gerät die Angaben dieser Schicht: Kabel, MAC- oder IP-Adressen, Ports oder Anwendungen. Aus blendet sie wieder aus.";
+"tour.simulation.detail.modern" = "Simulieren oben startet das Netzwerk. Ein Tipp auf ein Gerät öffnet seinen Desktop, Entwurf führt zurück zum Bearbeiten des Netzwerks.";
+"tour.documentation.detail.modern" = "Unter Dokumentieren oben lassen sich Texte und Formen zur Topologie hinzufügen, gestalten und als Bild oder PDF exportieren.";
+"tour.shortcuts.detail.modern" = "Befehl-N, O und S für Dateien; Befehl-1, 2 und 3 für Entwurf, Simulieren und Dokumentieren; Befehl-Z für Rückgängig; Löschen für die Auswahl; Escape bricht ab. Hilfe und diese Einführung stehen unter Mehr.";

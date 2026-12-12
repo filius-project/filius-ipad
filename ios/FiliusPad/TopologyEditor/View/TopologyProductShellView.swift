@@ -466,12 +466,26 @@ struct TopologyGuidedTourView: View {
 
     @State private var selection = 0
 
-    private let pages: [(icon: String, titleKey: String, detailKey: String)] = [
+    /// Pages for the chosen layout: the new design gets its own texts and the lens page.
+    private var pages: [(icon: String, titleKey: String, detailKey: String)] {
+        guard !classicLayoutEnabled else { return allPages.filter { $0.titleKey != "tour.lens.title" } }
+        return allPages.map { page in
+            Self.modernDetailKeys.contains(page.detailKey) ? (page.icon, page.titleKey, page.detailKey + ".modern") : page
+        }
+    }
+
+    private static let modernDetailKeys: Set<String> = [
+        "tour.files.detail", "tour.design.detail", "tour.canvas.detail",
+        "tour.simulation.detail", "tour.documentation.detail", "tour.shortcuts.detail"
+    ]
+
+    private let allPages: [(icon: String, titleKey: String, detailKey: String)] = [
         ("network", "tour.welcome.title", "tour.welcome.detail"),
         ("rectangle.3.group", "tour.layout.title", "tour.layout.detail"),
         ("folder", "tour.files.title", "tour.files.detail"),
         ("hammer", "tour.design.title", "tour.design.detail"),
         ("cursorarrow.motionlines", "tour.canvas.title", "tour.canvas.detail"),
+        ("square.3.layers.3d", "tour.lens.title", "tour.lens.detail"),
         ("play.fill", "tour.simulation.title", "tour.simulation.detail"),
         ("desktopcomputer", "tour.runtime.title", "tour.runtime.detail"),
         ("network.badge.shield.half.filled", "tour.traffic.title", "tour.traffic.detail"),

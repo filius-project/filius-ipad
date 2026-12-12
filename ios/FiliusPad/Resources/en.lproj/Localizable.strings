@@ -1051,3 +1051,11 @@
 "whatsNew.item.lens.detail" = "Pick a layer at the bottom of the canvas to see cables, MAC addresses, IP networks, ports or apps on every device.";
 "whatsNew.item.inspector.title" = "Edit devices on the side";
 "whatsNew.item.inspector.detail" = "Select a device to change its settings in the panel on the right. Changes apply right away, without a Save button.";
+"tour.files.detail.modern" = "Tap the project name at the top left to create, open or save a project. Share sends the project file, and More holds the same file commands.";
+"tour.design.detail.modern" = "Pick a device from Devices on the left and tap or drag it onto the canvas. Use Cable at the bottom left to connect ports, and Select to edit.";
+"tour.canvas.detail.modern" = "Tap a device to edit it in the panel on the right. Changes apply right away, without a Save button. Touch and hold for more actions; Undo is at the top right.";
+"tour.lens.title" = "Layer lens";
+"tour.lens.detail" = "Pick a layer in the bar at the bottom of the canvas. Every device then shows that layer's details: cables, MAC or IP addresses, ports or apps. Off hides them again.";
+"tour.simulation.detail.modern" = "Tap Simulate at the top to run the network. Tap a device to open its desktop, and tap Design to change the network again.";
+"tour.documentation.detail.modern" = "Tap Document at the top to add text and shapes to the topology, change their look, and export the result as an image or PDF.";
+"tour.shortcuts.detail.modern" = "Use Command-N, O and S for files; Command-1, 2 and 3 for Design, Simulate and Document; Command-Z to undo; Delete for the selection; and Escape to cancel. Help and this introduction are under More.";
