@@ -681,7 +681,7 @@ final class TopologyProjectPersistenceTests: XCTestCase {
 
         let loaded = try TopologyProjectStore(fileURL: fileURL).load()
 
-        XCTAssertEqual(loaded.graph.nodes.first?.displayName, "Rechner")
+        XCTAssertEqual(loaded.graph.nodes.first?.displayName, TopologyNode.defaultDisplayName(for: .pc))
         XCTAssertEqual(loaded.graph.nodes.first?.id, nodeID)
     }
 

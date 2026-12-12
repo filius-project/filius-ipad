@@ -2461,6 +2461,9 @@ final class TopologyNetworkRuntimeEngineTests: XCTestCase {
     }
 
     func testPacketViewerBuildsJavaInterfaceTabsAndMessageColumns() throws {
+        let previousLanguage = FiliusLocalization.currentLanguage()
+        FiliusLocalization.activate(.german)
+        defer { FiliusLocalization.activate(previousLanguage) }
         let routerID = UUID(uuidString: "00000000-0000-0000-0000-000000002201")!
         let firstPortID = UUID(uuidString: "00000000-0000-0000-0000-000000002211")!
         let secondPortID = UUID(uuidString: "00000000-0000-0000-0000-000000002212")!

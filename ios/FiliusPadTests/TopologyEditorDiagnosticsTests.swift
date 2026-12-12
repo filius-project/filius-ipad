@@ -1097,13 +1097,13 @@ final class TopologyRemoteLinkLANReleaseGateTests: XCTestCase {
     }
 
     func testReleaseGateSourceContractCentralizesBuildFlagAndGuardsReconcileAndPicker() throws {
-        let source = try String(contentsOf: editorViewURL, encoding: .utf8)
+        let source = try topologyEditorViewSources()
 
         XCTAssertFalse(source.contains("#if DEBUG"))
         XCTAssertTrue(source.contains("static let current = Policy(isEnabled: _isDebugAssertConfiguration())"))
         XCTAssertTrue(source.contains("guard TopologyRemoteLinkLANReleaseGate.current.isEnabled else"))
         XCTAssertTrue(source.contains("TopologyRemoteLinkLANReleaseGate.current.endpointConfigurations("))
-        XCTAssertTrue(source.contains("private func flushLANRemoteLinkOutboundFrames() {\n        guard TopologyRemoteLinkLANReleaseGate.current.isEnabled else { return }"))
+        XCTAssertTrue(source.contains("func flushLANRemoteLinkOutboundFrames() {\n        guard TopologyRemoteLinkLANReleaseGate.current.isEnabled else { return }"))
         XCTAssertTrue(source.contains("if TopologyRemoteLinkLANReleaseGate.current.isEnabled {\n                Picker"))
         XCTAssertTrue(source.contains("remoteLink.localNetwork.releaseGate.detail"))
         XCTAssertTrue(source.contains("design.configuration.remote-link.local-network-release-gate.notice"))
@@ -1120,10 +1120,6 @@ final class TopologyRemoteLinkLANReleaseGateTests: XCTestCase {
                 XCTAssertTrue(source.contains("\"\(key)\" = \""), "Missing \(key) in \(locale)")
             }
         }
-    }
-
-    private var editorViewURL: URL {
-        repositoryIOSURL.appendingPathComponent("FiliusPad/TopologyEditor/View/TopologyEditorView.swift")
     }
 
     private func localizationURL(locale: String) -> URL {
@@ -1190,6 +1186,48 @@ final class TopologyAppPreferencesTests: XCTestCase {
         let preferences = TopologyAppPreferences(detailedProtocolBehaviorEnabled: false)
         let decoded = try JSONDecoder().decode(TopologyAppPreferences.self, from: JSONEncoder().encode(preferences))
         XCTAssertFalse(decoded.detailedProtocolBehaviorEnabled)
+    }
+
+    func testPacketEnvelopesShowOnlyTheLayersAPacketHas() {
+        func step(_ id: UInt64, _ layer: TopologyPacketTraceLayer, _ fields: [(String, String)]) -> TopologyPacketLayerPathStep {
+            TopologyPacketLayerPathStep(
+                id: id, ordinal: Int(id), timeMilliseconds: 0, nodeID: UUID(), nodeName: "PC", interfaceID: nil,
+                interfaceName: nil, direction: .outbound, layer: layer, operation: .sent, beforeHeaders: [],
+                afterHeaders: fields.map { TopologyPacketHeaderField(name: $0.0, value: $0.1) }, detail: nil
+            )
+        }
+        let ping = FiliusPacketEnvelopes.envelopes(steps: [
+            step(1, .network, [("senderIP", "10.0.0.1"), ("receiverIP", "10.0.0.2"), ("ttl", "64"), ("protocol", "1")]),
+            step(2, .physical, [("sourceMAC", "AA"), ("destinationMAC", "BB")]),
+        ])
+        XCTAssertEqual(ping.map(\.layer), [.dataLink, .network], "ICMP has no transport layer; outermost first")
+        XCTAssertTrue(ping[0].summary.contains("AA → BB"))
+        XCTAssertTrue(ping[1].title.contains("ICMP"))
+        XCTAssertTrue(ping[1].summary.contains("10.0.0.1 → 10.0.0.2"))
+        XCTAssertTrue(ping[1].summary.contains("TTL 64"))
+
+        let arp = FiliusPacketEnvelopes.envelopes(steps: [
+            step(1, .network, [("operation", "reply"), ("senderIP", "10.0.0.2"), ("targetIP", "10.0.0.1"), ("targetMAC", "AA")]),
+        ])
+        XCTAssertTrue(arp[0].title.contains("ARP"))
+
+        let dns = FiliusPacketEnvelopes.envelopes(steps: [
+            step(1, .transport, [("protocol", "17"), ("sourcePort", "49152"), ("destinationPort", "53")]),
+            step(2, .application, [("kind", "dns"), ("hostname", "www.filius.schule")]),
+        ])
+        XCTAssertEqual(dns.map(\.layer), [.transport, .application])
+        XCTAssertTrue(dns[0].title.contains("UDP"), "DNS runs over UDP, not TCP")
+        XCTAssertTrue(dns[0].summary.contains("49152 → 53"))
+        XCTAssertEqual(dns[1].title, "DNS")
+        XCTAssertTrue(dns[1].summary.contains("www.filius.schule"))
+    }
+
+    func testWhatsNewIsUnseenAfterA1Point0InstallAndRoundTrips() throws {
+        let legacy = try JSONDecoder().decode(TopologyAppPreferences.self, from: Data("{\"hasCompletedGuidedTour\":true}".utf8))
+        XCTAssertNil(legacy.lastSeenWhatsNewRelease)
+        let seen = TopologyAppPreferences(lastSeenWhatsNewRelease: FiliusWhatsNew.release)
+        let decoded = try JSONDecoder().decode(TopologyAppPreferences.self, from: JSONEncoder().encode(seen))
+        XCTAssertEqual(decoded.lastSeenWhatsNewRelease, FiliusWhatsNew.release)
     }
 }
 

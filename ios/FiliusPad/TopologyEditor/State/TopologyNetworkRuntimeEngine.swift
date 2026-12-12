@@ -7400,8 +7400,8 @@ extension TopologyNetworkRuntimeEngine {
                 source: Self.headerValue(named: ["senderIP", "sourceMAC", "senderMAC"], in: headers) ?? "-",
                 destination: Self.headerValue(named: ["receiverIP", "destinationMAC", "targetIP", "targetMAC"], in: headers) ?? "-",
                 protocolName: Self.protocolName(for: trace, headers: headers),
-                layerName: Self.germanLayerName(trace.layer),
-                detail: trace.detail ?? Self.germanOperationName(trace.operation),
+                layerName: FiliusLocalization.t("packet.layer.\(trace.layer.rawValue)"),
+                detail: trace.detail ?? FiliusLocalization.t("packet.operation.\(trace.operation.rawValue)"),
                 trace: trace
             )
         }
@@ -7473,15 +7473,7 @@ extension TopologyNetworkRuntimeEngine {
     }
 
     private static func packetViewerNodeName(for kind: TopologyNodeKind) -> String {
-        switch kind {
-        case .pc: return "Rechner"
-        case .notebook: return "Notebook"
-        case .networkSwitch: return "Switch"
-        case .router: return "Vermittlungsrechner"
-        case .gateway: return "Gateway"
-        case .remoteLink: return "Remote Link"
-        case .unsupported: return "Gerät"
-        }
+        TopologyNode.defaultDisplayName(for: kind)
     }
 
     private static func effectiveHeaders(for trace: TopologyPacketTraceEvent) -> [TopologyPacketHeaderField] {
@@ -7525,28 +7517,6 @@ extension TopologyNetworkRuntimeEngine {
         }
     }
 
-    private static func germanLayerName(_ layer: TopologyPacketTraceLayer) -> String {
-        switch layer {
-        case .physical, .dataLink: return "Netzzugang"
-        case .network: return "Vermittlung"
-        case .transport: return "Transport"
-        case .application: return "Anwendung"
-        }
-    }
-
-    private static func germanOperationName(_ operation: TopologyPacketTraceOperation) -> String {
-        switch operation {
-        case .created: return "Erzeugt"
-        case .sent: return "Gesendet"
-        case .received: return "Empfangen"
-        case .forwarded: return "Weitergeleitet"
-        case .accepted: return "Akzeptiert"
-        case .dropped: return "Verworfen"
-        case .rewritten: return "Umschreibung"
-        case .retransmitted: return "Erneut gesendet"
-        case .compatibilityAdapter: return "Kompatibilitätsadapter"
-        }
-    }
 }
 
 private extension String {

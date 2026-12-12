@@ -128,8 +128,9 @@ def validate_document_plist(path: Path) -> dict[str, Any]:
     }
 
 
-def validate_swift_source(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
+def validate_swift_source(paths: list[Path]) -> dict[str, Any]:
+    text = "\n".join(path.read_text(encoding="utf-8") for path in paths)
+    path = ", ".join(str(path) for path in paths)
     required = [
         "FiliusProjectImportResourcePolicy.accepts(",
         "isRegularFile: resourceValues.isRegularFile",
@@ -259,7 +260,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--swift-source",
         type=Path,
-        default=Path("ios/FiliusPad/TopologyEditor/View/TopologyEditorView.swift"),
+        nargs="+",
+        default=[
+            Path("ios/FiliusPad/TopologyEditor/View/TopologyEditorView+Files.swift"),
+            Path("ios/FiliusPad/TopologyEditor/View/TopologyProjectFileSupport.swift"),
+        ],
     )
     parser.add_argument(
         "--test-source",

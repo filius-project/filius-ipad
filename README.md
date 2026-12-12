@@ -11,6 +11,7 @@ The application is intended for education, demonstrations, and controlled networ
 
 | Area | Current state |
 |---|---|
+| Version on this branch | 2.0 (new interface); 1.0 is the App Store release |
 | Platform | Native iPad application targeting iPadOS 17.0 and later |
 | Implementation | Swift 5 and SwiftUI |
 | Product and parity work | Milestones M001 through M012 completed |
@@ -21,6 +22,23 @@ The application is intended for education, demonstrations, and controlled networ
 | Distribution | Signed archives, TestFlight delivery, and App Store submission are not yet enabled |
 
 The Java implementation included in this repository remains the compatibility reference for file-format and behavior parity.
+
+## The 2.0 interface
+
+![The network canvas with the IP lens on](release/app-store/screenshots/en-US/1-ip-lens.jpg)
+
+Version 2.0 gives the app a new interface. Simulation, settings and `.fls` files are the same as in 1.0.
+
+- **Floating toolbars**: Design, Simulate and Document modes, with a text label under every icon, because an iPad has no hover tooltips.
+- **Layer lens**: turn on L1 Cables, L2 MAC, L3 IP, L4 Ports or L7 Apps to see that layer on the canvas. The IP lens shades each network in its own colour. The lens is off in new projects.
+- **Inspector**: changes apply at once and can be undone, so there are no Save or Cancel buttons.
+- **Data exchange panel**: a timeline and a list of packets. Each packet opens as nested envelopes (Ethernet, IP, TCP or UDP, app), and the cables it used light up.
+- **Computer view**: a Mac-style desktop with a menu bar, a labelled Dock and a network widget. The terminal app is called Befehlszeile / Command line / Ligne de commande, as in desktop FILIUS.
+- **Software app**: install programs from an App Store-style catalogue with categories and short descriptions.
+- **Dark mode, narrow Split View windows, Dynamic Type and 44 pt touch targets.**
+- **Classic layout**: **Settings › Appearance › Classic layout** brings back the 1.0 interface for classes whose worksheets show it.
+
+App Store screenshots in German, English and French are in [`release/app-store/screenshots/`](release/app-store/screenshots/). The draft release notes are in [`release/notes/redesign-draft.md`](release/notes/redesign-draft.md).
 
 ## Main capabilities
 
@@ -82,12 +100,12 @@ An Apple Developer account is not required for simulator development or the unsi
 
 ## Basic workflow
 
-1. Add computers, notebooks, switches, routers, gateways, or remote links in design mode.
+1. Add computers, notebooks, switches, routers, gateways, or remote links from the device sidebar in Design mode.
 2. Connect device ports with LAN cables and arrange the topology on the canvas.
 3. Open each device to configure addresses, routes, services, firewall rules, and other properties.
-4. Start the simulation and open a runtime device.
+4. Switch to Simulate and tap a device to open its desktop.
 5. Install and launch simulated applications such as the command line, browser, server, email tools, or file utilities.
-6. Inspect traffic and diagnostics, then save the project as an `.fls` file for later use or exchange with Java FILIUS.
+6. Open Data exchange to follow the packets, or turn on a layer lens. Then save the project as an `.fls` file for later use or exchange with Java FILIUS.
 
 ## Build and run
 

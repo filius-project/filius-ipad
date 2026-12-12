@@ -93,21 +93,16 @@ struct TopologyNode: Identifiable, Equatable {
     }
 
     static func defaultDisplayName(for kind: TopologyNodeKind) -> String {
+        // Like Java Filius, new devices are named in the app's language
+        // (German: Rechner, Vermittlungsrechner, ...).
         switch kind {
-        case .pc:
-            return "Rechner"
-        case .notebook:
-            return "Notebook"
-        case .networkSwitch:
-            return "Switch"
-        case .router:
-            return "Vermittlungsrechner"
-        case .gateway:
-            return "Gateway"
-        case .remoteLink:
-            return "Remote Link"
-        case .unsupported:
-            return "Unbekanntes Gerät"
+        case .pc: FiliusLocalization.t("palette.pc")
+        case .notebook: FiliusLocalization.t("model.notebook")
+        case .networkSwitch: FiliusLocalization.t("model.switch")
+        case .router: FiliusLocalization.t("model.router")
+        case .gateway: FiliusLocalization.t("model.gateway")
+        case .remoteLink: FiliusLocalization.t("model.remoteLink")
+        case .unsupported: FiliusLocalization.t("model.unsupported")
         }
     }
 

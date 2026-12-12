@@ -109,6 +109,17 @@ final class ViewportTransformTests: XCTestCase {
         XCTAssertEqual(worldRect, CGRect(x: 0, y: 0, width: 100, height: 50))
     }
 
+    func testKeepingPointsPansOnlyWhatIsNeeded() {
+        let viewport = ViewportTransform(offset: .zero, scale: 2)
+        let moved = viewport.keeping([CGPoint(x: 10, y: 100), CGPoint(x: 50, y: 40)], atOrBeyond: CGPoint(x: 180, y: 160))
+        XCTAssertEqual(moved.offset, CGSize(width: 160, height: 80))
+        XCTAssertEqual(moved.scale, 2)
+
+        let clear = viewport.keeping([CGPoint(x: 200, y: 200)], atOrBeyond: CGPoint(x: 180, y: 160))
+        XCTAssertEqual(clear, viewport)
+        XCTAssertEqual(viewport.keeping([], atOrBeyond: CGPoint(x: 180, y: 160)), viewport)
+    }
+
     private func uuid(_ rawValue: String) -> UUID {
         UUID(uuidString: rawValue) ?? UUID()
     }
