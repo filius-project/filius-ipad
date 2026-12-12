@@ -201,58 +201,59 @@ final class TopologyModernLayoutUITests: XCTestCase {
     /// App Store screenshots of the redesign in de, en and fr. Not a check: run it on the
     /// iPad Pro 13-inch simulator and export the "appstore-" attachments from the result bundle.
     func testCaptureAppStoreScreenshots() throws {
-        let screen = UIScreen.main.bounds
-        try XCTSkipUnless(screen.width * screen.height > 1_300_000, "Only on the iPad Pro 13-inch simulator")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        defer { XCUIDevice.shared.orientation = .portrait }
+        let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
+        try XCTSkipUnless(device.contains("13-inch"), "Only on the iPad Pro 13-inch simulator")
+        let sample = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("FiliusPadTests/Fixtures/FLS/zwei_rechnernetze_komplett.fls").path
         for (language, locale) in [("de", "de_DE"), ("en", "en_US"), ("fr", "fr_FR")] {
             let app = XCUIApplication()
-            app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+            app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                                   "-open-project", sample]
             app.launch()
-            let canvas = app.otherElements["canvas.surface"]
-            XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
-            func place(_ tool: String, _ x: Double, _ y: Double) {
-                app.buttons[tool].tap()
-                canvas.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
-            }
-            func connect(_ a: CGVector, _ b: CGVector) {
-                app.buttons["palette.tool.connect"].tap()
-                for point in [a, b] {
-                    canvas.coordinate(withNormalizedOffset: point).tap()
-                    let port = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "connection.port.")).firstMatch
-                    if port.waitForExistence(timeout: 3) { port.tap() }
-                }
-            }
-            let pc = CGVector(dx: 0.30, dy: 0.35), notebook = CGVector(dx: 0.30, dy: 0.65), hub = CGVector(dx: 0.55, dy: 0.50)
-            place("palette.tool.place.pc", pc.dx, pc.dy)
-            place("palette.tool.place.notebook", notebook.dx, notebook.dy)
-            place("palette.tool.place.switch", hub.dx, hub.dy)
-            connect(pc, hub)
-            connect(notebook, hub)
-            app.buttons["palette.tool.select"].tap()
+            let notebook = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH 'Notebook 1.10,'")).firstMatch
+            XCTAssertTrue(notebook.waitForExistence(timeout: 10), "Sample project loaded")
+            // The import summary is an alert or banner; dismiss whatever came up.
+            if app.alerts.firstMatch.waitForExistence(timeout: 2) { app.alerts.firstMatch.buttons.firstMatch.tap() }
+
             app.buttons["lens.option.L3"].tap()
-            shoot(app, "appstore-\(language)-1-design")
+            shoot(app, "appstore-\(language)-1-ip-lens")
             app.buttons["lens.option.off"].tap()
 
             app.buttons["runtime.control.start"].tap()
             if !app.buttons["runtime.control.reset"].waitForExistence(timeout: 3) { app.buttons["runtime.control.start"].tap() }
-            canvas.coordinate(withNormalizedOffset: pc).tap()
-            XCTAssertTrue(app.buttons["runtime.device.install.open"].waitForExistence(timeout: 5))
-            let terminal = app.buttons["runtime.device.launch.commandPrompt"]
-            if terminal.waitForExistence(timeout: 3) {
-                terminal.tap()
-                let chip = app.buttons["runtime.terminal.chip.ipconfig"]
-                if chip.waitForExistence(timeout: 3) { chip.tap() }
+            for _ in 0..<3 where !app.buttons["runtime.device.install.open"].exists {
+                notebook.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
+                _ = app.buttons["runtime.device.install.open"].waitForExistence(timeout: 3)
             }
-            shoot(app, "appstore-\(language)-2-terminal")
-            app.buttons["runtime.device.install.open"].tap()
-            XCTAssertTrue(app.descendants(matching: .any)["store.hero"].waitForExistence(timeout: 5))
-            shoot(app, "appstore-\(language)-3-software")
+            XCTAssertTrue(app.buttons["runtime.device.install.open"].waitForExistence(timeout: 5))
+            shoot(app, "appstore-\(language)-2-desktop")
+            app.buttons["runtime.device.launch.commandPrompt"].tap()
+            let field = app.textFields["runtime.device.command"]
+            if field.waitForExistence(timeout: 3) {
+                field.tap()
+                field.typeText("ping 141.99.2.10\n")
+                sleep(6)
+            }
+            shoot(app, "appstore-\(language)-3-terminal")
+            let hero = app.descendants(matching: .any)["store.hero"]
+            for _ in 0..<3 where !hero.exists {
+                app.buttons["runtime.device.install.open"].tap()
+                _ = hero.waitForExistence(timeout: 3)
+            }
+            XCTAssertTrue(hero.exists)
+            shoot(app, "appstore-\(language)-4-software")
             app.buttons["runtime.device.close"].tap()
 
-            app.buttons["modern.simulation.dataExchange"].tap()
-            XCTAssertTrue(app.descendants(matching: .any)["runtime.packet-exchange.view-mode"].waitForExistence(timeout: 5))
-            shoot(app, "appstore-\(language)-4-data-exchange")
+            let viewMode = app.descendants(matching: .any)["runtime.packet-exchange.view-mode"]
+            for _ in 0..<3 where !viewMode.exists {
+                app.buttons["modern.simulation.dataExchange"].tap()
+                _ = viewMode.waitForExistence(timeout: 3)
+            }
+            XCTAssertTrue(viewMode.exists)
+            let timeline = app.descendants(matching: .any)["runtime.packet-exchange.timeline"]
+            if timeline.waitForExistence(timeout: 2) { timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap() }
+            shoot(app, "appstore-\(language)-5-data-exchange")
             app.terminate()
         }
     }

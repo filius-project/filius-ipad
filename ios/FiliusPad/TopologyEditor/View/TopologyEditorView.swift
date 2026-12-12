@@ -901,6 +901,12 @@ struct TopologyEditorView: View {
         configureLANRemoteLinkController()
         handleSimulationPhaseChange(state.simulationPhase)
         reconcileLANRemoteLinks()
+        // UI tests (App Store screenshots) can open a sample project: -open-project <path>.
+        let arguments = ProcessInfo.processInfo.arguments
+        if isUITesting, let index = arguments.firstIndex(of: "-open-project"), index + 1 < arguments.count {
+            let url = URL(fileURLWithPath: arguments[index + 1])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { importFiliusProject(at: url) }
+        }
         if !isUITesting && !appPreferences.hasCompletedGuidedTour {
             isShowingGuidedTour = true
         } else if !isUITesting && appPreferences.lastSeenWhatsNewRelease != FiliusWhatsNew.release {

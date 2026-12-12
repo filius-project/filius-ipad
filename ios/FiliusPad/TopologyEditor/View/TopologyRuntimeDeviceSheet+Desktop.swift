@@ -547,6 +547,12 @@ extension TopologyRuntimeDeviceSheet {
         .accessibilityIdentifier("runtime.workspace.network.info")
     }
 
+    /// Opens the Software app even while another app window is open.
+    func openSoftwareStore() {
+        returnToRuntimeDesktop()
+        installerExpanded = true
+    }
+
     func returnToRuntimeDesktop() {
         isRuntimeNetworkInfoExpanded = false
         switch runtimeWorkspaceDestination {
@@ -755,7 +761,7 @@ extension TopologyRuntimeDeviceSheet {
                 if !isRuntimeDesktopVisible {
                     Button(FiliusLocalization.t("desktop.menu.closeWindow"), action: returnToRuntimeDesktop)
                 }
-                Button(FiliusLocalization.t("desktop.menu.software")) { installerExpanded = true }
+                Button(FiliusLocalization.t("desktop.menu.software"), action: openSoftwareStore)
             } label: {
                 HStack(spacing: 4) {
                     Text(modernActiveAppName).font(.footnote.weight(.bold))
@@ -1008,7 +1014,7 @@ extension TopologyRuntimeDeviceSheet {
                     .buttonStyle(RuntimeDesktopIconButtonStyle())
                     .accessibilityIdentifier("runtime.device.launch.protocol.\(definition.id.uuidString)")
                 }
-                Button { installerExpanded = true } label: {
+                Button(action: openSoftwareStore) {
                     modernDockItem(FiliusLocalization.t("desktop.dock.software"), symbol: "bag",
                                    color: FiliusTheme.brandRed, running: runtimeWorkspaceDestination == .softwareManager)
                 }
