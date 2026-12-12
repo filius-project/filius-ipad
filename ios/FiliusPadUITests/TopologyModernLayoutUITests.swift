@@ -144,6 +144,34 @@ final class TopologyModernLayoutUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["runtime.desktop.menuBar"].waitForExistence(timeout: 2))
     }
 
+    func testSoftwareStoreInstallsOpensAndUninstalls() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let canvas = app.otherElements["canvas.surface"]
+        XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
+        app.buttons["palette.tool.place.pc"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
+        app.buttons["palette.tool.select"].tap()
+        app.buttons["runtime.control.start"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
+
+        let software = app.buttons["runtime.device.install.open"]
+        XCTAssertTrue(software.waitForExistence(timeout: 5))
+        software.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["store.hero"].waitForExistence(timeout: 5))
+
+        app.buttons["runtime.device.install.echoServer"].tap()
+        XCTAssertTrue(app.buttons["runtime.device.launch.store.echoServer"].waitForExistence(timeout: 5), "GET turns into OPEN")
+        XCTAssertTrue(app.buttons["runtime.device.launch.echoServer"].exists, "The new app joins the Dock")
+        attachScreenshot(app, named: "modern-software-store")
+
+        app.buttons["store.category.installed"].tap()
+        app.buttons["runtime.device.uninstall.echoServer"].tap()
+        XCTAssertFalse(app.buttons["runtime.device.launch.echoServer"].waitForExistence(timeout: 2))
+    }
+
     private func attachScreenshot(_ app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

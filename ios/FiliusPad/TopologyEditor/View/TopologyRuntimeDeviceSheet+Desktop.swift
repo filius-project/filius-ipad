@@ -705,7 +705,7 @@ extension TopologyRuntimeDeviceSheet {
     private var modernActiveAppName: String {
         switch runtimeWorkspaceDestination {
         case .desktop: return FiliusLocalization.t("desktop.menu.finder")
-        case .softwareManager: return FiliusLocalization.t("softwareManager.title")
+        case .softwareManager: return FiliusLocalization.t("desktop.dock.software")
         case let .runtimeProgram(program): return program.desktopName
         case let .protocolApplication(definition): return definition.name
         }
@@ -875,6 +875,8 @@ extension TopologyRuntimeDeviceSheet {
             if isTerminalOpen {
                 commandPromptShell
                 modernCommandChips
+            } else if runtimeWorkspaceDestination == .softwareManager {
+                modernSoftwareStore
             } else {
                 ScrollView {
                     modernWindowContent

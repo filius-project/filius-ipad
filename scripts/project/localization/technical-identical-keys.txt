@@ -115,3 +115,4 @@ exchange.view.list
 exchange.resize.1
 desktop.widget.gateway
 desktop.dock.software
+store.category.clients

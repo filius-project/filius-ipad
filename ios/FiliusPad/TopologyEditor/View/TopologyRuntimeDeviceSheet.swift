@@ -272,6 +272,8 @@ struct TopologyRuntimeDeviceSheet: View {
     @State var destinationFileSystemPath = "/home/copy.txt"
     @State var renamedFileSystemName = "renamed.txt"
     @State var installerExpanded = false
+    @State var storeCategory: FiliusStoreCategory = .discover
+    @State var storeSearch = ""
     @State var isDHCPConfigurationPresented = false
     @State var isFirewallConfigurationPresented = false
     @State var isNATTablePresented = false
