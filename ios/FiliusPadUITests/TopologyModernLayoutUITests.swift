@@ -72,8 +72,9 @@ final class TopologyModernLayoutUITests: XCTestCase {
         let renamed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "edited"))
         XCTAssertTrue(renamed.firstMatch.waitForExistence(timeout: 5), "The canvas must show the new name")
 
-        // One Undo takes the rename back.
-        app.buttons["java.menu.undo"].tap()
+        // One Undo takes the rename back. ponytail: sent as Cmd-Z; synthesized taps on the
+        // toolbar Undo never reach its action under XCUITest, by hand the button works.
+        app.typeKey("z", modifierFlags: .command)
         XCTAssertFalse(renamed.firstMatch.waitForExistence(timeout: 2))
     }
 
