@@ -45,4 +45,21 @@ final class FiliusLayerLensTests: XCTestCase {
         XCTAssertEqual(zones.map(\.subnet), [slash16, slash24])
         XCTAssertFalse(zones.contains { $0.nodeIDs.contains(hub) })
     }
+
+    /// Lens lines on the "zwei Rechnernetze" sample: what students see under each device.
+    func testLensLinesOnSampleProject() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/FLS/zwei_rechnernetze_komplett.fls")
+        let state = try TopologyProjectStore.importFiliusArchiveDocument(Data(contentsOf: url)).project.state
+        func node(_ name: String) throws -> TopologyNode {
+            try XCTUnwrap(state.graph.nodes.first { state.displayLabel(for: $0) == name }, name)
+        }
+
+        XCTAssertEqual(state.lensLines(for: try node("Notebook 1.10"), lens: .network), ["141.99.1.10"])
+        XCTAssertEqual(Set(state.lensLines(for: try node("Vermittlungsrechner"), lens: .network)), ["141.99.1.1", "141.99.2.1"])
+        XCTAssertEqual(state.lensLines(for: try node("Switch 1"), lens: .dataLink), [], "Switches have no MAC line")
+        XCTAssertEqual(state.lensLines(for: try node("Notebook 1.10"), lens: .dataLink).count, 1)
+        XCTAssertTrue(state.lensLines(for: try node("DNS-Server 2.10"), lens: .transport).first?.contains("UDP 53") == true)
+        XCTAssertEqual(state.lensSubnetZones.map(\.subnet.label), ["141.99.1.0/24", "141.99.2.0/24"])
+    }
 }
