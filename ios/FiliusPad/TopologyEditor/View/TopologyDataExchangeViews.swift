@@ -61,6 +61,8 @@ struct TopologyLayeredExchangeWindow: View {
     /// Redesign: the light bottom panel with Timeline and List views (Figma R2).
     let modernStyle: Bool
     let modernAccessory: AnyView?
+    /// Header only, so the network stays visible on smaller iPads.
+    var modernCollapsed = false
     let onSelectPacket: (TopologyPacketMessageRow?) -> Void
 
     init(
@@ -72,10 +74,12 @@ struct TopologyLayeredExchangeWindow: View {
         onClose: @escaping () -> Void,
         modernStyle: Bool = false,
         modernAccessory: AnyView? = nil,
+        modernCollapsed: Bool = false,
         onSelectPacket: @escaping (TopologyPacketMessageRow?) -> Void = { _ in }
     ) {
         self.modernStyle = modernStyle
         self.modernAccessory = modernAccessory
+        self.modernCollapsed = modernCollapsed
         self.onSelectPacket = onSelectPacket
         self.tabs = tabs
         self.rows = rows
@@ -1013,6 +1017,16 @@ extension TopologyLayeredExchangeWindow {
     fileprivate var modernBody: some View {
         VStack(alignment: .leading, spacing: 12) {
             modernHeader
+            if !modernCollapsed { modernContent }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, modernCollapsed ? 18 : 14)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.packet-exchange.window")
+    }
+
+    @ViewBuilder private var modernContent: some View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     modernLayerChips
@@ -1053,12 +1067,6 @@ extension TopologyLayeredExchangeWindow {
                     .clipShape(RoundedRectangle(cornerRadius: FiliusTheme.Radius.button, style: .continuous))
                 }
             }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 18)
-        .padding(.bottom, 14)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("runtime.packet-exchange.window")
     }
 
     private var modernHeader: some View {

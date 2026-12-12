@@ -537,6 +537,7 @@ extension TopologyEditorView {
                 .accessibilityValue(deviceName)
                 .accessibilityIdentifier("runtime.packet-exchange.device")
             ),
+            modernCollapsed: dataExchangeSize == 0,
             onSelectPacket: { row in
                 guard let row else { return TopologyCableHighlightCenter.shared.clear() }
                 let path = state.networkRuntime.packetLayerPath(identity: row.exchangeIdentity)
@@ -550,11 +551,43 @@ extension TopologyEditorView {
         // A new device starts with a fresh selection and filter.
         .id(nodeID)
         .frame(maxWidth: .infinity)
-        .containerRelativeFrame(.vertical) { height, _ in min(460, height * 0.5) }
+        .containerRelativeFrame(.vertical) { height, _ in
+            switch dataExchangeSize {
+            case 0: return 84
+            case 2: return height * 0.72
+            default: return min(420, height * 0.42)
+            }
+        }
+        .overlay(alignment: .top) { dataExchangeGrabber }
+        .animation(.snappy, value: dataExchangeSize)
         .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .filiusGlass(cornerRadius: 30)
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
+    }
+
+    /// Drag up or down to resize the panel; tap to cycle header only, normal, tall.
+    private var dataExchangeGrabber: some View {
+        Capsule()
+            .fill(FiliusTheme.secondaryText.opacity(0.45))
+            .frame(width: 44, height: 5)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 30)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 8).onEnded { drag in
+                    let step = drag.translation.height < 0 ? 1 : -1
+                    dataExchangeSize = min(2, max(0, dataExchangeSize + step))
+                }
+            )
+            .onTapGesture { dataExchangeSize = (dataExchangeSize + 1) % 3 }
+            .accessibilityElement()
+            .accessibilityLabel(FiliusLocalization.t("exchange.resize"))
+            .accessibilityValue(FiliusLocalization.t("exchange.resize.\(dataExchangeSize)"))
+            .accessibilityAdjustableAction { direction in
+                dataExchangeSize = min(2, max(0, dataExchangeSize + (direction == .increment ? 1 : -1)))
+            }
+            .accessibilityIdentifier("runtime.packet-exchange.resize")
     }
 
     // MARK: - Sidebar and tool pill

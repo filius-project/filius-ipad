@@ -64,6 +64,8 @@ struct TopologyEditorView: View {
     @State var isSimulationPaused = false
     /// Redesign: the device whose data exchange fills the bottom panel.
     @State var dataExchangeNodeID: UUID?
+    /// 0 header only, 1 normal, 2 tall.
+    @State var dataExchangeSize = 1
     @State var simulationClockDriver = TopologySimulationClockDriver()
     @State var designConfigurationNodeID: UUID?
     @State var designConfigurationDraft: TopologyDesignDeviceConfigurationDraft?
