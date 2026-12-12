@@ -198,6 +198,72 @@ final class TopologyModernLayoutUITests: XCTestCase {
         }
     }
 
+    /// App Store screenshots of the redesign in de, en and fr. Not a check: run it on the
+    /// iPad Pro 13-inch simulator and export the "appstore-" attachments from the result bundle.
+    func testCaptureAppStoreScreenshots() throws {
+        let screen = UIScreen.main.bounds
+        try XCTSkipUnless(screen.width * screen.height > 1_300_000, "Only on the iPad Pro 13-inch simulator")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for (language, locale) in [("de", "de_DE"), ("en", "en_US"), ("fr", "fr_FR")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+            app.launch()
+            let canvas = app.otherElements["canvas.surface"]
+            XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
+            func place(_ tool: String, _ x: Double, _ y: Double) {
+                app.buttons[tool].tap()
+                canvas.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+            }
+            func connect(_ a: CGVector, _ b: CGVector) {
+                app.buttons["palette.tool.connect"].tap()
+                for point in [a, b] {
+                    canvas.coordinate(withNormalizedOffset: point).tap()
+                    let port = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "connection.port.")).firstMatch
+                    if port.waitForExistence(timeout: 3) { port.tap() }
+                }
+            }
+            let pc = CGVector(dx: 0.30, dy: 0.35), notebook = CGVector(dx: 0.30, dy: 0.65), hub = CGVector(dx: 0.55, dy: 0.50)
+            place("palette.tool.place.pc", pc.dx, pc.dy)
+            place("palette.tool.place.notebook", notebook.dx, notebook.dy)
+            place("palette.tool.place.switch", hub.dx, hub.dy)
+            connect(pc, hub)
+            connect(notebook, hub)
+            app.buttons["palette.tool.select"].tap()
+            app.buttons["lens.option.L3"].tap()
+            shoot(app, "appstore-\(language)-1-design")
+            app.buttons["lens.option.off"].tap()
+
+            app.buttons["runtime.control.start"].tap()
+            if !app.buttons["runtime.control.reset"].waitForExistence(timeout: 3) { app.buttons["runtime.control.start"].tap() }
+            canvas.coordinate(withNormalizedOffset: pc).tap()
+            XCTAssertTrue(app.buttons["runtime.device.install.open"].waitForExistence(timeout: 5))
+            let terminal = app.buttons["runtime.device.launch.commandPrompt"]
+            if terminal.waitForExistence(timeout: 3) {
+                terminal.tap()
+                let chip = app.buttons["runtime.terminal.chip.ipconfig"]
+                if chip.waitForExistence(timeout: 3) { chip.tap() }
+            }
+            shoot(app, "appstore-\(language)-2-terminal")
+            app.buttons["runtime.device.install.open"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["store.hero"].waitForExistence(timeout: 5))
+            shoot(app, "appstore-\(language)-3-software")
+            app.buttons["runtime.device.close"].tap()
+
+            app.buttons["modern.simulation.dataExchange"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["runtime.packet-exchange.view-mode"].waitForExistence(timeout: 5))
+            shoot(app, "appstore-\(language)-4-data-exchange")
+            app.terminate()
+        }
+    }
+
+    private func shoot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testSoftwareStoreInstallsOpensAndUninstalls() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

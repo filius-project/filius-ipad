@@ -18,9 +18,14 @@ final class TopologyVisualRegressionUITests: XCTestCase {
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US"
         ]
+        // Tests named ...Modern... record the redesign; the rest keep the classic layout.
+        let isModern = name.contains("Modern")
+        if isModern { app.launchArguments.append("-modern-layout") }
         app.launch()
 
-        XCTAssertTrue(app.otherElements["java.mainMenu"].waitForExistence(timeout: 8))
+        if !isModern {
+            XCTAssertTrue(app.otherElements["java.mainMenu"].waitForExistence(timeout: 8))
+        }
         XCTAssertTrue(canvas.waitForExistence(timeout: 8))
     }
 
@@ -113,6 +118,37 @@ final class TopologyVisualRegressionUITests: XCTestCase {
     }
 
     // MARK: - Scenarios
+
+    // MARK: - Redesign baselines
+
+    func testModernDesignLensVisualBaseline() throws {
+        seedConnectedPCAndSwitch()
+        tapButton("palette.tool.select")
+        tapButton("lens.option.L3")
+        try assertVisualBaseline(named: "modern-design-ip-lens")
+    }
+
+    func testModernSimulationDataExchangeVisualBaseline() throws {
+        seedConnectedPCAndSwitch()
+        tapButton("palette.tool.select")
+        tapButton("runtime.control.start")
+        tapButton("modern.simulation.dataExchange")
+        XCTAssertTrue(app.descendants(matching: .any)["runtime.packet-exchange.view-mode"].waitForExistence(timeout: 5))
+        try assertVisualBaseline(named: "modern-simulation-data-exchange")
+    }
+
+    func testModernDesktopVisualBaseline() throws {
+        openSinglePCRuntimeDesktop()
+        XCTAssertTrue(app.buttons["runtime.device.install.open"].waitForExistence(timeout: 5))
+        try assertVisualBaseline(named: "modern-desktop")
+    }
+
+    func testModernSoftwareStoreVisualBaseline() throws {
+        openSinglePCRuntimeDesktop()
+        tapButton("runtime.device.install.open")
+        XCTAssertTrue(app.descendants(matching: .any)["store.hero"].waitForExistence(timeout: 5))
+        try assertVisualBaseline(named: "modern-software-store")
+    }
 
     private func assertPrimaryShellSemantics() {
         XCTAssertTrue(app.buttons["java.menu.new"].exists)
