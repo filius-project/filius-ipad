@@ -1044,11 +1044,12 @@ extension TopologyRuntimeDeviceSheet {
             Text(title)
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Circle().fill(Color.white.opacity(running ? 0.9 : 0)).frame(width: 4, height: 4)
         }
-        .frame(width: 72)
+        .frame(width: 76)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(running ? .isSelected : [])
     }

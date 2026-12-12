@@ -157,6 +157,10 @@ final class TopologyModernLayoutUITests: XCTestCase {
             app.launch()
             var issues: [String] = []
             func audit(_ screen: String) throws {
+                let shot = XCTAttachment(screenshot: app.screenshot())
+                shot.name = "audit-\(appearance == .dark ? "dark" : "light")-\(screen)"
+                shot.lifetime = .keepAlways
+                add(shot)
                 try app.performAccessibilityAudit { issue in
                     let element = issue.element.map { "\($0.elementType) '\($0.identifier)' '\($0.label)'" } ?? "-"
                     issues.append("[\(appearance == .dark ? "dark" : "light")] \(screen): \(issue.auditType) \(issue.compactDescription) | \(element)")
@@ -243,11 +247,16 @@ final class TopologyModernLayoutUITests: XCTestCase {
             }
             XCTAssertTrue(hero.exists)
             shoot(app, "appstore-\(language)-4-software")
-            app.buttons["runtime.device.close"].tap()
+            for _ in 0..<3 where app.buttons["runtime.device.close"].exists {
+                app.buttons["runtime.device.close"].tap()
+                _ = app.buttons["runtime.device.close"].waitForNonExistence(timeout: 3)
+            }
 
             let viewMode = app.descendants(matching: .any)["runtime.packet-exchange.view-mode"]
             for _ in 0..<3 where !viewMode.exists {
-                app.buttons["modern.simulation.dataExchange"].tap()
+                // Coordinate tap: in narrow windows the button sits in a scrolling toolbar.
+                let frame = app.buttons["modern.simulation.dataExchange"].frame
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
                 _ = viewMode.waitForExistence(timeout: 3)
             }
             XCTAssertTrue(viewMode.exists)

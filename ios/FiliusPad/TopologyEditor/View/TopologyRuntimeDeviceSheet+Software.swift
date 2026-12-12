@@ -268,6 +268,7 @@ extension TopologyRuntimeDeviceSheet {
             Spacer()
             Button(FiliusLocalization.t("store.seeAll")) { storeCategory = category }
                 .font(.footnote.weight(.medium))
+                .foregroundStyle(FiliusTheme.link)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
                 .accessibilityIdentifier("store.seeAll.\(category.rawValue)")
@@ -289,7 +290,7 @@ extension TopologyRuntimeDeviceSheet {
                     .foregroundStyle(.white)
                 Text(FiliusLocalization.t("store.hero.body"))
                     .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
                 storeActionButton(program, onDark: true)
                     .padding(.top, 2)

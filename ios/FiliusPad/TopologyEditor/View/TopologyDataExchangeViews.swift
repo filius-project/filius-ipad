@@ -329,6 +329,8 @@ struct TopologyLayeredExchangeWindow: View {
             Label(FiliusLocalization.t("packet.export.action"), systemImage: "square.and.arrow.up")
         }
         .buttonStyle(.bordered)
+        .lineLimit(1)
+        .fixedSize()
         .disabled(tabs.isEmpty)
         .accessibilityIdentifier("runtime.packet-exchange.export")
     }
@@ -339,6 +341,8 @@ struct TopologyLayeredExchangeWindow: View {
             onReset()
         }
         .buttonStyle(.bordered)
+        .lineLimit(1)
+        .fixedSize()
         .accessibilityIdentifier("runtime.packet-exchange.reset")
     }
 
@@ -1254,6 +1258,8 @@ extension TopologyLayeredExchangeWindow {
         if let row = selectedRow {
             let steps = packetLayerPath(row.exchangeIdentity, true).steps
             HStack(alignment: .top, spacing: 20) {
+                // Scrolls when wrapped MAC addresses make it taller than the panel (11-inch portrait).
+                ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(FiliusLocalization.t("exchange.packet.title", String(row.number)))
                         .font(.title2.weight(.bold))
@@ -1267,7 +1273,6 @@ extension TopologyLayeredExchangeWindow {
                         detailRow("exchange.detail.time", TopologyPacketViewerFormatting.time(row.timeMilliseconds))
                         detailRow("exchange.detail.layer", "\(row.layerName) · \(row.protocolName)")
                     }
-                    Spacer(minLength: 0)
                     HStack(spacing: 8) {
                         Button {
                             presentedLayerPath = TopologyPresentedLayerPath(
@@ -1293,6 +1298,8 @@ extension TopologyLayeredExchangeWindow {
                     .tint(FiliusTheme.ink)
                 }
                 .frame(width: 300, alignment: .leading)
+                }
+                .frame(width: 300)
 
                 ScrollView {
                     FiliusEnvelopeStack(envelopes: FiliusPacketEnvelopes.envelopes(steps: steps.isEmpty ? [] : steps))
@@ -1319,7 +1326,9 @@ extension TopologyLayeredExchangeWindow {
             Text(value)
                 .font(.footnote.monospaced())
                 .foregroundStyle(FiliusTheme.ink)
-                .lineLimit(1)
+                // Full MAC addresses wrap at the arrow instead of being cut (issue 56).
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
         }
     }
 }
@@ -1376,7 +1385,7 @@ struct FiliusEnvelopeStack: View {
         Text(envelope.summary)
             .font(.caption.monospaced())
             .foregroundStyle(FiliusTheme.ink)
-            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)
     }
 }

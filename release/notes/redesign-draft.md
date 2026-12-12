@@ -39,5 +39,4 @@ Marketing version: TODO (1.1 or 2.0, open)
 
 ## Known issues
 
-- Truncated MAC addresses in the data exchange panel (GitHub issue 56).
-- The accessibility audit still reports some low-contrast text on translucent bars.
+- The accessibility audit still flags text on the Liquid Glass bars and the Software sidebar. On screen these pass a manual check (dark ink on a light panel, nothing cut off); the audit seems to misread translucent glass.

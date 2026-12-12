@@ -8,7 +8,7 @@ enum FiliusTheme {
     static let ink = Color(light: 0x17203F, dark: 0xE6E9F2)
     /// Dark text for surfaces that stay white in both modes (selected chips, file icons).
     static let inkOnLight = Color(hex: 0x17203F)
-    static let secondaryText = Color(light: 0x6B7280, dark: 0x9CA3AF)
+    static let secondaryText = Color(light: 0x596170, dark: 0xAEB4C0)
     static let disabledText = Color(light: 0xA0A4B0, dark: 0x5B6170)
     static let canvasBackground = Color(light: 0xF3F4F7, dark: 0x0F1320)
     /// Solid panels and node tiles.
@@ -18,7 +18,9 @@ enum FiliusTheme {
     static let cable = Color(light: 0x404040, dark: 0x8A93A8)
     static let shadow = Color(hex: 0x0F1733)
     /// Simulate mode accent (Figma R2).
-    static let simulateGreen = Color(hex: 0x16A34A)
+    /// Text links such as "See all"; passes 4.5:1 on white and on the dark panel.
+    static let link = Color(light: 0x1D4ED8, dark: 0x60A5FA)
+    static let simulateGreen = Color(hex: 0x15803D)
 
     enum Radius {
         static let badge: CGFloat = 6
@@ -51,9 +53,9 @@ enum FiliusLayer: Int, CaseIterable, Identifiable {
         switch self {
         case .physical: Color(hex: 0x64748B)
         case .dataLink: Color(hex: 0x7C3AED)
-        case .network: Color(hex: 0xE8710A)
+        case .network: Color(hex: 0xC2410C)
         case .transport: Color(hex: 0x2563EB)
-        case .application: Color(hex: 0x16A34A)
+        case .application: Color(hex: 0x15803D)
         }
     }
 }
