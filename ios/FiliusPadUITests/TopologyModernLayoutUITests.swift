@@ -115,6 +115,35 @@ final class TopologyModernLayoutUITests: XCTestCase {
         XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
     }
 
+    func testComputerDesktopRunsTerminalChipAndClosesWindow() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let canvas = app.otherElements["canvas.surface"]
+        XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
+        app.buttons["palette.tool.place.pc"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
+        app.buttons["palette.tool.select"].tap()
+        app.buttons["runtime.control.start"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
+
+        XCTAssertTrue(app.descendants(matching: .any)["runtime.desktop.menuBar"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["runtime.desktop.networkWidget"].exists)
+        let terminal = app.buttons["runtime.device.launch.commandPrompt"]
+        XCTAssertTrue(terminal.exists, "The Dock lists the installed CMD app")
+        terminal.tap()
+
+        app.buttons["runtime.terminal.chip.ipconfig"].tap()
+        XCTAssertTrue(app.staticTexts["runtime.device.console.line.0"].waitForExistence(timeout: 5))
+        attachScreenshot(app, named: "modern-computer-terminal")
+
+        app.buttons["runtime.device.app.close"].tap()
+        XCTAssertFalse(app.buttons["runtime.terminal.chip.ipconfig"].waitForExistence(timeout: 2))
+        app.buttons["runtime.device.close"].tap()
+        XCTAssertFalse(app.descendants(matching: .any)["runtime.desktop.menuBar"].waitForExistence(timeout: 2))
+    }
+
     private func attachScreenshot(_ app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

@@ -561,3 +561,471 @@ extension TopologyRuntimeDeviceSheet {
         }
     }
 }
+
+// MARK: - Redesign Phase 4: Mac-style desktop (Figma R3)
+
+/// One app window at a time, like `runtimeWorkspaceDestination`. Every control
+/// calls the same handlers as the classic desktop and keeps its identifiers.
+extension TopologyRuntimeDeviceSheet {
+    var modernDesktopSection: some View {
+        VStack(spacing: 0) {
+            modernDesktopHeader
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+            modernMenuBar
+            ZStack(alignment: .top) {
+                if isRuntimeDesktopVisible {
+                    modernDesktopSurface
+                        .transition(.opacity)
+                } else {
+                    modernAppWindow
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .transition(.scale(scale: 0.985).combined(with: .opacity))
+                }
+                if isRuntimeNetworkInfoExpanded {
+                    runtimeNetworkInfoPanel
+                        .frame(maxWidth: 390)
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .topTrailing)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(2)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            modernDock
+                .padding(.bottom, 12)
+        }
+        .background {
+            LinearGradient(
+                colors: [Color(hex: 0x172140), Color(hex: 0x293D73), Color(hex: 0x8F2E3D)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .animation(.snappy(duration: 0.24), value: runtimeWorkspaceAnimationKey)
+        .animation(.snappy(duration: 0.2), value: isRuntimeNetworkInfoExpanded)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.device.desktop")
+    }
+
+    // Header: device chip, Desktop / Data exchange / Network, Close.
+    private var modernDesktopHeader: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: nodeKind == .notebook ? "laptopcomputer" : "desktopcomputer")
+                    .font(.subheadline)
+                    .frame(width: 28, height: 28)
+                    .background(Color.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Text(deviceTitle)
+                    .font(.headline)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("runtime.device.sheet.title")
+                HStack(spacing: 5) {
+                    Circle().fill(Color(hex: 0x4ADE80)).frame(width: 7, height: 7)
+                    Text(runtimeNetworkStatusLabel).font(.caption.monospaced())
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .modernDesktopGlass(cornerRadius: 18)
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 2) {
+                modernHeaderTab(FiliusLocalization.t("desktop.tab.desktop"), symbol: "menubar.dock.rectangle",
+                                selected: isRuntimeDesktopVisible && !isRuntimeNetworkInfoExpanded,
+                                action: returnToRuntimeDesktop)
+                    .accessibilityIdentifier("runtime.workspace.applications")
+                NavigationLink {
+                    packetExchangeDestination
+                } label: {
+                    modernHeaderTabLabel(FiliusLocalization.t("ui.69c4593fb91f"), symbol: "waveform.path.ecg", selected: false)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("runtime.device.packet-exchange.show")
+                modernHeaderTab(FiliusLocalization.t("runtime.workspace.network"), symbol: "globe",
+                                selected: isRuntimeNetworkInfoExpanded) {
+                    isRuntimeNetworkInfoExpanded.toggle()
+                }
+                .accessibilityIdentifier("runtime.workspace.network")
+            }
+            .padding(3)
+            .modernDesktopGlass(cornerRadius: 16)
+
+            Spacer(minLength: 8)
+
+            Button(action: onClose) {
+                Label(FiliusLocalization.t("ui.e9b450d14bc2"), systemImage: "xmark")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .modernDesktopGlass(cornerRadius: 17)
+            }
+            .buttonStyle(RuntimeDesktopIconButtonStyle())
+            .accessibilityIdentifier("runtime.device.close")
+        }
+        .foregroundStyle(.white)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.workspace.deviceBar")
+    }
+
+    private func modernHeaderTab(_ title: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { modernHeaderTabLabel(title, symbol: symbol, selected: selected) }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func modernHeaderTabLabel(_ title: String, symbol: String, selected: Bool) -> some View {
+        Label(title, systemImage: symbol)
+            .font(.footnote.weight(.semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .foregroundStyle(selected ? FiliusTheme.ink : .white)
+            .background(selected ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+    }
+
+    private var packetExchangeDestination: some View {
+        TopologyPacketExchangeDestination(
+            tabs: packetCaptureTabs,
+            rows: packetMessageRows,
+            packetLayerPath: packetLayerPath,
+            onReset: onResetPacketCapture,
+            onExport: onExportPacketCapture
+        )
+    }
+
+    // Menu bar: the active app's name with only actions that already exist.
+    private var modernActiveAppName: String {
+        switch runtimeWorkspaceDestination {
+        case .desktop: return FiliusLocalization.t("desktop.menu.finder")
+        case .softwareManager: return FiliusLocalization.t("softwareManager.title")
+        case let .runtimeProgram(program): return program.desktopName
+        case let .protocolApplication(definition): return definition.name
+        }
+    }
+
+    private var isTerminalOpen: Bool {
+        if case .runtimeProgram(.commandPrompt) = runtimeWorkspaceDestination { return true }
+        return false
+    }
+
+    private var modernMenuBar: some View {
+        HStack(spacing: 18) {
+            Text("F")
+                .font(.caption.weight(.bold))
+                .frame(width: 18, height: 18)
+                .background(FiliusTheme.brandRed, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .accessibilityHidden(true)
+            Menu {
+                if isTerminalOpen {
+                    ForEach(["ping", "traceroute", "nslookup"], id: \.self) { word in
+                        Button(FiliusLocalization.t("desktop.menu.run", word)) { command = "\(word) " }
+                    }
+                    Button(FiliusLocalization.t("desktop.menu.run", "ipconfig")) { runChip("ipconfig") }
+                    Divider()
+                }
+                if !isRuntimeDesktopVisible {
+                    Button(FiliusLocalization.t("desktop.menu.closeWindow"), action: returnToRuntimeDesktop)
+                }
+                Button(FiliusLocalization.t("desktop.menu.software")) { installerExpanded = true }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(modernActiveAppName).font(.footnote.weight(.bold))
+                    Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+                }
+            }
+            .accessibilityIdentifier("runtime.desktop.menu.app")
+            Spacer(minLength: 8)
+            Image(systemName: "wifi").font(.caption).accessibilityHidden(true)
+            Text(runtimeNetworkStatusLabel).font(.caption.monospaced())
+            TimelineView(.everyMinute) { context in
+                Text(context.date, format: .dateTime.weekday(.abbreviated).hour().minute())
+                    .font(.footnote.weight(.medium))
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 18)
+        .frame(height: 30)
+        .background(Color.white.opacity(0.16))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.desktop.menuBar")
+    }
+
+    // Desktop: Network widget on the left, files from the virtual file system on the right.
+    private var modernDesktopSurface: some View {
+        HStack(alignment: .top) {
+            modernNetworkWidget
+            Spacer(minLength: 16)
+            modernDesktopFiles
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var modernNetworkWidget: some View {
+        let rows: [(String, String)] = [
+            ("IP", configuration?.ipAddress ?? ""),
+            (FiliusLocalization.t("editor.field.subnetMask"), configuration?.subnetMask ?? ""),
+            (FiliusLocalization.t("desktop.widget.gateway"), configuration?.defaultGateway ?? ""),
+            ("DNS", configuration?.dnsServer ?? ""),
+        ]
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(FiliusLocalization.t("runtime.workspace.network").uppercased())
+                .font(.caption2.weight(.bold))
+                .tracking(0.6)
+                .foregroundStyle(.white.opacity(0.7))
+            ForEach(rows, id: \.0) { row in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(row.0).font(.caption).foregroundStyle(.white.opacity(0.7))
+                    Text(row.1.ifEmpty("—")).font(.footnote.monospaced().weight(.medium)).foregroundStyle(.white)
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 220, alignment: .leading)
+        .modernDesktopGlass(cornerRadius: 24)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("runtime.desktop.networkWidget")
+    }
+
+    /// Files in /home plus the top-level folders, capped so the column fits.
+    var modernDesktopFileEntries: [TopologyVirtualFileEntry] {
+        let home = ((try? virtualFileSystem.entries(in: "/home")) ?? []).filter(\.content.isFile)
+        let folders = ((try? virtualFileSystem.entries(in: "/")) ?? []).filter { $0.content.isDirectory && $0.name != "home" }
+        return Array((home + folders).prefix(6))
+    }
+
+    private var modernDesktopFiles: some View {
+        VStack(spacing: 14) {
+            ForEach(modernDesktopFileEntries) { entry in
+                Button { openDesktopFile(entry) } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: entry.content.isDirectory ? "folder.fill" : entry.content.isImage ? "photo" : "doc.text")
+                            .font(.title3)
+                            .foregroundStyle(entry.content.isDirectory ? Color.white : FiliusTheme.ink)
+                            .frame(width: 48, height: 56)
+                            .background(entry.content.isDirectory ? Color(hex: 0x38BDF8) : Color.white,
+                                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .shadow(color: .black.opacity(0.25), radius: 4, y: 3)
+                        Text(entry.name)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .frame(maxWidth: 90)
+                    }
+                }
+                .buttonStyle(RuntimeDesktopIconButtonStyle())
+                .accessibilityIdentifier("runtime.desktop.file.\(entry.name)")
+            }
+        }
+    }
+
+    /// Opens a desktop file in the app that already shows it; without that app, the Software manager.
+    func openDesktopFile(_ entry: TopologyVirtualFileEntry) {
+        let program: TopologyRuntimeInstallableProgram = entry.content.isDirectory ? .fileExplorer
+            : entry.content.isImage ? .imageViewer : .textEditor
+        guard installedPrograms.contains(program) else {
+            installerExpanded = true
+            return
+        }
+        switch program {
+        case .imageViewer: onImageViewerSelectImage(entry.path)
+        case .textEditor: onTextEditorSelectFile(entry.path)
+        default: onFileExplorerSelectEntry(entry.path)
+        }
+        onLaunchProgram(program)
+    }
+
+    // Window: traffic lights, centred title, the existing app content.
+    private var modernAppWindow: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Text(modernActiveAppName)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+                    .accessibilityIdentifier("runtime.workspace.title")
+                HStack(spacing: 8) {
+                    Button(action: returnToRuntimeDesktop) {
+                        Circle().fill(Color(hex: 0xFF5F57)).frame(width: 13, height: 13)
+                            .frame(width: 30, height: 30)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(FiliusLocalization.t("desktop.menu.closeWindow"))
+                    .accessibilityIdentifier("runtime.device.app.close")
+                    // Minimise and zoom have no meaning with one window, so they are decoration only.
+                    Circle().fill(isTerminalOpen ? Color.white.opacity(0.25) : Color.gray.opacity(0.35)).frame(width: 13, height: 13).accessibilityHidden(true)
+                    Circle().fill(isTerminalOpen ? Color.white.opacity(0.25) : Color.gray.opacity(0.35)).frame(width: 13, height: 13).accessibilityHidden(true)
+                    Spacer()
+                }
+                .padding(.leading, 6)
+            }
+            .frame(height: 38)
+            .foregroundStyle(isTerminalOpen ? Color.white : FiliusTheme.ink)
+            .background(isTerminalOpen ? Color(hex: 0x0E1424) : Color(uiColor: .secondarySystemBackground))
+
+            if isTerminalOpen {
+                commandPromptShell
+                modernCommandChips
+            } else {
+                ScrollView {
+                    modernWindowContent
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
+                .accessibilityIdentifier("runtime.workspace.contentScroll")
+                .background(Color(uiColor: .systemBackground))
+            }
+        }
+        .frame(maxWidth: 980, maxHeight: .infinity)
+        .background(isTerminalOpen ? Color(hex: 0x0E1424) : Color(uiColor: .systemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.12)))
+        .shadow(color: .black.opacity(0.4), radius: 25, y: 20)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.workspace.window")
+    }
+
+    @ViewBuilder private var modernWindowContent: some View {
+        switch runtimeWorkspaceDestination {
+        case .desktop, .runtimeProgram(.commandPrompt): EmptyView()
+        case .softwareManager: installerSection
+        case let .runtimeProgram(program): appShellSection(for: program)
+        case let .protocolApplication(definition): protocolApplicationShell(definition: definition)
+        }
+    }
+
+    /// Chips fill or run a command; they never touch the model themselves.
+    private var modernCommandChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(["ping", "ipconfig", "traceroute", "nslookup", "help"], id: \.self) { word in
+                    Button(word) { runChip(word) }
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("runtime.terminal.chip.\(word)")
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+        }
+        .background(Color.black)
+    }
+
+    /// Commands that need a target get typed with a space; the rest run at once.
+    func runChip(_ word: String) {
+        if ["ipconfig", "help"].contains(word) {
+            command = word
+            executeTerminalCommand()
+        } else {
+            command = "\(word) "
+        }
+    }
+
+    // Dock: installed apps, then Software, then Data exchange.
+    private var modernDock: some View {
+        // Hugs its apps when they fit, scrolls when a device has many installed.
+        ViewThatFits(in: .horizontal) {
+            modernDockItems
+            ScrollView(.horizontal, showsIndicators: false) { modernDockItems }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .modernDesktopGlass(cornerRadius: 22)
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.workspace.taskbar")
+    }
+
+    private var modernDockItems: some View {
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(TopologyRuntimeInstallableProgram.allCases.filter { installedPrograms.contains($0) }, id: \.self) { program in
+                    Button { onLaunchProgram(program) } label: {
+                        modernDockItem(program.desktopName, symbol: program.fallbackSystemImage,
+                                       color: program.dockColor,
+                                       running: runtimeWorkspaceDestination == .runtimeProgram(program))
+                    }
+                    .buttonStyle(RuntimeDesktopIconButtonStyle())
+                    .accessibilityIdentifier("runtime.device.launch.\(program.rawValue)")
+                }
+                ForEach(installedProtocolDefinitions) { definition in
+                    Button { onLaunchProtocolApplication(definition.id) } label: {
+                        modernDockItem(definition.name, symbol: definition.role == .client ? "arrow.left.arrow.right" : "server.rack",
+                                       color: Color(hex: 0x6366F1),
+                                       running: runtimeWorkspaceDestination == .protocolApplication(definition))
+                    }
+                    .buttonStyle(RuntimeDesktopIconButtonStyle())
+                    .accessibilityIdentifier("runtime.device.launch.protocol.\(definition.id.uuidString)")
+                }
+                Button { installerExpanded = true } label: {
+                    modernDockItem(FiliusLocalization.t("desktop.dock.software"), symbol: "bag",
+                                   color: FiliusTheme.brandRed, running: runtimeWorkspaceDestination == .softwareManager)
+                }
+                .buttonStyle(RuntimeDesktopIconButtonStyle())
+                .accessibilityIdentifier("runtime.device.install.open")
+                Rectangle().fill(Color.white.opacity(0.35)).frame(width: 1, height: 52)
+                NavigationLink { packetExchangeDestination } label: {
+                    modernDockItem(FiliusLocalization.t("ui.69c4593fb91f"), symbol: "waveform.path.ecg",
+                                   color: Color.white.opacity(0.22), running: false)
+                }
+                .buttonStyle(RuntimeDesktopIconButtonStyle())
+                .accessibilityIdentifier("runtime.desktop.dock.dataExchange")
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 10)
+            .padding(.bottom, 6)
+    }
+
+    private func modernDockItem(_ title: String, symbol: String, color: Color, running: Bool) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: symbol)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(color, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .shadow(color: .black.opacity(0.25), radius: 5, y: 4)
+            Text(title)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Circle().fill(Color.white.opacity(running ? 0.9 : 0)).frame(width: 4, height: 4)
+        }
+        .frame(width: 72)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(running ? .isSelected : [])
+    }
+}
+
+extension TopologyRuntimeInstallableProgram {
+    var dockColor: Color {
+        switch self {
+        case .commandPrompt: return FiliusTheme.ink
+        case .webBrowser: return Color(hex: 0x2563EB)
+        case .fileExplorer: return Color(hex: 0x0EA5E9)
+        case .textEditor: return Color(hex: 0xF59E0B)
+        case .imageViewer: return Color(hex: 0xEC4899)
+        case .emailClient, .emailServer: return Color(hex: 0xE8710A)
+        case .firewall: return Color(hex: 0xDC2626)
+        default: return Color(hex: 0x16A34A)
+        }
+    }
+}
+
+private extension View {
+    func modernDesktopGlass(cornerRadius: CGFloat) -> some View {
+        background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).stroke(Color.white.opacity(0.25)))
+    }
+}

@@ -84,7 +84,7 @@ func topologyRuntimeDeviceTitle(for nodeKind: TopologyNodeKind) -> String {
 }
 
 struct TopologyRuntimeDeviceSheet: View {
-    enum RuntimeWorkspaceDestination {
+    enum RuntimeWorkspaceDestination: Equatable {
         case desktop
         case softwareManager
         case runtimeProgram(TopologyRuntimeInstallableProgram)
@@ -93,6 +93,8 @@ struct TopologyRuntimeDeviceSheet: View {
 
     let nodeID: UUID
     let nodeKind: TopologyNodeKind
+    /// Redesign: the Mac-style desktop (Figma R3).
+    var modernStyle = false
     let configuration: TopologyRuntimeDeviceConfiguration?
     let interfaceConfigurations: [TopologyRuntimeInterfaceConfigurationItem]
     let manualRoutes: [TopologyRuntimeManualRoute]
@@ -404,8 +406,10 @@ struct TopologyRuntimeDeviceSheet: View {
         onFileSystemMoveItem: @escaping (String, String) -> Void,
         onFileSystemRenameItem: @escaping (String, String) -> Void,
         onFileSystemDeleteItem: @escaping (String, Bool) -> Void,
-        onClose: @escaping () -> Void
+        onClose: @escaping () -> Void,
+        modernStyle: Bool = false
     ) {
+        self.modernStyle = modernStyle
         self.nodeID = nodeID
         self.nodeKind = nodeKind
         self.configuration = configuration
@@ -594,7 +598,11 @@ struct TopologyRuntimeDeviceSheet: View {
     var body: some View {
         NavigationStack {
             Group {
-                if isDesktopRuntimeNode {
+                if isDesktopRuntimeNode && modernStyle {
+                    modernDesktopSection
+                        .padding(6)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if isDesktopRuntimeNode {
                     runtimeDesktopWorkspaceSection
                         .padding(6)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)

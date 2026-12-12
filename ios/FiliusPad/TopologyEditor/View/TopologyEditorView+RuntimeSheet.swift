@@ -337,7 +337,8 @@ extension TopologyEditorView {
             },
             onClose: {
                 send(.closeRuntimeDevice)
-            }
+            },
+            modernStyle: !showsClassicChrome
         )
         .presentationDetents([.large])
     }

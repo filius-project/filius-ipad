@@ -1090,3 +1090,10 @@
 "exchange.resize.0" = "Nur Kopfzeile";
 "exchange.resize.1" = "Normal";
 "exchange.resize.2" = "Groß";
+"desktop.tab.desktop" = "Schreibtisch";
+"desktop.menu.finder" = "Schreibtisch";
+"desktop.menu.run" = "%@ ausführen …";
+"desktop.menu.closeWindow" = "Fenster schließen";
+"desktop.menu.software" = "Software installieren …";
+"desktop.widget.gateway" = "Gateway";
+"desktop.dock.software" = "Software";

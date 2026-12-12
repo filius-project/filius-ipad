@@ -1090,3 +1090,10 @@
 "exchange.resize.0" = "Header only";
 "exchange.resize.1" = "Normal";
 "exchange.resize.2" = "Tall";
+"desktop.tab.desktop" = "Desktop";
+"desktop.menu.finder" = "Desktop";
+"desktop.menu.run" = "Run %@…";
+"desktop.menu.closeWindow" = "Close window";
+"desktop.menu.software" = "Install software…";
+"desktop.widget.gateway" = "Gateway";
+"desktop.dock.software" = "Software";

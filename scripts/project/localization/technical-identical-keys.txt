@@ -113,3 +113,5 @@ exchange.layer.network
 exchange.layer.transport
 exchange.view.list
 exchange.resize.1
+desktop.widget.gateway
+desktop.dock.software

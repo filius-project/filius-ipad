@@ -1090,3 +1090,10 @@
 "exchange.resize.0" = "En-tête seul";
 "exchange.resize.1" = "Normal";
 "exchange.resize.2" = "Grand";
+"desktop.tab.desktop" = "Bureau";
+"desktop.menu.finder" = "Bureau";
+"desktop.menu.run" = "Exécuter %@…";
+"desktop.menu.closeWindow" = "Fermer la fenêtre";
+"desktop.menu.software" = "Installer des logiciels…";
+"desktop.widget.gateway" = "Passerelle";
+"desktop.dock.software" = "Logiciels";
