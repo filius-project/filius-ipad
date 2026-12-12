@@ -19,6 +19,13 @@ extension TopologyEditorView {
         send(.setSimulationSpeed(percent: appPreferences.simulationSpeed.percent))
         send(.setDetailedProtocolBehavior(enabled: appPreferences.detailedProtocolBehaviorEnabled))
         send(.resetSimulation)
+        if isSimulationPaused { toggleSimulationPause() }
+    }
+
+    func toggleSimulationPause() {
+        guard state.simulationPhase == .running else { return }
+        isSimulationPaused.toggle()
+        isSimulationPaused ? stopSimulationTickLoop() : startSimulationTickLoopIfNeeded()
     }
 
     func handlePaletteDragPrepared(_ kind: TopologyNodeKind) {
@@ -49,6 +56,8 @@ extension TopologyEditorView {
     }
 
     func handleSimulationPhaseChange(_ phase: TopologySimulationPhase) {
+        isSimulationPaused = false
+        if phase == .stopped { closeDataExchangePanel() }
         switch phase {
         case .running:
             startSimulationTickLoopIfNeeded()

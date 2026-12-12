@@ -106,3 +106,9 @@ routeTable.column.destination
 lens.layer.2
 lens.layer.3
 lens.layer.4
+modern.simulation.pause
+exchange.envelope.ports
+exchange.layer.link
+exchange.layer.network
+exchange.layer.transport
+exchange.view.list

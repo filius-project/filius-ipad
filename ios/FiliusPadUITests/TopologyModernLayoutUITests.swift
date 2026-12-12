@@ -72,10 +72,47 @@ final class TopologyModernLayoutUITests: XCTestCase {
         let renamed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "edited"))
         XCTAssertTrue(renamed.firstMatch.waitForExistence(timeout: 5), "The canvas must show the new name")
 
-        // One Undo takes the rename back. ponytail: sent as Cmd-Z; synthesized taps on the
-        // toolbar Undo never reach its action under XCUITest, by hand the button works.
-        app.typeKey("z", modifierFlags: .command)
+        // One Undo takes the rename back.
+        app.buttons["java.menu.undo"].tap()
         XCTAssertFalse(renamed.firstMatch.waitForExistence(timeout: 2))
+    }
+
+    func testSimulatePausesAndOpensDataExchangePanel() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-modern-layout", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let canvas = app.otherElements["canvas.surface"]
+        XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
+        app.buttons["palette.tool.place.pc"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).tap()
+        app.buttons["palette.tool.select"].tap()
+
+        app.buttons["runtime.control.start"].tap()
+        let status = app.staticTexts["modern.document.simulationStatus"]
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertTrue(status.label.hasPrefix("Running"), status.label)
+
+        let pause = app.buttons["modern.simulation.pause"]
+        XCTAssertEqual(pause.label, "Pause")
+        pause.tap()
+        let resumed = expectation(for: NSPredicate(format: "label == %@", "Resume"), evaluatedWith: pause)
+        let paused = expectation(for: NSPredicate(format: "label BEGINSWITH %@", "Paused"), evaluatedWith: status)
+        if XCTWaiter.wait(for: [resumed, paused], timeout: 5) != .completed {
+            print(app.debugDescription)
+            XCTFail("Pause did not apply: button '\(pause.label)', status '\(status.label)'")
+        }
+
+        app.buttons["modern.simulation.dataExchange"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["runtime.packet-exchange.view-mode"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["runtime.packet-exchange.layer.L3"].exists)
+        XCTAssertTrue(app.textFields["runtime.packet-exchange.filter.field"].exists, "The Filius II filter field stays")
+        attachScreenshot(app, named: "modern-data-exchange")
+
+        app.buttons["runtime.packet-exchange.close"].tap()
+        XCTAssertFalse(app.buttons["runtime.packet-exchange.close"].waitForExistence(timeout: 2))
+        app.buttons["runtime.control.stop"].tap()
+        XCTAssertTrue(app.buttons["palette.tool.place.pc"].waitForExistence(timeout: 5))
     }
 
     private func attachScreenshot(_ app: XCUIApplication, named name: String) {

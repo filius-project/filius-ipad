@@ -60,6 +60,10 @@ struct TopologyEditorView: View {
     /// The layer lens is view state: it changes no project data and adds no undo step.
     @State var layerLens: FiliusLayer?
     @State var simulationTickTask: Task<Void, Never>?
+    /// View-only pause: the tick loop stops while the simulation stays running.
+    @State var isSimulationPaused = false
+    /// Redesign: the device whose data exchange fills the bottom panel.
+    @State var dataExchangeNodeID: UUID?
     @State var simulationClockDriver = TopologySimulationClockDriver()
     @State var designConfigurationNodeID: UUID?
     @State var designConfigurationDraft: TopologyDesignDeviceConfigurationDraft?

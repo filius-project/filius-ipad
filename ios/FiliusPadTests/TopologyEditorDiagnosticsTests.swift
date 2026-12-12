@@ -1188,6 +1188,40 @@ final class TopologyAppPreferencesTests: XCTestCase {
         XCTAssertFalse(decoded.detailedProtocolBehaviorEnabled)
     }
 
+    func testPacketEnvelopesShowOnlyTheLayersAPacketHas() {
+        func step(_ id: UInt64, _ layer: TopologyPacketTraceLayer, _ fields: [(String, String)]) -> TopologyPacketLayerPathStep {
+            TopologyPacketLayerPathStep(
+                id: id, ordinal: Int(id), timeMilliseconds: 0, nodeID: UUID(), nodeName: "PC", interfaceID: nil,
+                interfaceName: nil, direction: .outbound, layer: layer, operation: .sent, beforeHeaders: [],
+                afterHeaders: fields.map { TopologyPacketHeaderField(name: $0.0, value: $0.1) }, detail: nil
+            )
+        }
+        let ping = FiliusPacketEnvelopes.envelopes(steps: [
+            step(1, .network, [("senderIP", "10.0.0.1"), ("receiverIP", "10.0.0.2"), ("ttl", "64"), ("protocol", "1")]),
+            step(2, .physical, [("sourceMAC", "AA"), ("destinationMAC", "BB")]),
+        ])
+        XCTAssertEqual(ping.map(\.layer), [.dataLink, .network], "ICMP has no transport layer; outermost first")
+        XCTAssertTrue(ping[0].summary.contains("AA → BB"))
+        XCTAssertTrue(ping[1].title.contains("ICMP"))
+        XCTAssertTrue(ping[1].summary.contains("10.0.0.1 → 10.0.0.2"))
+        XCTAssertTrue(ping[1].summary.contains("TTL 64"))
+
+        let arp = FiliusPacketEnvelopes.envelopes(steps: [
+            step(1, .network, [("operation", "reply"), ("senderIP", "10.0.0.2"), ("targetIP", "10.0.0.1"), ("targetMAC", "AA")]),
+        ])
+        XCTAssertTrue(arp[0].title.contains("ARP"))
+
+        let dns = FiliusPacketEnvelopes.envelopes(steps: [
+            step(1, .transport, [("protocol", "17"), ("sourcePort", "49152"), ("destinationPort", "53")]),
+            step(2, .application, [("kind", "dns"), ("hostname", "www.filius.schule")]),
+        ])
+        XCTAssertEqual(dns.map(\.layer), [.transport, .application])
+        XCTAssertTrue(dns[0].title.contains("UDP"), "DNS runs over UDP, not TCP")
+        XCTAssertTrue(dns[0].summary.contains("49152 → 53"))
+        XCTAssertEqual(dns[1].title, "DNS")
+        XCTAssertTrue(dns[1].summary.contains("www.filius.schule"))
+    }
+
     func testWhatsNewIsUnseenAfterA1Point0InstallAndRoundTrips() throws {
         let legacy = try JSONDecoder().decode(TopologyAppPreferences.self, from: Data("{\"hasCompletedGuidedTour\":true}".utf8))
         XCTAssertNil(legacy.lastSeenWhatsNewRelease)

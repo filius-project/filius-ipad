@@ -45,7 +45,7 @@ extension TopologyEditorView {
             }
         }
         .overlay(alignment: .bottom) {
-            if isModernCanvasVisible {
+            if isModernCanvasVisible && dataExchangeNodeID == nil {
                 // Centred, but never under the tool pill on a narrow screen.
                 HStack(spacing: 0) {
                     Spacer(minLength: isModernDesignCanvas ? 196 : 16)
@@ -78,7 +78,7 @@ extension TopologyEditorView {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if state.simulationPhase == .running && appPreferences.showsVirtualClock {
+            if state.simulationPhase == .running && appPreferences.showsVirtualClock && dataExchangeNodeID == nil {
                 TopologyVirtualClockStatusView(
                     currentTimeMilliseconds: state.networkRuntime.state.currentTimeMilliseconds,
                     speed: appPreferences.simulationSpeed
@@ -89,6 +89,13 @@ extension TopologyEditorView {
                 .padding(16)
             }
         }
+        .overlay(alignment: .bottom) {
+            if let nodeID = dataExchangeNodeID, state.simulationPhase == .running {
+                modernDataExchangePanel(nodeID: nodeID)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: dataExchangeNodeID)
         .animation(.easeInOut(duration: 0.2), value: regularInspectorNodeID)
         .animation(.easeInOut(duration: 0.2), value: layerLens)
         .animation(.easeInOut(duration: 0.2), value: isHardwarePaletteCollapsed)
@@ -180,9 +187,19 @@ extension TopologyEditorView {
                         Text(FiliusLocalization.t("modern.document.title"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(FiliusTheme.ink)
-                        Text(FiliusLocalization.plural("modern.document.devices", count: state.graph.nodes.count))
-                            .font(.caption2)
-                            .foregroundStyle(FiliusTheme.secondaryText)
+                        if state.simulationPhase == .running {
+                            Text(FiliusLocalization.t(
+                                isSimulationPaused ? "modern.document.paused" : "modern.document.running",
+                                Self.simulationClockText(state.networkRuntime.state.currentTimeMilliseconds)
+                            ))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(isSimulationPaused ? FiliusTheme.secondaryText : FiliusTheme.simulateGreen)
+                            .accessibilityIdentifier("modern.document.simulationStatus")
+                        } else {
+                            Text(FiliusLocalization.plural("modern.document.devices", count: state.graph.nodes.count))
+                                .font(.caption2)
+                                .foregroundStyle(FiliusTheme.secondaryText)
+                        }
                     }
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.semibold))
@@ -215,6 +232,7 @@ extension TopologyEditorView {
                 identifier: "runtime.control.start",
                 selected: state.simulationPhase == .running,
                 enabled: state.workspaceMode == .design && state.simulationPhase == .stopped,
+                filledTint: FiliusTheme.simulateGreen,
                 action: handleStartSimulation
             )
             modernModeButton(
@@ -225,27 +243,6 @@ extension TopologyEditorView {
                 enabled: state.simulationPhase == .stopped
             ) {
                 send(.setWorkspaceMode(mode: .documentation))
-            }
-
-            if state.simulationPhase == .running {
-                Divider().frame(height: 24).padding(.horizontal, 4)
-                Button(action: handleResetSimulation) {
-                    Label(FiliusLocalization.t("menu.resetSimulation"), systemImage: "arrow.counterclockwise")
-                }
-                .buttonStyle(LabeledIconButtonStyle())
-                .accessibilityIdentifier("runtime.control.reset")
-
-                modernSpeedMenu
-
-                TopologyPacketLossMomentaryControl(
-                    isActive: state.networkRuntime.state.globalPacketLossEnabled,
-                    isEnabled: true,
-                    compact: false,
-                    onPressingChanged: { enabled in
-                        guard enabled != state.networkRuntime.state.globalPacketLossEnabled else { return }
-                        send(.setGlobalPacketLoss(enabled: enabled))
-                    }
-                )
             }
         }
         .padding(4)
@@ -259,18 +256,22 @@ extension TopologyEditorView {
         identifier: String,
         selected: Bool,
         enabled: Bool,
+        filledTint: Color? = nil,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: afterLiveCommit(action)) {
+        let filled = selected ? filledTint : nil
+        return Button(action: afterLiveCommit(action)) {
             Label(title, systemImage: symbol.rawValue)
                 .font(.subheadline.weight(selected ? .semibold : .medium))
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(selected ? FiliusTheme.brandRed : FiliusTheme.ink)
+                .foregroundStyle(filled != nil ? Color.white : selected ? FiliusTheme.brandRed : FiliusTheme.ink)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 40)
                 .background {
-                    if selected {
+                    if let filled {
+                        RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous).fill(filled)
+                    } else if selected {
                         RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous)
                             .fill(Color.white.opacity(0.95))
                             .shadow(color: FiliusTheme.shadow.opacity(0.08), radius: 3, y: 2)
@@ -309,6 +310,7 @@ extension TopologyEditorView {
             .foregroundStyle(FiliusTheme.ink)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(FiliusLocalization.t("menu.simulationSpeed"))
         .accessibilityValue(appPreferences.simulationSpeed.accessibilityValue)
@@ -324,6 +326,7 @@ extension TopologyEditorView {
                         .foregroundStyle(FiliusTheme.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("router.interfaces.menu")
             }
@@ -336,36 +339,11 @@ extension TopologyEditorView {
                 Divider().frame(height: 30)
             }
 
-            Button(action: afterLiveCommit(undoCoordinator.undo, thenReloadDraft: true)) {
-                Label(FiliusLocalization.t("menu.undo"), systemImage: FiliusSymbol.undo.rawValue)
+            if state.simulationPhase == .running {
+                modernSimulationControls
+            } else {
+                modernEditControls
             }
-            .buttonStyle(LabeledIconButtonStyle())
-            .disabled(!modernCanEditProject || !undoCoordinator.canUndo)
-            .accessibilityIdentifier("java.menu.undo")
-
-            Button(action: afterLiveCommit(undoCoordinator.redo, thenReloadDraft: true)) {
-                Label(FiliusLocalization.t("menu.redo"), systemImage: FiliusSymbol.redo.rawValue)
-            }
-            .buttonStyle(LabeledIconButtonStyle())
-            .disabled(!modernCanEditProject || !undoCoordinator.canRedo)
-            .accessibilityIdentifier("java.menu.redo")
-
-            Divider().frame(height: 30)
-
-            Button(action: resetModernZoom) {
-                VStack(spacing: 3) {
-                    Text("\(Int((state.viewport.scale * 100).rounded())) %")
-                        .font(.system(size: 14, weight: .semibold).monospacedDigit())
-                    Text(FiliusLocalization.t("modern.toolbar.zoom"))
-                        .font(.system(size: 11, weight: .semibold))
-                }
-                .foregroundStyle(FiliusTheme.ink)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(FiliusLocalization.t("modern.toolbar.zoom.hint"))
-            .accessibilityIdentifier("modern.toolbar.zoom")
 
             Button(action: afterLiveCommit(prepareFiliusProjectExport)) {
                 Label(FiliusLocalization.t("modern.toolbar.share"), systemImage: FiliusSymbol.share.rawValue)
@@ -378,6 +356,89 @@ extension TopologyEditorView {
         }
         .padding(4)
         .filiusGlass()
+    }
+
+    @ViewBuilder
+    private var modernEditControls: some View {
+        Button(action: afterLiveCommit(undoCoordinator.undo, thenReloadDraft: true)) {
+            Label(FiliusLocalization.t("menu.undo"), systemImage: FiliusSymbol.undo.rawValue)
+        }
+        .buttonStyle(LabeledIconButtonStyle())
+        .disabled(!modernCanEditProject || !undoCoordinator.canUndo)
+        .accessibilityIdentifier("java.menu.undo")
+
+        Button(action: afterLiveCommit(undoCoordinator.redo, thenReloadDraft: true)) {
+            Label(FiliusLocalization.t("menu.redo"), systemImage: FiliusSymbol.redo.rawValue)
+        }
+        .buttonStyle(LabeledIconButtonStyle())
+        .disabled(!modernCanEditProject || !undoCoordinator.canRedo)
+        .accessibilityIdentifier("java.menu.redo")
+
+        Divider().frame(height: 30)
+
+        Button(action: resetModernZoom) {
+            VStack(spacing: 3) {
+                Text("\(Int((state.viewport.scale * 100).rounded())) %")
+                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                Text(FiliusLocalization.t("modern.toolbar.zoom"))
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(FiliusTheme.ink)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(FiliusLocalization.t("modern.toolbar.zoom.hint"))
+        .accessibilityIdentifier("modern.toolbar.zoom")
+    }
+
+    @ViewBuilder
+    private var modernSimulationControls: some View {
+        Button(action: toggleSimulationPause) {
+            Label(
+                FiliusLocalization.t(isSimulationPaused ? "modern.simulation.resume" : "modern.simulation.pause"),
+                systemImage: (isSimulationPaused ? FiliusSymbol.resume : FiliusSymbol.pause).rawValue
+            )
+        }
+        .buttonStyle(LabeledIconButtonStyle(isSelected: isSimulationPaused))
+        .accessibilityIdentifier("modern.simulation.pause")
+
+        modernSpeedMenu
+
+        Button(action: handleResetSimulation) {
+            Label(FiliusLocalization.t("modern.simulation.reset"), systemImage: "arrow.counterclockwise")
+        }
+        .buttonStyle(LabeledIconButtonStyle())
+        .accessibilityLabel(FiliusLocalization.t("menu.resetSimulation"))
+        .accessibilityIdentifier("runtime.control.reset")
+
+        Button {
+            dataExchangeNodeID == nil ? openDataExchangePanel() : closeDataExchangePanel()
+        } label: {
+            Label(FiliusLocalization.t("ui.69c4593fb91f"), systemImage: FiliusSymbol.dataExchange.rawValue)
+        }
+        .buttonStyle(LabeledIconButtonStyle(isSelected: dataExchangeNodeID != nil))
+        .accessibilityIdentifier("modern.simulation.dataExchange")
+
+        TopologyPacketLossMomentaryControl(
+            isActive: state.networkRuntime.state.globalPacketLossEnabled,
+            isEnabled: true,
+            compact: false,
+            vertical: true,
+            onPressingChanged: { enabled in
+                guard enabled != state.networkRuntime.state.globalPacketLossEnabled else { return }
+                send(.setGlobalPacketLoss(enabled: enabled))
+            }
+        )
+
+        Divider().frame(height: 30)
+    }
+
+    /// 00:42 for the first hour, then 1:02:03.
+    static func simulationClockText(_ milliseconds: UInt64) -> String {
+        let seconds = milliseconds / 1000
+        let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60)
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
     }
 
     private var modernMoreMenu: some View {
@@ -415,6 +476,7 @@ extension TopologyEditorView {
                 .foregroundStyle(FiliusTheme.ink)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
+                .contentShape(Rectangle())
         }
         .accessibilityIdentifier("java.menu.overflow")
     }
@@ -423,6 +485,76 @@ extension TopologyEditorView {
         let scale = state.viewport.scale
         guard scale > 0, abs(scale - 1) > 0.001 else { return }
         send(.zoomCanvas(scaleDelta: 1 / scale, anchor: .zero))
+    }
+
+    // MARK: - Data exchange panel (Figma R2)
+
+    func openDataExchangePanel() {
+        // The selected device, else the first computer that has already sent something.
+        let endpoints = state.graph.nodes.filter { $0.kind.isPCClassEndpoint }
+        dataExchangeNodeID = state.selectedNodeIDs.first(where: { id in state.graph.node(withID: id) != nil })
+            ?? endpoints.first(where: { !state.networkRuntime.packetCaptureTabs(nodeID: $0.id).isEmpty })?.id
+            ?? endpoints.first?.id ?? state.graph.nodes.first?.id
+    }
+
+    func closeDataExchangePanel() {
+        dataExchangeNodeID = nil
+        TopologyCableHighlightCenter.shared.clear()
+    }
+
+    private var dataExchangeDevices: [TopologyNode] {
+        state.graph.nodes
+            .filter { $0.kind != .unsupported && $0.kind != .remoteLink && !$0.ports.isEmpty }
+            .sorted { state.displayLabel(for: $0).localizedStandardCompare(state.displayLabel(for: $1)) == .orderedAscending }
+    }
+
+    private func modernDataExchangePanel(nodeID: UUID) -> some View {
+        let runtime = state.networkRuntime
+        let deviceName = state.graph.node(withID: nodeID).map { state.displayLabel(for: $0) } ?? ""
+        return TopologyLayeredExchangeWindow(
+            tabs: runtime.packetCaptureTabs(nodeID: nodeID),
+            rows: runtime.packetCaptureMessageRows(nodeID: nodeID),
+            packetLayerPath: { identity, localOnly in
+                state.networkRuntime.packetLayerPath(identity: identity, localNodeID: localOnly ? nodeID : nil)
+            },
+            onReset: { send(.resetRuntimePacketCapture(nodeID: nil, interfaceID: nil)) },
+            onExport: { interfaceID in preparePacketCaptureExport(nodeID: nodeID, interfaceID: interfaceID) },
+            onClose: closeDataExchangePanel,
+            modernStyle: true,
+            modernAccessory: AnyView(
+                Menu {
+                    ForEach(dataExchangeDevices) { node in
+                        Button(state.displayLabel(for: node)) { dataExchangeNodeID = node.id }
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text(deviceName).font(.footnote.weight(.semibold))
+                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+                    }
+                    .foregroundStyle(FiliusTheme.ink)
+                }
+                .accessibilityLabel(FiliusLocalization.t("exchange.device"))
+                .accessibilityValue(deviceName)
+                .accessibilityIdentifier("runtime.packet-exchange.device")
+            ),
+            onSelectPacket: { row in
+                guard let row else { return TopologyCableHighlightCenter.shared.clear() }
+                let path = state.networkRuntime.packetLayerPath(identity: row.exchangeIdentity)
+                TopologyCableHighlightCenter.shared.show(
+                    TopologyFramePathHighlight.cableEndpoints(in: path.steps),
+                    revealNetwork: false,
+                    durationSeconds: 3600
+                )
+            }
+        )
+        // A new device starts with a fresh selection and filter.
+        .id(nodeID)
+        .frame(maxWidth: .infinity)
+        .containerRelativeFrame(.vertical) { height, _ in min(460, height * 0.5) }
+        .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .filiusGlass(cornerRadius: 30)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
     }
 
     // MARK: - Sidebar and tool pill

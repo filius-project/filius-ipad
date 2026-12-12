@@ -56,6 +56,12 @@ struct TopologyLayeredExchangeWindow: View {
     @State private var autoscroll = true
     @State private var presentedLayerPath: TopologyPresentedLayerPath?
     @State private var filterText = ""
+    @State private var viewMode: FiliusExchangeViewMode = .timeline
+
+    /// Redesign: the light bottom panel with Timeline and List views (Figma R2).
+    let modernStyle: Bool
+    let modernAccessory: AnyView?
+    let onSelectPacket: (TopologyPacketMessageRow?) -> Void
 
     init(
         tabs: [TopologyPacketCaptureTab],
@@ -63,8 +69,14 @@ struct TopologyLayeredExchangeWindow: View {
         packetLayerPath: @escaping (TopologyPacketCaptureIdentity, Bool) -> TopologyPacketLayerPath,
         onReset: @escaping () -> Void,
         onExport: @escaping (UUID?) -> Void,
-        onClose: @escaping () -> Void
+        onClose: @escaping () -> Void,
+        modernStyle: Bool = false,
+        modernAccessory: AnyView? = nil,
+        onSelectPacket: @escaping (TopologyPacketMessageRow?) -> Void = { _ in }
     ) {
+        self.modernStyle = modernStyle
+        self.modernAccessory = modernAccessory
+        self.onSelectPacket = onSelectPacket
         self.tabs = tabs
         self.rows = rows
         self.packetLayerPath = packetLayerPath
@@ -75,6 +87,26 @@ struct TopologyLayeredExchangeWindow: View {
     }
 
     var body: some View {
+        if modernStyle {
+            modernBody
+                .sheet(item: $presentedLayerPath) { presentation in
+                    TopologyLayerPathView(title: presentation.title, path: presentation.path)
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                }
+                .onChange(of: tabs.map(\.interfaceID)) { _, interfaceIDs in
+                    if selectedInterfaceID == nil || !interfaceIDs.contains(selectedInterfaceID!) {
+                        selectedInterfaceID = interfaceIDs.first
+                        selectedRowID = nil
+                    }
+                }
+                .onChange(of: selectedRowID) { _, _ in onSelectPacket(selectedRow) }
+        } else {
+            classicBody
+        }
+    }
+
+    private var classicBody: some View {
         GeometryReader { proxy in
             let compact = TopologyDenseLayoutPolicy.usesCompactPresentation(width: proxy.size.width)
             VStack(spacing: 0) {
@@ -888,5 +920,417 @@ extension TopologyPacketTraceLayer {
 
     var viewerGroup: TopologyPacketTraceLayer {
         self == .physical ? .dataLink : self
+    }
+}
+
+// MARK: - Redesign: bottom panel (Figma R2)
+
+enum FiliusExchangeViewMode: Hashable {
+    case timeline, list
+}
+
+/// One nested envelope of a packet: Ethernet frame, IP packet, TCP segment, application data.
+struct FiliusPacketEnvelope: Equatable {
+    let layer: FiliusLayer
+    let title: String
+    let summary: String
+}
+
+enum FiliusPacketEnvelopes {
+    /// Builds the envelopes from the steps a packet took at one device, outermost first.
+    /// Only layers the packet really has are returned: ARP has no IP layer, ICMP no L4.
+    static func envelopes(steps: [TopologyPacketLayerPathStep]) -> [FiliusPacketEnvelope] {
+        var fieldsByLayer: [FiliusLayer: [TopologyPacketHeaderField]] = [:]
+        for step in steps {
+            let layer = filiusLayer(step.layer)
+            for field in step.beforeHeaders + step.afterHeaders
+            where !(fieldsByLayer[layer] ?? []).contains(where: { $0.name == field.name }) {
+                fieldsByLayer[layer, default: []].append(field)
+            }
+        }
+        return [FiliusLayer.dataLink, .network, .transport, .application].compactMap { layer in
+            guard let fields = fieldsByLayer[layer], !fields.isEmpty else { return nil }
+            return envelope(layer: layer, fields: fields)
+        }
+    }
+
+    static func filiusLayer(_ layer: TopologyPacketTraceLayer) -> FiliusLayer {
+        switch layer {
+        case .physical, .dataLink: .dataLink
+        case .network: .network
+        case .transport: .transport
+        case .application: .application
+        }
+    }
+
+    private static func value(_ names: [String], _ fields: [TopologyPacketHeaderField]) -> String? {
+        names.lazy.compactMap { name in fields.last(where: { $0.name == name })?.value }.first
+    }
+
+    private static func arrow(_ from: String?, _ to: String?) -> String? {
+        guard from != nil || to != nil else { return nil }
+        return "\(from ?? "?") → \(to ?? "?")"
+    }
+
+    private static func envelope(layer: FiliusLayer, fields: [TopologyPacketHeaderField]) -> FiliusPacketEnvelope {
+        let kind = value(["kind"], fields)?.uppercased()
+        let used: Set<String>
+        var parts: [String] = []
+        let title: String
+        switch layer {
+        case .dataLink:
+            title = FiliusLocalization.t("exchange.envelope.frame")
+            used = ["sourceMAC", "senderMAC", "destinationMAC", "targetMAC"]
+            parts.append(arrow(value(["sourceMAC", "senderMAC"], fields), value(["destinationMAC", "targetMAC"], fields)) ?? "")
+        case .network:
+            let isARP = kind == "ARP" || fields.contains { $0.name == "targetMAC" || $0.name == "operation" }
+            let name = isARP ? "ARP" : (kind?.contains("ICMP") == true || value(["protocol"], fields) == "1") ? "ICMP" : "IP"
+            title = FiliusLocalization.t("exchange.envelope.packet", name)
+            used = ["senderIP", "receiverIP", "targetIP", "ttl", "kind", "protocol", "operation", "senderMAC", "targetMAC"]
+            if let operation = value(["operation"], fields) { parts.append(operation) }
+            parts.append(arrow(value(["senderIP"], fields), value(["receiverIP", "targetIP"], fields)) ?? "")
+            if let ttl = value(["ttl"], fields) { parts.append("TTL \(ttl)") }
+        case .transport:
+            let isUDP = kind == "UDP" || value(["protocol"], fields) == "17"
+            title = FiliusLocalization.t(isUDP ? "exchange.envelope.datagram" : "exchange.envelope.segment", isUDP ? "UDP" : "TCP")
+            used = ["sourcePort", "destinationPort", "flags", "kind", "protocol"]
+            if let ports = arrow(value(["sourcePort"], fields), value(["destinationPort"], fields)) {
+                parts.append(FiliusLocalization.t("exchange.envelope.ports", ports))
+            }
+            if let flags = value(["flags"], fields), !flags.isEmpty { parts.append(flags) }
+        case .application, .physical:
+            title = kind.map { $0.count <= 5 ? $0 : FiliusLocalization.t("exchange.envelope.application") }
+                ?? FiliusLocalization.t("exchange.envelope.application")
+            used = ["kind"]
+        }
+        let rest = fields.filter { !used.contains($0.name) }.map { "\($0.name): \($0.value)" }
+        let summary = (parts.filter { !$0.isEmpty } + rest).joined(separator: " · ")
+        return FiliusPacketEnvelope(layer: layer, title: title, summary: summary)
+    }
+}
+
+extension TopologyLayeredExchangeWindow {
+    fileprivate var modernBody: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            modernHeader
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    modernLayerChips
+                    connectionFilterField.frame(minWidth: 260)
+                    exportButton
+                    resetButton
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        modernLayerChips
+                        Spacer(minLength: 8)
+                        exportButton
+                        resetButton
+                    }
+                    connectionFilterField
+                }
+            }
+            .font(.caption)
+            if tabs.isEmpty {
+                ContentUnavailableView(
+                    FiliusLocalization.t("packet.exchange.empty"),
+                    systemImage: "network.slash",
+                    description: Text(FiliusLocalization.t("ui.8b89cad34fa9"))
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                if tabs.count > 1 { modernTabStrip }
+                switch viewMode {
+                case .timeline:
+                    modernTimeline
+                    modernPacketDetail
+                case .list:
+                    HStack(spacing: 0) {
+                        messageTable
+                        Divider()
+                        messageDetails.frame(width: 290)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: FiliusTheme.Radius.button, style: .continuous))
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, 14)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.packet-exchange.window")
+    }
+
+    private var modernHeader: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(FiliusLocalization.t("ui.69c4593fb91f"))
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(FiliusTheme.ink)
+                HStack(spacing: 6) {
+                    if let modernAccessory { modernAccessory }
+                    Text(FiliusLocalization.plural("exchange.packetCount", count: selectedRows.count))
+                        .font(.footnote)
+                        .foregroundStyle(FiliusTheme.secondaryText)
+                }
+            }
+            Spacer(minLength: 8)
+            Picker(FiliusLocalization.t("exchange.view"), selection: $viewMode) {
+                Text(FiliusLocalization.t("exchange.view.timeline")).tag(FiliusExchangeViewMode.timeline)
+                Text(FiliusLocalization.t("exchange.view.list")).tag(FiliusExchangeViewMode.list)
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            .accessibilityIdentifier("runtime.packet-exchange.view-mode")
+            Button(action: onClose) {
+                Label(FiliusLocalization.t("ui.44424b18700e"), systemImage: "xmark")
+            }
+            .buttonStyle(LabeledIconButtonStyle())
+            .accessibilityIdentifier("runtime.packet-exchange.close")
+        }
+    }
+
+    private var modernLayerChips: some View {
+        HStack(spacing: 6) {
+            layerChip(.dataLink, "exchange.layer.link", $showsNetworkAccess)
+            layerChip(.network, "exchange.layer.network", $showsNetwork)
+            layerChip(.transport, "exchange.layer.transport", $showsTransport)
+            layerChip(.application, "exchange.layer.application", $showsApplication)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("runtime.packet-exchange.layer-filter")
+    }
+
+    private func layerChip(_ layer: FiliusLayer, _ key: String, _ isOn: Binding<Bool>) -> some View {
+        Button { isOn.wrappedValue.toggle() } label: {
+            HStack(spacing: 6) {
+                FiliusLayerBadge(layer: layer)
+                Text(FiliusLocalization.t(key)).font(.footnote.weight(.semibold))
+            }
+            .fixedSize()
+            .foregroundStyle(layer.color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(layer.color.opacity(0.12), in: Capsule())
+            .opacity(isOn.wrappedValue ? 1 : 0.4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
+        .accessibilityIdentifier("runtime.packet-exchange.layer.\(layer.badge)")
+    }
+
+    private var modernTabStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(tabs) { tab in
+                    let selected = selectedInterfaceID == tab.interfaceID
+                    Button {
+                        selectedInterfaceID = tab.interfaceID
+                        selectedRowID = nil
+                    } label: {
+                        Text("\(tab.title) · \(tab.eventCount)")
+                            .font(.footnote.weight(selected ? .semibold : .regular))
+                            .foregroundStyle(selected ? Color.white : FiliusTheme.ink)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(selected ? FiliusTheme.ink : FiliusTheme.ink.opacity(0.07), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("runtime.packet-exchange.tab.\(tab.interfaceID.uuidString)")
+                }
+            }
+        }
+    }
+
+    // MARK: Timeline
+
+    private var modernTimeline: some View {
+        // Evenly spaced in capture order, so packets sent in the same millisecond stay apart.
+        let rows = selectedRows
+        let positions = Dictionary(uniqueKeysWithValues: rows.enumerated().map { ($1.id, $0) })
+        let last = max(1, rows.count - 1)
+        let selectedIndex = rows.firstIndex(where: { $0.id == selectedRowID })
+        return VStack(spacing: 4) {
+            GeometryReader { proxy in
+                let width = max(1, proxy.size.width - 8)
+                let x: (TopologyPacketMessageRow) -> CGFloat = { row in
+                    rows.count == 1 ? proxy.size.width / 2 : 4 + width * CGFloat(positions[row.id] ?? 0) / CGFloat(last)
+                }
+                ZStack(alignment: .topLeading) {
+                    Canvas { context, size in
+                        context.fill(Path(roundedRect: CGRect(x: 0, y: size.height / 2 - 2, width: size.width, height: 4), cornerRadius: 2),
+                                     with: .color(.black.opacity(0.08)))
+                        for row in rows {
+                            let rect = CGRect(x: x(row) - 3, y: size.height / 2 - 12, width: 6, height: 24)
+                            context.fill(Path(roundedRect: rect, cornerRadius: 3),
+                                         with: .color(FiliusPacketEnvelopes.filiusLayer(row.trace.layer).color))
+                        }
+                    }
+                    if let selectedIndex {
+                        let px = x(rows[selectedIndex])
+                        Rectangle().fill(FiliusTheme.ink).frame(width: 2, height: 40).position(x: px, y: proxy.size.height / 2)
+                        Circle().fill(FiliusTheme.ink).frame(width: 12, height: 12).position(x: px, y: proxy.size.height / 2 - 22)
+                    }
+                }
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                    guard !rows.isEmpty else { return }
+                    let nearest = rows.min { abs(x($0) - drag.location.x) < abs(x($1) - drag.location.x) }
+                    if let nearest, nearest.id != selectedRowID { selectedRowID = nearest.id }
+                })
+            }
+            .frame(height: 48)
+            .accessibilityElement()
+            .accessibilityLabel(FiliusLocalization.t("exchange.view.timeline"))
+            .accessibilityValue(selectedIndex.map { FiliusLocalization.t("runtime.rowNumber", String(rows[$0].number)) } ?? FiliusLocalization.t("ui.d3dd5097b1a1"))
+            .accessibilityAdjustableAction { direction in
+                guard !rows.isEmpty else { return }
+                let current = selectedIndex ?? (direction == .increment ? -1 : rows.count)
+                let next = min(rows.count - 1, max(0, current + (direction == .increment ? 1 : -1)))
+                selectedRowID = rows[next].id
+            }
+            .accessibilityIdentifier("runtime.packet-exchange.timeline")
+
+            if let first = rows.first, let final = rows.last {
+                HStack {
+                    Text(TopologyPacketViewerFormatting.time(first.timeMilliseconds))
+                    Spacer()
+                    Text(TopologyPacketViewerFormatting.time(final.timeMilliseconds))
+                }
+                .font(.caption2.monospaced())
+                .foregroundStyle(FiliusTheme.secondaryText)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var modernPacketDetail: some View {
+        if let row = selectedRow {
+            let steps = packetLayerPath(row.exchangeIdentity, true).steps
+            HStack(alignment: .top, spacing: 20) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(FiliusLocalization.t("exchange.packet.title", String(row.number)))
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(FiliusTheme.ink)
+                    Text(row.detail)
+                        .font(.subheadline)
+                        .foregroundStyle(FiliusTheme.secondaryText)
+                        .lineLimit(3)
+                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+                        detailRow("exchange.detail.route", "\(row.source) → \(row.destination)")
+                        detailRow("exchange.detail.time", TopologyPacketViewerFormatting.time(row.timeMilliseconds))
+                        detailRow("exchange.detail.layer", "\(row.layerName) · \(row.protocolName)")
+                    }
+                    Spacer(minLength: 0)
+                    HStack(spacing: 8) {
+                        Button {
+                            presentedLayerPath = TopologyPresentedLayerPath(
+                                title: FiliusLocalization.t("packet.path.visualization"),
+                                path: packetLayerPath(row.exchangeIdentity, false)
+                            )
+                        } label: {
+                            Label(FiliusLocalization.t("exchange.showPath"), systemImage: "point.3.connected.trianglepath.dotted")
+                        }
+                        Button { showOnNetwork(row) } label: {
+                            Label(FiliusLocalization.t("packet.highlight.showOnNetwork"), systemImage: "scope")
+                        }
+                        .accessibilityIdentifier("runtime.packet-exchange.show-on-network")
+                        if canFilterConnection(of: row) {
+                            Button { filterConnection(of: row) } label: {
+                                Label(FiliusLocalization.t("packet.filter.connection"), systemImage: "line.3.horizontal.decrease.circle")
+                            }
+                            .accessibilityIdentifier("runtime.packet-exchange.filter.connection")
+                        }
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(.bordered)
+                    .tint(FiliusTheme.ink)
+                }
+                .frame(width: 300, alignment: .leading)
+
+                ScrollView {
+                    FiliusEnvelopeStack(envelopes: FiliusPacketEnvelopes.envelopes(steps: steps.isEmpty ? [] : steps))
+                }
+                .accessibilityIdentifier("runtime.packet-exchange.envelopes")
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .accessibilityIdentifier("runtime.packet-exchange.details")
+        } else {
+            VStack(spacing: 8) {
+                Image(systemName: "hand.tap")
+                Text(FiliusLocalization.t("exchange.selectHint")).font(.footnote)
+            }
+            .foregroundStyle(FiliusTheme.secondaryText)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func detailRow(_ key: String, _ value: String) -> some View {
+        GridRow {
+            Text(FiliusLocalization.t(key))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(FiliusTheme.secondaryText)
+            Text(value)
+                .font(.footnote.monospaced())
+                .foregroundStyle(FiliusTheme.ink)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// Nested coloured boxes, one per layer, outermost first.
+struct FiliusEnvelopeStack: View {
+    let envelopes: [FiliusPacketEnvelope]
+
+    var body: some View {
+        if let first = envelopes.first {
+            box(first, rest: Array(envelopes.dropFirst()))
+        }
+    }
+
+    private func box(_ envelope: FiliusPacketEnvelope, rest: [FiliusPacketEnvelope]) -> AnyView {
+        AnyView(
+            VStack(alignment: .leading, spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        title(envelope)
+                        Spacer(minLength: 12)
+                        summary(envelope)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        title(envelope)
+                        summary(envelope)
+                    }
+                }
+                if let next = rest.first {
+                    box(next, rest: Array(rest.dropFirst()))
+                }
+            }
+            .padding(10)
+            .background(envelope.layer.color.opacity(0.08), in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous)
+                    .strokeBorder(envelope.layer.color.opacity(0.5), lineWidth: 1.5)
+            }
+            .accessibilityElement(children: .combine)
+        )
+    }
+
+    private func title(_ envelope: FiliusPacketEnvelope) -> some View {
+        HStack(spacing: 8) {
+            FiliusLayerBadge(layer: envelope.layer)
+            Text(envelope.title)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(envelope.layer.color)
+        }
+        .fixedSize()
+    }
+
+    private func summary(_ envelope: FiliusPacketEnvelope) -> some View {
+        Text(envelope.summary)
+            .font(.caption.monospaced())
+            .foregroundStyle(FiliusTheme.ink)
+            .lineLimit(2)
+            .textSelection(.enabled)
     }
 }

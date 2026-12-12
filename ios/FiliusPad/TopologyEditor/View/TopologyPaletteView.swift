@@ -338,10 +338,28 @@ struct TopologyPacketLossMomentaryControl: View {
     let isActive: Bool
     let isEnabled: Bool
     let compact: Bool
+    /// Icon over label, for the redesigned toolbar.
+    var vertical = false
     let onPressingChanged: (Bool) -> Void
 
     var body: some View {
         Button(action: {}) {
+            if vertical {
+                VStack(spacing: 3) {
+                    Image(systemName: isActive ? "wifi.slash" : "wifi")
+                        .font(.system(size: 17, weight: .medium))
+                        .symbolEffect(.pulse, isActive: isActive)
+                        .frame(height: 22)
+                    Text(FiliusLocalization.t("menu.packetLoss"))
+                        .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .foregroundStyle(isActive ? Color.white : FiliusTheme.ink)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(isActive ? Color.red : Color.clear, in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.button, style: .continuous))
+            } else {
             HStack(spacing: compact ? 0 : 6) {
                 Image(systemName: isActive ? "wifi.slash" : "wifi")
                     .font(.body.weight(.semibold))
@@ -363,6 +381,7 @@ struct TopologyPacketLossMomentaryControl: View {
             .overlay {
                 RoundedRectangle(cornerRadius: FiliusExperienceTokens.groupCornerRadius)
                     .stroke(isActive ? Color.red.opacity(0.9) : Color.clear, lineWidth: 2)
+            }
             }
         }
         .buttonStyle(TopologyPacketLossMomentaryButtonStyle(

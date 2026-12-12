@@ -8,6 +8,8 @@ enum FiliusTheme {
     static let disabledText = Color(hex: 0xA0A4B0)
     static let canvasBackground = Color(hex: 0xF3F4F7)
     static let shadow = Color(hex: 0x0F1733)
+    /// Simulate mode accent (Figma R2).
+    static let simulateGreen = Color(hex: 0x16A34A)
 
     enum Radius {
         static let badge: CGFloat = 6
@@ -62,6 +64,9 @@ enum FiliusSymbol: String {
     case pan = "hand.raised"
     case note = "note.text"
     case lensOff = "xmark"
+    case pause = "pause.fill"
+    case resume = "play.fill"
+    case dataExchange = "list.bullet.rectangle"
 }
 
 extension Color {
@@ -112,6 +117,8 @@ struct LabeledIconButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(isSelected ? FiliusTheme.brandRed : Color.clear)
             )
+            // The whole padded button takes taps, including the gap between icon and title.
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

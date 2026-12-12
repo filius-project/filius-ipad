@@ -194,7 +194,7 @@ struct TopologyCanvasView: View {
                                 controlOffset: parallelCableOffsets[link.id, default: 0]
                             )
                             .stroke(
-                                Color(red: 1.0, green: 0.62, blue: 0.0).opacity(pulse),
+                                (nodeStyle == .tile ? FiliusTheme.simulateGreen : Color(red: 1.0, green: 0.62, blue: 0.0)).opacity(pulse),
                                 style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round)
                             )
                         }
