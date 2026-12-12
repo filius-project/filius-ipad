@@ -138,7 +138,8 @@ struct TopologyAppPreferences: Codable, Equatable {
         experimentalProtocolApplicationsEnabled: false,
         hasCompletedGuidedTour: false,
         detailedProtocolBehaviorEnabled: true,
-        classicLayoutEnabled: false
+        classicLayoutEnabled: false,
+        lastSeenWhatsNewRelease: nil
     )
 
     private(set) var simulationSpeed: TopologySimulationSpeed
@@ -150,6 +151,8 @@ struct TopologyAppPreferences: Codable, Equatable {
     var detailedProtocolBehaviorEnabled: Bool
     /// Shows the 1.0 (Java-style) editor instead of the redesigned glass layout.
     var classicLayoutEnabled: Bool
+    /// The `FiliusWhatsNew.release` the user last saw; nil after a 1.0 install.
+    var lastSeenWhatsNewRelease: String?
 
     init(
         simulationSpeed: TopologySimulationSpeed = TopologySimulationSpeed(),
@@ -158,7 +161,8 @@ struct TopologyAppPreferences: Codable, Equatable {
         experimentalProtocolApplicationsEnabled: Bool = false,
         hasCompletedGuidedTour: Bool = false,
         detailedProtocolBehaviorEnabled: Bool = true,
-        classicLayoutEnabled: Bool = false
+        classicLayoutEnabled: Bool = false,
+        lastSeenWhatsNewRelease: String? = nil
     ) {
         self.simulationSpeed = simulationSpeed
         self.showsVirtualClock = showsVirtualClock
@@ -167,6 +171,7 @@ struct TopologyAppPreferences: Codable, Equatable {
         self.hasCompletedGuidedTour = hasCompletedGuidedTour
         self.detailedProtocolBehaviorEnabled = detailedProtocolBehaviorEnabled
         self.classicLayoutEnabled = classicLayoutEnabled
+        self.lastSeenWhatsNewRelease = lastSeenWhatsNewRelease
     }
 
     init(from decoder: Decoder) throws {
@@ -185,6 +190,7 @@ struct TopologyAppPreferences: Codable, Equatable {
             forKey: .detailedProtocolBehaviorEnabled
         ) ?? true
         classicLayoutEnabled = try container.decodeIfPresent(Bool.self, forKey: .classicLayoutEnabled) ?? false
+        lastSeenWhatsNewRelease = try container.decodeIfPresent(String.self, forKey: .lastSeenWhatsNewRelease)
     }
 
     mutating func setSimulationSpeed(percent: Int) {

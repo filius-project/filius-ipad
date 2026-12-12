@@ -90,6 +90,7 @@ struct TopologyEditorView: View {
     @State var isShowingProductSettings = false
     @State var isShowingProtocolApplicationBuilder = false
     @State var isShowingGuidedTour = false
+    @State var isShowingWhatsNew = false
     @StateObject var undoCoordinator = TopologyEditorUndoCoordinator()
     @StateObject var lanRemoteLinkController = TopologyRemoteLinkLANController()
     @ObservedObject var cableHighlights = TopologyCableHighlightCenter.shared
@@ -264,8 +265,16 @@ struct TopologyEditorView: View {
         }
         .sheet(isPresented: $isShowingGuidedTour) {
             TopologyGuidedTourView(
+                classicLayoutEnabled: $appPreferences.classicLayoutEnabled,
                 onSkip: completeGuidedTour,
                 onComplete: completeGuidedTour
+            )
+            .interactiveDismissDisabled()
+        }
+        .sheet(isPresented: $isShowingWhatsNew) {
+            FiliusWhatsNewView(
+                classicLayoutEnabled: $appPreferences.classicLayoutEnabled,
+                onDone: markWhatsNewSeen
             )
             .interactiveDismissDisabled()
         }
@@ -372,7 +381,14 @@ struct TopologyEditorView: View {
         }
     }
 
+    func markWhatsNewSeen() {
+        appPreferences.lastSeenWhatsNewRelease = FiliusWhatsNew.release
+        isShowingWhatsNew = false
+    }
+
     func completeGuidedTour() {
+        // A new user just saw everything; no What's new for this release.
+        appPreferences.lastSeenWhatsNewRelease = FiliusWhatsNew.release
         appPreferences.hasCompletedGuidedTour = true
         isShowingGuidedTour = false
     }
@@ -879,6 +895,8 @@ struct TopologyEditorView: View {
         reconcileLANRemoteLinks()
         if !isUITesting && !appPreferences.hasCompletedGuidedTour {
             isShowingGuidedTour = true
+        } else if !isUITesting && appPreferences.lastSeenWhatsNewRelease != FiliusWhatsNew.release {
+            isShowingWhatsNew = true
         }
     }
 

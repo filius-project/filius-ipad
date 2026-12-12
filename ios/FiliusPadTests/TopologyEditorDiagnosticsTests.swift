@@ -1187,6 +1187,14 @@ final class TopologyAppPreferencesTests: XCTestCase {
         let decoded = try JSONDecoder().decode(TopologyAppPreferences.self, from: JSONEncoder().encode(preferences))
         XCTAssertFalse(decoded.detailedProtocolBehaviorEnabled)
     }
+
+    func testWhatsNewIsUnseenAfterA1Point0InstallAndRoundTrips() throws {
+        let legacy = try JSONDecoder().decode(TopologyAppPreferences.self, from: Data("{\"hasCompletedGuidedTour\":true}".utf8))
+        XCTAssertNil(legacy.lastSeenWhatsNewRelease)
+        let seen = TopologyAppPreferences(lastSeenWhatsNewRelease: FiliusWhatsNew.release)
+        let decoded = try JSONDecoder().decode(TopologyAppPreferences.self, from: JSONEncoder().encode(seen))
+        XCTAssertEqual(decoded.lastSeenWhatsNewRelease, FiliusWhatsNew.release)
+    }
 }
 
 final class TopologyParityAssetLoaderTests: XCTestCase {
