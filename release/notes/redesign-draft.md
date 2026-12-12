@@ -1,7 +1,7 @@
 # Filius for iPad — Redesign update (draft)
 
-Status: DRAFT, not part of the 1.0 release
-Marketing version: TODO (1.1 or 2.0, open)
+Status: draft for Filius for iPad 2.0 (not part of the 1.0 release)
+Marketing version: 2.0
 
 ## What's New — English
 
@@ -11,7 +11,7 @@ Marketing version: TODO (1.1 or 2.0, open)
 - Computers now have a desktop with a Dock, a menu bar, a network widget and app windows.
 - The Software app makes installing programs as easy as on a real tablet.
 - Dark mode, Split View support and larger touch targets.
-- Prefer the old look? Turn on Settings › Classic layout.
+- Prefer the old look? Turn on Settings › Appearance › Classic layout.
 
 ## Neuerungen — Deutsch
 
@@ -21,7 +21,7 @@ Marketing version: TODO (1.1 or 2.0, open)
 - Rechner haben jetzt einen Schreibtisch mit Dock, Menüleiste, Netzwerk-Widget und Programmfenstern.
 - Mit der Software-App installieren Sie Programme so einfach wie auf einem echten Tablet.
 - Dunkelmodus, Split View und größere Tippflächen.
-- Lieber das alte Aussehen? Einstellungen › Klassisches Layout.
+- Lieber das alte Aussehen? Einstellungen › Darstellung › Klassisches Layout.
 
 ## Nouveautés — Français
 
@@ -31,7 +31,7 @@ Marketing version: TODO (1.1 or 2.0, open)
 - Les ordinateurs ont maintenant un bureau avec Dock, barre de menus, widget réseau et fenêtres d'applications.
 - L'app Logiciels rend l'installation de programmes aussi simple que sur une vraie tablette.
 - Mode sombre, Split View et zones tactiles plus grandes.
-- Vous préférez l'ancienne interface ? Réglages › Disposition classique.
+- Vous préférez l'ancienne interface ? Réglages › Apparence › Disposition classique.
 
 ## Compatibility
 

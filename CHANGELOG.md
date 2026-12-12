@@ -4,6 +4,15 @@ All notable user-visible changes to Filius on iPad are recorded here. Release no
 
 ## Unreleased
 
+### 2.0 interface (not yet released)
+
+- New default interface: floating labelled toolbars, device sidebar and tool pill, live-edit inspector with undo, layer lens (L1–L7, off by default) with IP network zones, data exchange panel with timeline, list and packet envelopes, Mac-style computer desktop with Dock, and an App Store-style Software app.
+- Dark mode, narrow Split View windows, Dynamic Type limits, 44 pt touch targets and an accessibility audit test.
+- Settings › Appearance › Classic layout keeps the 1.0 interface available.
+- The terminal app is named Befehlszeile / Command line / Ligne de commande, as in desktop FILIUS.
+- Packet details show full MAC addresses (#56).
+- Marketing version 2.0.
+
 ### Added
 
 - Project readiness documentation, physical-iPad validation protocol, safe issue intake, and future Apple release inventory.
