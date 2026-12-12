@@ -82,10 +82,11 @@ extension TopologyEditorView {
             prepareFiliusProjectExport()
         case .undo:
             guard state.simulationPhase == .stopped else { return }
-            undoCoordinator.undo()
+            // Same path as the toolbar button: a pending inspector edit lands first.
+            afterLiveCommit(undoCoordinator.undo, thenReloadDraft: true)()
         case .redo:
             guard state.simulationPhase == .stopped else { return }
-            undoCoordinator.redo()
+            afterLiveCommit(undoCoordinator.redo, thenReloadDraft: true)()
         case .deleteSelection:
             guard state.simulationPhase == .stopped else { return }
             if state.workspaceMode == .documentation {

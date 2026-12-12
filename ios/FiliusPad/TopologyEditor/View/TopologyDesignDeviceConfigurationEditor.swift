@@ -386,13 +386,17 @@ struct TopologyDesignDeviceConfigurationEditor: View {
     @ViewBuilder
     private var switchSections: some View {
         Section(FiliusLocalization.t("ui.610c95b70c4d")) {
-            TextField(FiliusLocalization.t("editor.field.wlanSSID"), text: $draft.switchSSID)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier("design.configuration.switch.ssid")
-            TextField(FiliusLocalization.t("editor.field.satRetentionSeconds"), text: $draft.switchRetentionSeconds)
-                .keyboardType(.numberPad)
-                .accessibilityIdentifier("design.configuration.switch.retentionSeconds")
+            LabeledContent(FiliusLocalization.t("editor.field.wlanSSID")) {
+                TextField(FiliusLocalization.t("editor.field.wlanSSID"), text: $draft.switchSSID)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("design.configuration.switch.ssid")
+            }
+            LabeledContent(FiliusLocalization.t("editor.field.satRetentionSeconds")) {
+                TextField(FiliusLocalization.t("editor.field.satRetentionSeconds"), text: $draft.switchRetentionSeconds)
+                    .keyboardType(.numberPad)
+                    .accessibilityIdentifier("design.configuration.switch.retentionSeconds")
+            }
         }
         Section(FiliusLocalization.t("ui.10a159f4e31f")) {
             LabeledContent(FiliusLocalization.t("ui.764c4c059865"), value: "\(node.ports.count)")
@@ -489,9 +493,11 @@ struct TopologyDesignDeviceConfigurationEditor: View {
                     }
                     .accessibilityIdentifier("design.configuration.remote-link.lan-role")
                     if draft.remoteLinkLANRole == .host {
-                        TextField(FiliusLocalization.t("remoteLink.listenPort"), text: $draft.remoteLinkLANPort)
-                            .keyboardType(.numberPad)
-                            .accessibilityIdentifier("design.configuration.remote-link.lan-port")
+                        LabeledContent(FiliusLocalization.t("remoteLink.listenPort")) {
+                            TextField(FiliusLocalization.t("remoteLink.listenPort"), text: $draft.remoteLinkLANPort)
+                                .keyboardType(.numberPad)
+                                .accessibilityIdentifier("design.configuration.remote-link.lan-port")
+                        }
                     } else {
                         Picker(FiliusLocalization.t("remoteLink.discovery.title"), selection: $draft.remoteLinkLANJoinMethod) {
                             Text(FiliusLocalization.t("remoteLink.discovery.bonjour")).tag(TopologyRemoteLinkLANJoinMethod.bonjour)
@@ -499,13 +505,17 @@ struct TopologyDesignDeviceConfigurationEditor: View {
                         }
                         .accessibilityIdentifier("design.configuration.remote-link.discovery")
                         if draft.remoteLinkLANJoinMethod == .manual {
-                            TextField(FiliusLocalization.t("remoteLink.remoteHost"), text: $draft.remoteLinkLANRemoteHost)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .accessibilityIdentifier("design.configuration.remote-link.remote-host")
-                            TextField(FiliusLocalization.t("remoteLink.remotePort"), text: $draft.remoteLinkLANRemotePort)
-                                .keyboardType(.numberPad)
-                                .accessibilityIdentifier("design.configuration.remote-link.remote-port")
+                            LabeledContent(FiliusLocalization.t("remoteLink.remoteHost")) {
+                                TextField(FiliusLocalization.t("remoteLink.remoteHost"), text: $draft.remoteLinkLANRemoteHost)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .accessibilityIdentifier("design.configuration.remote-link.remote-host")
+                            }
+                            LabeledContent(FiliusLocalization.t("remoteLink.remotePort")) {
+                                TextField(FiliusLocalization.t("remoteLink.remotePort"), text: $draft.remoteLinkLANRemotePort)
+                                    .keyboardType(.numberPad)
+                                    .accessibilityIdentifier("design.configuration.remote-link.remote-port")
+                            }
                         }
                     }
                     Text(FiliusLocalization.t("remoteLink.localNetwork.help"))

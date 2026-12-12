@@ -107,11 +107,11 @@ extension TopologyEditorView {
         saveDesignConfiguration(nodeID: nodeID, closeAfterSave: false)
     }
 
-    private func afterLiveCommit(_ action: @escaping () -> Void, thenReloadDraft: Bool = false) -> () -> Void {
+    func afterLiveCommit(_ action: @escaping () -> Void, thenReloadDraft: Bool = false) -> () -> Void {
         {
             commitLiveDesignDraft()
             action()
-            if thenReloadDraft, let nodeID = designConfigurationNodeID {
+            if thenReloadDraft, !showsClassicChrome, let nodeID = designConfigurationNodeID {
                 switchDesignConfiguration(to: nodeID)
             }
         }
