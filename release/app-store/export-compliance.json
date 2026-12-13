@@ -2,12 +2,18 @@
   "schemaVersion": 1,
   "releaseBinaryReviewed": false,
   "usesEncryption": true,
-  "exemptionApplies": "REVIEW_REQUIRED",
-  "nonExemptDocumentationRequired": "REVIEW_REQUIRED",
-  "infoPlistDeclaration": "REVIEW_REQUIRED",
-  "classificationReference": "TODO_IF_REQUIRED",
-  "owner": "TODO_ASSIGN_EXPORT_COMPLIANCE_OWNER",
-  "decisionDate": "TODO_YYYY_MM_DD",
-  "rationale": "Source audit 2026-12-10: no third-party SDKs and no HTTPS/URLSession. CryptoKit is used for SHA-256 digests (TopologyEmail) and, in Remote Link, for HKDF-SHA256 key derivation plus ChaChaPoly payload encryption over plain TCP (TopologyRemoteLinkWireProtocol). LAN Remote Link is gated off in Release (TopologyRemoteLinkLANReleaseGate uses _isDebugAssertConfiguration), but the code is still compiled into the binary. Owner must decide the App Store Connect answers (encryption only via Apple's OS frameworks) before setting ITSAppUsesNonExemptEncryption.",
-  "evidence": "TODO_LINK_PRIVATE_APPROVAL_RECORD"
+  "exemptionApplies": "YES_ENCRYPTION_LIMITED_TO_APPLE_OPERATING_SYSTEM",
+  "nonExemptDocumentationRequired": "NO",
+  "infoPlistDeclaration": "ITSAppUsesNonExemptEncryption=NO",
+  "classificationReference": "NOT_REQUIRED: no CCATS, no French declaration. Encryption is ancillary to the app's primary function (education/network simulation) and the source is public under the GPL.",
+  "owner": "Bitmeadow (app owner)",
+  "decisionDate": "2026-12-13",
+  "rationale": "Source audit 2026-12-10, rechecked 2026-12-13: no third-party SDKs, no HTTPS/URLSession, no own crypto implementation. All cryptography goes through Apple's CryptoKit, part of iPadOS: SHA-256 digests (TopologyEmail) and, in Remote Link, HKDF-SHA256 key derivation plus ChaChaPoly payload encryption (TopologyRemoteLinkWireProtocol). LAN Remote Link is gated off in Release (TopologyRemoteLinkLANReleaseGate), but the code is compiled in, so the app is declared as using encryption. Apple's export compliance documentation table: 'Your app uses encryption limited to that within the Apple operating system' -> 'No documentation required in App Store Connect'. Apple's guidance for ITSAppUsesNonExemptEncryption: set NO if the app only uses forms of encryption that are exempt from export compliance documentation. Re-review if a third-party crypto library, own algorithm, VPN/tunnel or HTTPS to own servers is added.",
+  "evidence": "Owner approval = merge of the pull request that set this record (filius-project/filius-ipad, Dec 2026). Sources: https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption and https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations",
+  "encryptionScope": "APPLE_OS_ONLY",
+  "appStoreConnectAnswers": {
+    "usesEncryption": "Yes",
+    "algorithmType": "None of the algorithms mentioned above (only encryption within Apple's operating system)",
+    "frenchDeclarationRequired": "No (only required for standard algorithms not provided by the OS, or proprietary ones)"
+  }
 }
