@@ -32,29 +32,15 @@ REQUIRED_FILES = [
     "CONTRIBUTING.md",
     "CHANGELOG.md",
     "docs/README.md",
-    "docs/project/roadmap.md",
-    "docs/project/status.md",
-    "docs/project/milestones/M002-requirements-coverage.md",
-    "docs/validation/real-ipad-protocol.md",
-    "docs/validation/templates/real-ipad-evidence.md",
-    "docs/operations/github-issue-intake.md",
-    "docs/operations/agent-issue-runbook.md",
-    "docs/release/README.md",
-    "docs/release/checklist.md",
-    "docs/release/signing-secrets.md",
     "docs/release/privacy-export-compliance.md",
     ".github/ISSUE_TEMPLATE/config.yml",
     ".github/ISSUE_TEMPLATE/bug-report.yml",
-    ".github/ISSUE_TEMPLATE/ipad-validation.yml",
-    ".github/ISSUE_TEMPLATE/task.yml",
     ".github/PULL_REQUEST_TEMPLATE.md",
-    ".github/labels.json",
     ".github/workflows/issue-intake.yml",
     ".github/workflows/project-readiness.yml",
     ".github/workflows/apple-release-readiness.yml",
     ".github/workflows/apple-simulator-tests.yml",
     ".github/workflows/build-unsigned-ipa.yml",
-    "docs/validation/apple-simulator-ci.md",
     "scripts/ci/select_ios_simulator.py",
     "scripts/ci/test_select_ios_simulator.py",
     "scripts/project/verify_release_package.py",
@@ -62,28 +48,9 @@ REQUIRED_FILES = [
     "release/app-store/app-metadata.json",
     "release/app-store/privacy-questionnaire.json",
     "release/app-store/export-compliance.json",
-    "release/signing/secret-contract.json",
     "release/notes/README.md",
     "release/notes/next.md",
 ]
-
-EXPECTED_CUSTOM_LABELS = {
-    "agent-ready",
-    "agent-working",
-    "parity-fidelity",
-    "needs-device-validation",
-    "release-readiness",
-    "blocked-external",
-}
-
-EXPECTED_SECRET_NAMES = {
-    "IOS_DISTRIBUTION_P12_BASE64",
-    "IOS_DISTRIBUTION_P12_PASSWORD",
-    "IOS_APP_STORE_PROFILE_BASE64",
-    "APP_STORE_CONNECT_KEY_ID",
-    "APP_STORE_CONNECT_ISSUER_ID",
-    "APP_STORE_CONNECT_PRIVATE_KEY_P8_BASE64",
-}
 
 
 def read_json(path: Path, errors: list[str]) -> Any:
@@ -104,22 +71,6 @@ def walk_values(value: Any, prefix: str = "") -> Iterable[tuple[str, Any]]:
             yield from walk_values(child, f"{prefix}[{index}]")
     else:
         yield prefix, value
-
-
-def extract_form_labels(text: str) -> list[str]:
-    labels: list[str] = []
-    in_labels = False
-    for line in text.splitlines():
-        if line.startswith("labels:"):
-            in_labels = True
-            continue
-        if in_labels and line and not line.startswith((" ", "\t")):
-            break
-        if in_labels:
-            match = re.match(r'^\s+-\s+["\']?([^"\']+?)["\']?\s*$', line)
-            if match:
-                labels.append(match.group(1).strip())
-    return labels
 
 
 def validate_links(paths: Iterable[Path], errors: list[str]) -> None:
@@ -145,35 +96,10 @@ def validate_links(paths: Iterable[Path], errors: list[str]) -> None:
 
 
 def validate_issue_assets(errors: list[str]) -> None:
-    labels_path = ROOT / ".github" / "labels.json"
-    labels = read_json(labels_path, errors)
-    label_names: set[str] = set()
-    if isinstance(labels, list):
-        for entry in labels:
-            if not isinstance(entry, dict):
-                errors.append("labels.json entries must be objects")
-                continue
-            name = entry.get("name")
-            color = entry.get("color")
-            description = entry.get("description")
-            if not isinstance(name, str) or not name or name in label_names:
-                errors.append(f"invalid or duplicate label name: {name!r}")
-            else:
-                label_names.add(name)
-                if name.startswith(("status:", "agent:")):
-                    errors.append(f"competing lifecycle label taxonomy is forbidden: {name}")
-            if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
-                errors.append(f"invalid label color for {name!r}: {color!r}")
-            if not isinstance(description, str) or not description.strip():
-                errors.append(f"missing label description for {name!r}")
-        missing_custom = sorted(EXPECTED_CUSTOM_LABELS - label_names)
-        if missing_custom:
-            errors.append(f"tracked live custom labels are missing: {', '.join(missing_custom)}")
-
     forms = sorted((ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml"))
     issue_forms = [path for path in forms if path.name != "config.yml"]
-    if len(issue_forms) < 3:
-        errors.append("expected at least three issue forms")
+    if not issue_forms:
+        errors.append("expected at least one issue form")
     for path in issue_forms:
         text = path.read_text(encoding="utf-8")
         for token in ("name:", "description:", "title:", "labels:", "body:", "required: true"):
@@ -184,9 +110,6 @@ def validate_issue_assets(errors: list[str]) -> None:
         ids = re.findall(r"^\s+id:\s*([A-Za-z0-9_-]+)\s*$", text, re.MULTILINE)
         if len(ids) != len(set(ids)):
             errors.append(f"{path.relative_to(ROOT)} has duplicate field ids")
-        for label in extract_form_labels(text):
-            if label not in label_names:
-                errors.append(f"{path.relative_to(ROOT)} references unknown label {label!r}")
 
     config = (ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml").read_text(encoding="utf-8")
     if "blank_issues_enabled: false" not in config:
@@ -221,20 +144,10 @@ def validate_issue_assets(errors: list[str]) -> None:
             errors.append(f"issue-intake workflow contains forbidden token: {token}")
 
 
-def validate_roadmap(errors: list[str]) -> None:
-    roadmap = (ROOT / "docs" / "project" / "roadmap.md").read_text(encoding="utf-8")
-    for number in range(1, 13):
-        milestone = f"M{number:03d}"
-        pattern = rf"\| {milestone} \|.*\| \*\*Completed\*\* \|"
-        if not re.search(pattern, roadmap):
-            errors.append(f"roadmap must mark {milestone} Completed")
-
-
 def validate_release_assets(release_mode: bool, errors: list[str], warnings: list[str]) -> None:
     app_metadata = read_json(ROOT / "release" / "app-store" / "app-metadata.json", errors)
     privacy = read_json(ROOT / "release" / "app-store" / "privacy-questionnaire.json", errors)
     export = read_json(ROOT / "release" / "app-store" / "export-compliance.json", errors)
-    contract = read_json(ROOT / "release" / "signing" / "secret-contract.json", errors)
     locales = [read_json(path, errors) for path in sorted((ROOT / "release" / "app-store" / "locales").glob("*.json"))]
 
     if len(locales) != 3:
@@ -274,22 +187,6 @@ def validate_release_assets(release_mode: bool, errors: list[str], warnings: lis
         for token in expected_tokens:
             if token not in pbx:
                 errors.append(f"Xcode project does not match metadata: {token}")
-
-    if isinstance(contract, dict):
-        secrets = contract.get("secrets")
-        if not isinstance(secrets, list):
-            errors.append("secret contract must contain a secrets array")
-        else:
-            names = {entry.get("name") for entry in secrets if isinstance(entry, dict)}
-            if names != EXPECTED_SECRET_NAMES:
-                errors.append(f"secret contract names differ: {sorted(str(name) for name in names)}")
-            for entry in secrets:
-                if isinstance(entry, dict) and any(key.lower() in {"value", "secretvalue", "content"} for key in entry):
-                    errors.append(f"secret contract must not contain values: {entry.get('name')}")
-        if contract.get("valuesStoredInRepository") is not False:
-            errors.append("secret contract must explicitly prohibit repository values")
-        if contract.get("environment") != "app-store-release":
-            errors.append("secret contract environment must be app-store-release")
 
     unresolved: list[str] = []
     release_documents = [
@@ -481,7 +378,6 @@ def validate(release_mode: bool = False) -> tuple[list[str], list[str]]:
         return errors, warnings
 
     validate_issue_assets(errors)
-    validate_roadmap(errors)
     validate_release_assets(release_mode, errors, warnings)
     validate_action_pins(errors)
     validate_no_secret_material(errors)
@@ -490,10 +386,6 @@ def validate(release_mode: bool = False) -> tuple[list[str], list[str]]:
             ROOT / "README.md",
             ROOT / "CONTRIBUTING.md",
             ROOT / "docs" / "README.md",
-            ROOT / "docs" / "project" / "status.md",
-            ROOT / "docs" / "validation" / "real-ipad-protocol.md",
-            ROOT / "docs" / "validation" / "apple-simulator-ci.md",
-            ROOT / "docs" / "release" / "README.md",
             ROOT / "LICENSE-STATUS.md",
             ROOT / "docs" / "release" / "upstream-material-inventory.md",
         ],

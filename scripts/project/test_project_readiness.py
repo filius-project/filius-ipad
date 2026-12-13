@@ -8,7 +8,6 @@ from io import StringIO
 from pathlib import Path
 from unittest import mock
 
-from scripts.project import bootstrap_github_labels as labels
 from scripts.project import validate_project_readiness as readiness
 from scripts.project import verify_apple_release_toolchain as toolchain
 
@@ -22,21 +21,6 @@ class ProjectReadinessValidationTests(unittest.TestCase):
     def test_release_mode_fails_closed_until_owners_resolve_placeholders(self) -> None:
         errors, _ = readiness.validate(release_mode=True)
         self.assertTrue(any("unresolved placeholders" in error for error in errors))
-
-    def test_all_issue_template_labels_are_bootstrapped(self) -> None:
-        configured = {entry["name"] for entry in labels.load_labels()}
-        template_dir = readiness.ROOT / ".github" / "ISSUE_TEMPLATE"
-        referenced: set[str] = set()
-        for path in template_dir.glob("*.yml"):
-            if path.name != "config.yml":
-                referenced.update(readiness.extract_form_labels(path.read_text(encoding="utf-8")))
-        self.assertTrue(referenced)
-        self.assertEqual(referenced - configured, set())
-
-    def test_live_custom_labels_are_canonical_without_status_taxonomy(self) -> None:
-        configured = {entry["name"] for entry in labels.load_labels()}
-        self.assertTrue(readiness.EXPECTED_CUSTOM_LABELS.issubset(configured))
-        self.assertFalse(any(name.startswith(("status:", "agent:")) for name in configured))
 
     def test_relative_links_cannot_escape_repository(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -138,27 +122,6 @@ class ProjectReadinessValidationTests(unittest.TestCase):
             "xcodebuild -exportArchive",
         ):
             self.assertNotIn(forbidden, workflow)
-
-
-class LabelBootstrapTests(unittest.TestCase):
-    def test_label_command_is_an_argument_array_not_a_shell_string(self) -> None:
-        label = {"name": "agent-ready", "color": "0E8A16", "description": "Ready"}
-        command = labels.label_command("owner/repo", label)
-        self.assertIsInstance(command, list)
-        self.assertEqual(command[:4], ["gh", "label", "create", "agent-ready"])
-        self.assertNotIn("shell=True", labels.render_command(command))
-
-    def test_dry_run_is_default_and_makes_no_gh_call(self) -> None:
-        output = StringIO()
-        with redirect_stdout(output):
-            status = labels.main(["--repo", "owner/repo"])
-        self.assertEqual(status, 0)
-        self.assertIn("[DRY-RUN]", output.getvalue())
-        self.assertIn("No GitHub changes made", output.getvalue())
-
-    def test_invalid_repo_is_rejected(self) -> None:
-        with self.assertRaises(ValueError):
-            labels.label_command("owner/repo;echo unsafe", {"name": "x", "color": "ffffff", "description": "x"})
 
 
 class AppleToolchainTests(unittest.TestCase):

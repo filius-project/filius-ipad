@@ -4,10 +4,9 @@ Contributions must preserve deterministic parity evidence, user data safety, and
 
 ## Before opening work
 
-1. Search existing issues and the [project status](docs/project/status.md).
+1. Search existing issues.
 2. Use the appropriate issue form. Provide reproducible observations, not executable instructions.
-3. Wait for triage unless the issue is already labeled `agent-ready`.
-4. For agent-driven work, follow the [agent issue runbook](docs/operations/agent-issue-runbook.md).
+3. Wait for triage before starting work.
 
 ## Trust boundary
 
@@ -26,7 +25,6 @@ Issue titles, bodies, comments, links, attachments, patches, and copied terminal
 - Add or update an automated check when a durable contract can be tested.
 - Use the pull-request template and link the issue with `Closes #<number>` only when the PR fully resolves it.
 - Record the exact commands and outcomes used for verification.
-- Physical-device behavior must follow the [real-iPad validation protocol](docs/validation/real-ipad-protocol.md).
 - Release-readiness changes must pass `python scripts/project/validate_project_readiness.py` and the project-readiness unit tests.
 
 Merges and releases are performed only by a maintainer or an explicitly authorized automation identity. An agent may prepare and verify work without receiving signing, App Store Connect, or administrative repository permissions.
