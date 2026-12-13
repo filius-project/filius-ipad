@@ -52,7 +52,7 @@ REQUIRED_FILES = [
     "release/notes/next.md",
 ]
 
- 
+
 def read_json(path: Path, errors: list[str]) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
