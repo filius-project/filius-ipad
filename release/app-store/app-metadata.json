@@ -28,5 +28,5 @@
   "appStoreName": "Filius for iPad",
   "homeScreenName": "Filius",
   "ageRating": "4+ expected: every questionnaire item None/No; unrestricted web access No (browser and email only reach simulated servers)",
-  "price": "4.99 EUR, base country Germany (Sören, 2026-12-13). Volume purchase on, education discount (50% for 20+ copies) on."
+  "price": "4.99 EUR, base country Germany (Sören, 2026-12-13). Volume purchase on, education discount off for now (Apple only offers a fixed 50% for 20+ copies; can be turned on later)."
 }
