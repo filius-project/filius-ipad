@@ -4,6 +4,9 @@ import XCTest
 
 final class TopologyJavaRouteTableTests: XCTestCase {
     func testJavaColumnLabelsAndGeometryConstants() {
+        let previousLanguage = FiliusLocalization.currentLanguage()
+        FiliusLocalization.activate(.german)
+        defer { FiliusLocalization.activate(previousLanguage) }
         XCTAssertEqual(
             TopologyJavaRouteTableColumn.allCases.map(\.title),
             ["Ziel", "Netzmaske", "Nächstes Gateway", "Über Schnittstelle"]

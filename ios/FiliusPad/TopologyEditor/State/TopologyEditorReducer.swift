@@ -802,6 +802,57 @@ enum TopologyEditorReducer {
                 detail: "enabled=\(enabled)"
             )
 
+        case let .setDetailedProtocolBehavior(enabled):
+            guard let enabled else {
+                setMalformedRuntimePayload(
+                    state: &state,
+                    reason: "setDetailedProtocolBehavior requires enabled"
+                )
+                return
+            }
+            state.networkRuntime.setDetailedProtocolBehaviorEnabled(enabled)
+            recordRuntimeEvent(
+                state: &state,
+                code: .detailedProtocolBehaviorChanged,
+                detail: "enabled=\(enabled)"
+            )
+
+        case let .setProgressiveCommandOutput(enabled):
+            guard let enabled else {
+                setMalformedRuntimePayload(
+                    state: &state,
+                    reason: "setProgressiveCommandOutput requires enabled"
+                )
+                return
+            }
+            state.runtimeProgressiveCommandOutputEnabled = enabled
+            if !enabled {
+                flushRunningCommandOutput(state: &state)
+            }
+
+        case let .interruptRuntimeCommand(nodeID):
+            guard let nodeID else {
+                setMalformedRuntimePayload(
+                    state: &state,
+                    reason: "interruptRuntimeCommand requires nodeID"
+                )
+                return
+            }
+            guard let running = state.runtimeRunningCommandsByNodeID.removeValue(forKey: nodeID) else {
+                recordRuntimeEvent(
+                    state: &state,
+                    code: .runtimeCommandInterruptIgnored,
+                    detail: "node=\(nodeID.uuidString)"
+                )
+                return
+            }
+            appendConsoleLine(state: &state, nodeID: nodeID, line: "^C")
+            recordRuntimeEvent(
+                state: &state,
+                code: .runtimeCommandInterrupted,
+                detail: "node=\(nodeID.uuidString),command=\(running.command),droppedGroups=\(running.pendingLineGroups.count)"
+            )
+
         case .startSimulation:
             guard state.simulationPhase != .running else {
                 recordRuntimeEvent(
@@ -846,6 +897,25 @@ enum TopologyEditorReducer {
 
             stopSimulationRuntime(state: &state)
             recordRuntimeEvent(state: &state, code: .simulationStopped)
+
+        case .resetSimulation:
+            guard state.simulationPhase == .running else {
+                recordRuntimeEvent(state: &state, code: .simulationResetIgnoredWhileStopped)
+                return
+            }
+            // Restart with the current topology and configuration. Runtime state (ARP, MAC tables,
+            // NAT, connections, pending packets, captures) and terminal output start fresh;
+            // project data such as files and installed software is untouched.
+            let openedDeviceID = state.openedRuntimeDeviceID
+            stopSimulationRuntime(state: &state)
+            state.runtimeConsoleEntriesByNodeID.removeAll()
+            reduce(state: &state, action: .startSimulation)
+            guard state.simulationPhase == .running else { return }
+            if let openedDeviceID, state.graph.containsNode(id: openedDeviceID) {
+                state.openedRuntimeDeviceID = openedDeviceID
+            }
+            state.lastAction = TopologyEditorAction.resetSimulation.debugName
+            recordRuntimeEvent(state: &state, code: .simulationReset)
 
         case let .simulationTick(step):
             guard let step, step > 0 else {
@@ -906,6 +976,7 @@ enum TopologyEditorReducer {
             }
 
             state.simulationTick = state.networkRuntime.state.currentTimeMilliseconds
+            revealRunningCommandOutput(state: &state)
             for nodeID in state.runtimeEchoServerByNodeID.keys.sorted(by: { $0.uuidString < $1.uuidString }) {
                 _ = state.pumpEchoServer(nodeID: nodeID)
             }
@@ -4098,6 +4169,20 @@ enum TopologyEditorReducer {
                 line: "\(terminalPrompt) \(normalizedCommand.isEmpty ? "(empty)" : normalizedCommand)"
             )
 
+            if let running = state.runtimeRunningCommandsByNodeID[sourceNodeID] {
+                appendConsoleLine(
+                    state: &state,
+                    nodeID: sourceNodeID,
+                    line: FiliusLocalization.t("runtime.command.busy")
+                )
+                recordRuntimeEvent(
+                    state: &state,
+                    code: .runtimeCommandRejectedWhileRunning,
+                    detail: "node=\(sourceNodeID.uuidString),running=\(running.command)"
+                )
+                return
+            }
+
             switch parseRuntimeCommand(normalizedCommand) {
             case let .unsupported(command):
                 let unsupportedDescriptor = unsupportedRuntimeCommandDescriptor(for: command)
@@ -5053,6 +5138,7 @@ enum TopologyEditorReducer {
         state.runtimeProtocolApplicationClients = state.runtimeProtocolApplicationClients.filter { $0.key.nodeID != nodeID }
         state.runtimeProtocolApplicationServers = state.runtimeProtocolApplicationServers.filter { $0.key.nodeID != nodeID }
         state.runtimeConsoleEntriesByNodeID.removeValue(forKey: nodeID)
+        state.runtimeRunningCommandsByNodeID.removeValue(forKey: nodeID)
         state.runtimeWorkingDirectoryByNodeID.removeValue(forKey: nodeID)
         state.virtualFileSystemsByNodeID.removeValue(forKey: nodeID)
         state.runtimeFileExplorerSelectionByNodeID.removeValue(forKey: nodeID)
@@ -5074,6 +5160,7 @@ enum TopologyEditorReducer {
         )
         state.resetRuntimeEmailTransientState()
         state.resetRuntimeGnutellaTransientState()
+        state.runtimeRunningCommandsByNodeID.removeAll()
         state.networkRuntime.handle(.stop)
         state.simulationPhase = .stopped
         state.openedRuntimeDeviceID = nil
@@ -5923,15 +6010,15 @@ enum TopologyEditorReducer {
             pathNodeIDs: pathNodeIDs
         )
         recordRuntimeEvent(state: &state, code: .traceSucceeded, detail: detail)
-        appendConsoleLine(
+        emitCommandOutput(
             state: &state,
             nodeID: sourceNodeID,
-            line: "Trace to \(targetIPAddress) succeeded (hops=\(hopCount), latencyMs=\(latencyMilliseconds))"
-        )
-        appendConsoleLine(
-            state: &state,
-            nodeID: sourceNodeID,
-            line: "Path: \(pathNodeIDs.map(\.uuidString).joined(separator: " -> "))"
+            command: "trace",
+            lineGroups: [
+                ["Trace to \(targetIPAddress) succeeded (hops=\(hopCount), latencyMs=\(latencyMilliseconds))"],
+                ["Path: \(pathNodeIDs.map(\.uuidString).joined(separator: " -> "))"],
+            ],
+            intervalMilliseconds: traceStepIntervalMilliseconds
         )
     }
 
@@ -6180,12 +6267,27 @@ enum TopologyEditorReducer {
         filterIPAddress: String?
     ) {
         guard requireNetworkInspectionSimulation(state: &state, sourceNodeID: sourceNodeID, command: "arp") else { return }
+        state.networkRuntime.removeExpiredARPCacheEntries(nodeID: sourceNodeID)
         let entries = state.networkRuntime.arpCacheEntries(nodeID: sourceNodeID).filter {
             filterIPAddress == nil || $0.ipAddress == filterIPAddress
         }
-        appendConsoleLine(state: &state, nodeID: sourceNodeID, line: "Internet Address       Physical Address")
+        let showsAge = state.networkRuntime.state.detailedProtocolBehaviorEnabled
+        appendConsoleLine(
+            state: &state,
+            nodeID: sourceNodeID,
+            line: showsAge
+                ? "Internet Address       Physical Address       Age"
+                : "Internet Address       Physical Address"
+        )
         for entry in entries {
-            appendConsoleLine(state: &state, nodeID: sourceNodeID, line: "\(entry.ipAddress) \(entry.macAddress)")
+            let line: String
+            if showsAge {
+                let ageSeconds = state.networkRuntime.elapsedMilliseconds(since: entry.updatedAtMilliseconds) / 1_000
+                line = "\(entry.ipAddress) \(entry.macAddress) \(ageSeconds)s"
+            } else {
+                line = "\(entry.ipAddress) \(entry.macAddress)"
+            }
+            appendConsoleLine(state: &state, nodeID: sourceNodeID, line: line)
         }
         if entries.isEmpty { appendConsoleLine(state: &state, nodeID: sourceNodeID, line: "(no ARP entries)") }
         completeNetworkInspectionCommand(state: &state, sourceNodeID: sourceNodeID, command: "arp", detail: "entries=\(entries.count);filter=\(filterIPAddress ?? "all")")
@@ -6698,11 +6800,10 @@ enum TopologyEditorReducer {
             nodeID: sourceNodeID,
             line: "PING \(displayTarget) (\(targetIPAddress)) 56(84) bytes of data."
         )
+        var replyLines: [String] = []
         for (index, milliseconds) in sampleTimes.enumerated() {
-            appendConsoleLine(
-                state: &state,
-                nodeID: sourceNodeID,
-                line: "64 bytes from \(replySource): icmp_seq=\(index + 1) ttl=\(ttl) time=\(formatPingMilliseconds(Double(milliseconds))) ms"
+            replyLines.append(
+                "64 bytes from \(replySource): icmp_seq=\(index + 1) ttl=\(ttl) time=\(formatPingMilliseconds(Double(milliseconds))) ms"
             )
         }
 
@@ -6715,22 +6816,103 @@ enum TopologyEditorReducer {
         } / Double(sampleTimes.count)
         let meanDeviation = variance.squareRoot()
 
-        appendConsoleLine(state: &state, nodeID: sourceNodeID, line: "")
-        appendConsoleLine(
+        let summaryLines = [
+            "",
+            "--- \(displayTarget) ping statistics ---",
+            "4 packets transmitted, 4 received, 0% packet loss, time 3000ms",
+            "rtt min/avg/max/mdev = \(formatPingMilliseconds(Double(minimum)))/\(formatPingMilliseconds(average))/\(formatPingMilliseconds(Double(maximum)))/\(formatPingMilliseconds(meanDeviation)) ms",
+        ]
+        // One reply per second like a real ping; the statistics follow the last reply.
+        var lineGroups: [[String]] = replyLines.map { [$0] }
+        if lineGroups.isEmpty {
+            lineGroups = [summaryLines]
+        } else {
+            lineGroups[lineGroups.count - 1].append(contentsOf: summaryLines)
+        }
+        emitCommandOutput(
             state: &state,
             nodeID: sourceNodeID,
-            line: "--- \(displayTarget) ping statistics ---"
+            command: "ping",
+            lineGroups: lineGroups,
+            intervalMilliseconds: pingReplyIntervalMilliseconds
         )
-        appendConsoleLine(
-            state: &state,
-            nodeID: sourceNodeID,
-            line: "4 packets transmitted, 4 received, 0% packet loss, time 3000ms"
+    }
+
+    static let pingReplyIntervalMilliseconds: UInt64 = 1_000
+    static let traceStepIntervalMilliseconds: UInt64 = 300
+
+    /// Appends the first group now. With progressive output on and the simulation running, the
+    /// remaining groups are revealed one per interval as simulated time advances and can be
+    /// interrupted; otherwise everything is appended at once.
+    private static func emitCommandOutput(
+        state: inout TopologyEditorState,
+        nodeID: UUID,
+        command: String,
+        lineGroups: [[String]],
+        intervalMilliseconds: UInt64
+    ) {
+        guard let firstGroup = lineGroups.first else { return }
+        for line in firstGroup {
+            appendConsoleLine(state: &state, nodeID: nodeID, line: line)
+        }
+        let remainingGroups = Array(lineGroups.dropFirst())
+        guard !remainingGroups.isEmpty else { return }
+
+        let baseTick = max(state.simulationTick, state.networkRuntime.state.currentTimeMilliseconds)
+        let (firstRevealTick, overflowed) = baseTick.addingReportingOverflow(intervalMilliseconds)
+        guard state.runtimeProgressiveCommandOutputEnabled,
+              state.simulationPhase == .running,
+              !overflowed
+        else {
+            for group in remainingGroups {
+                for line in group {
+                    appendConsoleLine(state: &state, nodeID: nodeID, line: line)
+                }
+            }
+            return
+        }
+
+        state.runtimeRunningCommandsByNodeID[nodeID] = TopologyRuntimeRunningCommand(
+            command: command,
+            pendingLineGroups: remainingGroups,
+            nextRevealTick: firstRevealTick,
+            revealIntervalMilliseconds: intervalMilliseconds
         )
-        appendConsoleLine(
-            state: &state,
-            nodeID: sourceNodeID,
-            line: "rtt min/avg/max/mdev = \(formatPingMilliseconds(Double(minimum)))/\(formatPingMilliseconds(average))/\(formatPingMilliseconds(Double(maximum)))/\(formatPingMilliseconds(meanDeviation)) ms"
-        )
+    }
+
+    private static func revealRunningCommandOutput(state: inout TopologyEditorState) {
+        let now = state.simulationTick
+        let nodeIDs = state.runtimeRunningCommandsByNodeID.keys.sorted { $0.uuidString < $1.uuidString }
+        for nodeID in nodeIDs {
+            guard var running = state.runtimeRunningCommandsByNodeID[nodeID] else { continue }
+            while !running.pendingLineGroups.isEmpty, running.nextRevealTick <= now {
+                let group = running.pendingLineGroups.removeFirst()
+                for line in group {
+                    appendConsoleLine(state: &state, nodeID: nodeID, line: line)
+                }
+                let (nextTick, overflowed) = running.nextRevealTick.addingReportingOverflow(
+                    running.revealIntervalMilliseconds
+                )
+                running.nextRevealTick = overflowed ? UInt64.max : nextTick
+            }
+            if running.pendingLineGroups.isEmpty {
+                state.runtimeRunningCommandsByNodeID.removeValue(forKey: nodeID)
+            } else {
+                state.runtimeRunningCommandsByNodeID[nodeID] = running
+            }
+        }
+    }
+
+    private static func flushRunningCommandOutput(state: inout TopologyEditorState) {
+        let nodeIDs = state.runtimeRunningCommandsByNodeID.keys.sorted { $0.uuidString < $1.uuidString }
+        for nodeID in nodeIDs {
+            guard let running = state.runtimeRunningCommandsByNodeID.removeValue(forKey: nodeID) else { continue }
+            for group in running.pendingLineGroups {
+                for line in group {
+                    appendConsoleLine(state: &state, nodeID: nodeID, line: line)
+                }
+            }
+        }
     }
 
     private static func formatPingMilliseconds(_ milliseconds: Double) -> String {
@@ -8219,10 +8401,18 @@ private extension TopologyEditorAction {
             return "startSimulation"
         case .stopSimulation:
             return "stopSimulation"
+        case .resetSimulation:
+            return "resetSimulation"
         case .setSimulationSpeed:
             return "setSimulationSpeed"
         case .setGlobalPacketLoss:
             return "setGlobalPacketLoss"
+        case .setDetailedProtocolBehavior:
+            return "setDetailedProtocolBehavior"
+        case .setProgressiveCommandOutput:
+            return "setProgressiveCommandOutput"
+        case .interruptRuntimeCommand:
+            return "interruptRuntimeCommand"
         case .simulationTick:
             return "simulationTick"
         case .simulationFault:

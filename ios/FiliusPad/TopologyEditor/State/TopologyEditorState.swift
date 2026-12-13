@@ -22,11 +22,17 @@ enum TopologyRuntimeEventCode: String, Equatable {
     case simulationStartIgnoredAlreadyRunning
     case simulationStopped
     case simulationStopIgnoredAlreadyStopped
+    case simulationReset
+    case simulationResetIgnoredWhileStopped
     case simulationTickAdvanced
     case simulationTickIgnoredWhileStopped
     case simulationSpeedChanged
     case globalPacketLossChanged
     case globalPacketLossChangeIgnoredWhileStopped
+    case detailedProtocolBehaviorChanged
+    case runtimeCommandInterrupted
+    case runtimeCommandInterruptIgnored
+    case runtimeCommandRejectedWhileRunning
     case simulationFaultReported
     case simulationFaultRejectedMalformedPayload
     case runtimeDeviceOpened
@@ -1141,6 +1147,14 @@ extension TopologyEditorState {
     }
 }
 
+/// A terminal command (ping, trace) whose remaining output is revealed over simulated time.
+struct TopologyRuntimeRunningCommand: Equatable {
+    let command: String
+    var pendingLineGroups: [[String]]
+    var nextRevealTick: UInt64
+    let revealIntervalMilliseconds: UInt64
+}
+
 struct TopologyEditorState: Equatable {
     var graph = TopologyGraph()
     var selectedNodeIDs: Set<UUID> = []
@@ -1241,6 +1255,11 @@ struct TopologyEditorState: Equatable {
     var runtimeProtocolApplicationClients: [TopologyProtocolApplicationRuntimeKey: TopologyProtocolApplicationClientState] = [:]
     var runtimeProtocolApplicationServers: [TopologyProtocolApplicationRuntimeKey: TopologyProtocolApplicationServerState] = [:]
     var runtimeConsoleEntriesByNodeID: [UUID: [String]] = [:]
+    /// Ping/trace output that is still being revealed. Transient; cleared when the simulation stops.
+    var runtimeRunningCommandsByNodeID: [UUID: TopologyRuntimeRunningCommand] = [:]
+    /// The app turns this on so ping/trace output appears over simulated time and can be interrupted.
+    /// Off by default so deterministic tests see the complete transcript at once.
+    var runtimeProgressiveCommandOutputEnabled = false
     /// Transient terminal working directory; Java Terminal keeps this per device and it is not project data.
     var runtimeWorkingDirectoryByNodeID: [UUID: String] = [:]
     var virtualFileSystemsByNodeID: [UUID: TopologyVirtualFileSystem] = [:]
@@ -1698,8 +1717,12 @@ enum TopologyEditorAction: Equatable {
     case completeConnection(nodeID: UUID?, portID: UUID?)
     case startSimulation
     case stopSimulation
+    case resetSimulation
     case setSimulationSpeed(percent: Int?)
     case setGlobalPacketLoss(enabled: Bool?)
+    case setDetailedProtocolBehavior(enabled: Bool?)
+    case setProgressiveCommandOutput(enabled: Bool?)
+    case interruptRuntimeCommand(nodeID: UUID?)
     case simulationTick(step: UInt64?)
     case simulationFault(code: String?, message: String?)
     case setLANRemoteLinkConnectionState(nodeID: UUID?, connectionState: TopologyRemoteLinkLANConnectionState?)

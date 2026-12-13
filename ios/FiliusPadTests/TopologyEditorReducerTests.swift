@@ -99,12 +99,7 @@ final class TopologyEditorReducerTests: XCTestCase {
     }
 
     func testDesignPortOwnerLabelsUseLiveDraftDisplayName() throws {
-        let testFileURL = URL(fileURLWithPath: #filePath)
-        let editorViewURL = testFileURL
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("FiliusPad/TopologyEditor/View/TopologyEditorView.swift")
-        let source = try String(contentsOf: editorViewURL, encoding: .utf8)
+        let source = try topologyEditorViewSources()
         let liveOwnerLabel = "LabeledContent(FiliusLocalization.t(\"ui.2843ee905670\"), value: draft.displayName)"
 
         XCTAssertEqual(source.components(separatedBy: liveOwnerLabel).count - 1, 2)
@@ -112,12 +107,7 @@ final class TopologyEditorReducerTests: XCTestCase {
     }
 
     func testDNSRecursionEditorUsesExplicitSaveForCurrentToggleAndForwarderValues() throws {
-        let testFileURL = URL(fileURLWithPath: #filePath)
-        let deviceSheetURL = testFileURL
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("FiliusPad/TopologyEditor/View/TopologyRuntimeDeviceSheet.swift")
-        let source = try String(contentsOf: deviceSheetURL, encoding: .utf8)
+        let source = try topologyEditorViewSources()
 
         XCTAssertTrue(
             source.contains(
@@ -212,7 +202,7 @@ final class TopologyEditorReducerTests: XCTestCase {
     func testPlacedNodesReceivePersistentJavaDisplayNames() {
         var state = TopologyEditorState()
         let kinds: [TopologyNodeKind] = [.pc, .notebook, .networkSwitch, .router, .gateway]
-        let expectedNames = ["Rechner", "Notebook", "Switch", "Vermittlungsrechner", "Gateway"]
+        let expectedNames = kinds.map(TopologyNode.defaultDisplayName(for:))
 
         for (index, kind) in kinds.enumerated() {
             _ = addNode(kind: kind, at: CGPoint(x: CGFloat(index * 20), y: 20), to: &state)
@@ -392,6 +382,23 @@ final class TopologyEditorReducerTests: XCTestCase {
 
         let nextRuntime = TopologyNetworkRuntimeTopologySnapshot(editorState: state)
         XCTAssertEqual(nextRuntime.deviceConfigurations[nodeID], configuration)
+    }
+
+    func testDetailedProtocolBehaviorDefaultsOffInEngineAndSurvivesRestart() {
+        var state = TopologyEditorState()
+        XCTAssertFalse(state.networkRuntime.isDetailedProtocolBehaviorEnabled)
+
+        TopologyEditorReducer.reduce(state: &state, action: .setDetailedProtocolBehavior(enabled: true))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .detailedProtocolBehaviorChanged)
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        XCTAssertTrue(state.networkRuntime.state.detailedProtocolBehaviorEnabled)
+
+        TopologyEditorReducer.reduce(state: &state, action: .stopSimulation)
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        XCTAssertTrue(state.networkRuntime.state.detailedProtocolBehaviorEnabled)
+
+        TopologyEditorReducer.reduce(state: &state, action: .setDetailedProtocolBehavior(enabled: false))
+        XCTAssertFalse(state.networkRuntime.state.detailedProtocolBehaviorEnabled)
     }
 
     func testGlobalPacketLossActionRequiresRunningSimulationAndResetsOnStop() {
@@ -2224,6 +2231,136 @@ final class TopologyEditorReducerTests: XCTestCase {
         XCTAssertEqual(consoleLines.filter { $0.contains("icmp_seq=") }.count, 4)
         XCTAssertTrue(consoleLines.contains("4 packets transmitted, 4 received, 0% packet loss, time 3000ms"))
         XCTAssertTrue(consoleLines.last?.hasPrefix("rtt min/avg/max/mdev = ") == true)
+    }
+
+    private func prepareProgressiveCommandNetwork(state: inout TopologyEditorState) -> UUID {
+        let sourceNodeID = addNode(kind: .pc, at: CGPoint(x: 30, y: 30), to: &state)
+        let targetNodeID = addNode(kind: .pc, at: CGPoint(x: 280, y: 30), to: &state)
+        let switchNodeID = addNode(kind: .networkSwitch, at: CGPoint(x: 150, y: 100), to: &state)
+        connect(sourceNodeID, switchNodeID, state: &state)
+        connect(targetNodeID, switchNodeID, state: &state)
+        saveRuntimeIP(nodeID: sourceNodeID, ipAddress: "192.168.0.10", subnetMask: "255.255.255.0", state: &state)
+        saveRuntimeIP(nodeID: targetNodeID, ipAddress: "192.168.0.20", subnetMask: "255.255.255.0", state: &state)
+        TopologyEditorReducer.reduce(state: &state, action: .setProgressiveCommandOutput(enabled: true))
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        return sourceNodeID
+    }
+
+    private func pingReplyCount(_ state: TopologyEditorState, nodeID: UUID) -> Int {
+        (state.runtimeConsoleEntriesByNodeID[nodeID] ?? []).filter { $0.contains("icmp_seq=") }.count
+    }
+
+    func testProgressivePingRevealsRepliesOverTimeAndStopsMidPing() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .pingSucceeded)
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 1)
+        XCTAssertNotNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+
+        TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 1_000))
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 2)
+
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .runtimeCommandInterrupted)
+        XCTAssertNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+        let lines = state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []
+        XCTAssertEqual(lines.last, "^C")
+        XCTAssertFalse(lines.contains { $0.contains("ping statistics") })
+
+        TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 5_000))
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 2)
+        XCTAssertEqual(state.runtimeConsoleEntriesByNodeID[sourceNodeID]?.last, "^C")
+    }
+
+    func testProgressivePingCompletesWithStatisticsWhenNotInterrupted() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        for _ in 0..<3 {
+            TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 1_000))
+        }
+
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 4)
+        XCTAssertNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+        XCTAssertTrue(state.runtimeConsoleEntriesByNodeID[sourceNodeID]?.last?.hasPrefix("rtt min/avg/max/mdev = ") == true)
+    }
+
+    func testProgressiveTraceCanBeStoppedBeforeThePathLine() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "trace 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .traceSucceeded)
+        XCTAssertTrue(state.runtimeConsoleEntriesByNodeID[sourceNodeID]?.last?.hasPrefix("Trace to 192.168.0.20 succeeded") == true)
+        XCTAssertNotNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        TopologyEditorReducer.reduce(state: &state, action: .simulationTick(step: 1_000))
+
+        let lines = state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []
+        XCTAssertEqual(lines.last, "^C")
+        XCTAssertFalse(lines.contains { $0.hasPrefix("Path: ") })
+    }
+
+    func testCommandIsRejectedWhileRunningAndAcceptedAfterStop() {
+        var state = TopologyEditorState()
+        let sourceNodeID = prepareProgressiveCommandNetwork(state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .runtimeCommandRejectedWhileRunning)
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 1)
+
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        TopologyEditorReducer.reduce(state: &state, action: .interruptRuntimeCommand(nodeID: sourceNodeID))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .runtimeCommandInterruptIgnored)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .pingSucceeded)
+        XCTAssertEqual(pingReplyCount(state, nodeID: sourceNodeID), 2)
+        XCTAssertNotNil(state.runtimeRunningCommandsByNodeID[sourceNodeID])
+
+        TopologyEditorReducer.reduce(state: &state, action: .stopSimulation)
+        XCTAssertTrue(state.runtimeRunningCommandsByNodeID.isEmpty)
+    }
+
+    func testResetSimulationKeepsConfigurationAndClearsRuntimeState() {
+        var state = TopologyEditorState()
+
+        let sourceNodeID = addNode(kind: .pc, at: CGPoint(x: 30, y: 30), to: &state)
+        let targetNodeID = addNode(kind: .pc, at: CGPoint(x: 280, y: 30), to: &state)
+        connect(sourceNodeID, targetNodeID, state: &state)
+        saveRuntimeIP(nodeID: sourceNodeID, ipAddress: "192.168.0.10", subnetMask: "255.255.255.0", state: &state)
+        saveRuntimeIP(nodeID: targetNodeID, ipAddress: "192.168.0.20", subnetMask: "255.255.255.0", state: &state)
+
+        TopologyEditorReducer.reduce(state: &state, action: .resetSimulation)
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .simulationResetIgnoredWhileStopped)
+        XCTAssertEqual(state.simulationPhase, .stopped)
+
+        TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastPingEvent?.code, .pingSucceeded)
+        XCTAssertFalse(state.networkRuntime.arpCacheEntries(nodeID: sourceNodeID).isEmpty)
+        XCTAssertFalse(state.networkRuntime.state.packetTraces.isEmpty)
+        XCTAssertFalse((state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []).isEmpty)
+        let configurationBeforeReset = state.runtimeDeviceConfigurations
+        let linkCountBeforeReset = state.graph.links.count
+
+        TopologyEditorReducer.reduce(state: &state, action: .resetSimulation)
+
+        XCTAssertEqual(state.simulationPhase, .running)
+        XCTAssertEqual(state.lastRuntimeEvent?.code, .simulationReset)
+        XCTAssertEqual(state.runtimeDeviceConfigurations, configurationBeforeReset)
+        XCTAssertEqual(state.graph.links.count, linkCountBeforeReset)
+        XCTAssertTrue(state.networkRuntime.arpCacheEntries(nodeID: sourceNodeID).isEmpty)
+        XCTAssertTrue(state.networkRuntime.state.packetTraces.isEmpty)
+        XCTAssertTrue((state.runtimeConsoleEntriesByNodeID[sourceNodeID] ?? []).isEmpty)
+
+        TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
+        XCTAssertEqual(state.lastPingEvent?.code, .pingSucceeded)
     }
 
     func testExecutePingSucceedsAcrossDirectPCToNotebookCable() {
@@ -6854,4 +6991,17 @@ final class TopologyEditorReducerTests: XCTestCase {
         }
         return value
     }
+}
+
+/// The editor views are split across files; source-contract tests read them all.
+func topologyEditorViewSources(testFilePath: String = #filePath) throws -> String {
+    let viewDirectory = URL(fileURLWithPath: testFilePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .appendingPathComponent("FiliusPad/TopologyEditor/View")
+    return try FileManager.default.contentsOfDirectory(at: viewDirectory, includingPropertiesForKeys: nil)
+        .filter { $0.pathExtension == "swift" }
+        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        .map { try String(contentsOf: $0, encoding: .utf8) }
+        .joined(separator: "\n")
 }

@@ -255,6 +255,30 @@ struct TopologyProductSettingsSheet: View {
                     .accessibilityIdentifier("productShell.settings.language.picker")
                 }
 
+                Section(FiliusLocalization.t("settings.appearance.title")) {
+                    Toggle(
+                        FiliusLocalization.t("settings.appearance.classicLayout"),
+                        isOn: $preferences.classicLayoutEnabled
+                    )
+                    .accessibilityIdentifier("productShell.settings.appearance.classicLayout.toggle")
+
+                    Text(FiliusLocalization.t("settings.appearance.classicLayout.detail"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section(FiliusLocalization.t("settings.simulationDetails.title")) {
+                    Toggle(
+                        FiliusLocalization.t("settings.simulationDetails.detailedProtocolBehavior"),
+                        isOn: $preferences.detailedProtocolBehaviorEnabled
+                    )
+                    .accessibilityIdentifier("productShell.settings.simulationDetails.detailedProtocolBehavior.toggle")
+
+                    Text(FiliusLocalization.t("settings.simulationDetails.detailedProtocolBehavior.detail"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section(FiliusLocalization.t("settings.experimental.title")) {
                     Toggle(
                         FiliusLocalization.t("settings.experimental.protocolApplications"),
@@ -328,17 +352,140 @@ struct TopologyVirtualClockStatusView: View {
 }
 
 
+/// Pick between the redesign and the Filius 1.0 layout. Used in the tour and in What's new.
+struct FiliusLayoutChoice: View {
+    @Binding var classicLayoutEnabled: Bool
+
+    var body: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 14) {
+                option(classic: false, icon: "rectangle.3.group", key: "modern")
+                option(classic: true, icon: "menubar.rectangle", key: "classic")
+            }
+            Text(FiliusLocalization.t("layout.choice.hint"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: 560)
+    }
+
+    private func option(classic: Bool, icon: String, key: String) -> some View {
+        let isSelected = classicLayoutEnabled == classic
+        return Button {
+            classicLayoutEnabled = classic
+        } label: {
+            VStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 34, weight: .medium))
+                    .symbolRenderingMode(.hierarchical)
+                Text(FiliusLocalization.t("layout.choice.\(key).title"))
+                    .font(.headline)
+                Text(FiliusLocalization.t("layout.choice.\(key).detail"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 170)
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: isSelected ? 2 : 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("layout.choice.\(key)")
+    }
+}
+
+/// What changed in this release, shown once on the first start after an update.
+enum FiliusWhatsNew {
+    /// Bump with each release that has a note, and replace the `whatsNew.item.*` strings.
+    static let release = "2.0"
+    static let items: [(icon: String, key: String)] = [
+        ("sparkles", "design"),
+        ("square.3.layers.3d", "lens"),
+        ("slider.horizontal.3", "inspector")
+    ]
+}
+
+struct FiliusWhatsNewView: View {
+    @Binding var classicLayoutEnabled: Bool
+    let onDone: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    ForEach(FiliusWhatsNew.items, id: \.key) { item in
+                        HStack(alignment: .top, spacing: 16) {
+                            Image(systemName: item.icon)
+                                .font(.title2)
+                                .foregroundStyle(Color.accentColor)
+                                .frame(width: 36)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(FiliusLocalization.t("whatsNew.item.\(item.key).title")).font(.headline)
+                                Text(FiliusLocalization.t("whatsNew.item.\(item.key).detail"))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    Divider()
+                    Text(FiliusLocalization.t("whatsNew.layout.title")).font(.headline)
+                    FiliusLayoutChoice(classicLayoutEnabled: $classicLayoutEnabled)
+                        .frame(maxWidth: .infinity)
+                }
+                .padding(28)
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button(action: onDone) {
+                    Text(FiliusLocalization.t("whatsNew.done")).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .padding(20)
+                .background(.bar)
+                .accessibilityIdentifier("whatsNew.done")
+            }
+            .navigationTitle(FiliusLocalization.t("whatsNew.title"))
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .accessibilityIdentifier("whatsNew.sheet")
+    }
+}
+
 struct TopologyGuidedTourView: View {
+    @Binding var classicLayoutEnabled: Bool
     let onSkip: () -> Void
     let onComplete: () -> Void
 
     @State private var selection = 0
 
-    private let pages: [(icon: String, titleKey: String, detailKey: String)] = [
+    /// Pages for the chosen layout: the new design gets its own texts and the lens page.
+    private var pages: [(icon: String, titleKey: String, detailKey: String)] {
+        guard !classicLayoutEnabled else { return allPages.filter { $0.titleKey != "tour.lens.title" } }
+        return allPages.map { page in
+            Self.modernDetailKeys.contains(page.detailKey) ? (page.icon, page.titleKey, page.detailKey + ".modern") : page
+        }
+    }
+
+    private static let modernDetailKeys: Set<String> = [
+        "tour.files.detail", "tour.design.detail", "tour.canvas.detail",
+        "tour.simulation.detail", "tour.documentation.detail", "tour.shortcuts.detail"
+    ]
+
+    private let allPages: [(icon: String, titleKey: String, detailKey: String)] = [
         ("network", "tour.welcome.title", "tour.welcome.detail"),
+        ("rectangle.3.group", "tour.layout.title", "tour.layout.detail"),
         ("folder", "tour.files.title", "tour.files.detail"),
         ("hammer", "tour.design.title", "tour.design.detail"),
         ("cursorarrow.motionlines", "tour.canvas.title", "tour.canvas.detail"),
+        ("square.3.layers.3d", "tour.lens.title", "tour.lens.detail"),
         ("play.fill", "tour.simulation.title", "tour.simulation.detail"),
         ("desktopcomputer", "tour.runtime.title", "tour.runtime.detail"),
         ("network.badge.shield.half.filled", "tour.traffic.title", "tour.traffic.detail"),
@@ -351,12 +498,16 @@ struct TopologyGuidedTourView: View {
             VStack(spacing: 20) {
                 TabView(selection: $selection) {
                     ForEach(pages.indices, id: \.self) { index in
+                        let isLayoutPage = pages[index].titleKey == "tour.layout.title"
                         VStack(spacing: 24) {
-                            Image(systemName: pages[index].icon)
-                                .font(.system(size: 72, weight: .medium))
-                                .symbolRenderingMode(.hierarchical)
-                                .foregroundStyle(Color.accentColor)
-                                .frame(height: 100)
+                            // The layout page shows its own icons in the choice cards.
+                            if !isLayoutPage {
+                                Image(systemName: pages[index].icon)
+                                    .font(.system(size: 72, weight: .medium))
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundStyle(Color.accentColor)
+                                    .frame(height: 100)
+                            }
                             Text(FiliusLocalization.t(pages[index].titleKey))
                                 .font(.largeTitle.bold())
                                 .multilineTextAlignment(.center)
@@ -365,6 +516,10 @@ struct TopologyGuidedTourView: View {
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: 560)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if isLayoutPage {
+                                FiliusLayoutChoice(classicLayoutEnabled: $classicLayoutEnabled)
+                            }
                         }
                         .padding(32)
                         .tag(index)

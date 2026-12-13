@@ -131,6 +131,7 @@ struct TopologyMainMenuView: View {
     let onEnterDesign: () -> Void
     let onStartSimulation: () -> Void
     let onStopSimulation: () -> Void
+    let onResetSimulation: () -> Void
     let onShowProtocolApplicationBuilder: () -> Void
     let onExportDetailedReport: () -> Void
     let onShowHelp: () -> Void
@@ -172,6 +173,7 @@ struct TopologyMainMenuView: View {
                     simulationPhase == .running ? onStopSimulation() : onEnterDesign()
                 }
                 modeButton(FiliusLocalization.t("menu.simulationMode"), image: "allgemein/aktionsmodus.png", identifier: "runtime.control.start", selected: simulationPhase == .running, enabled: workspaceMode == .design && simulationPhase == .stopped) { onStartSimulation() }
+                resetSimulationButton
                 modeButton(FiliusLocalization.t("menu.documentation"), image: "allgemein/dokumodus.png", identifier: "java.mode.documentation", selected: simulationPhase == .stopped && workspaceMode == .documentation, enabled: simulationPhase == .stopped) { onEnterDocumentation() }
             }
             speedControl
@@ -203,6 +205,7 @@ struct TopologyMainMenuView: View {
             toolbarGroup {
                 compactModeButton(FiliusLocalization.t("menu.designMode"), image: "hammer", identifier: "runtime.control.stop", selected: simulationPhase == .stopped && workspaceMode == .design, enabled: simulationPhase == .running || workspaceMode != .design) { simulationPhase == .running ? onStopSimulation() : onEnterDesign() }
                 compactModeButton(FiliusLocalization.t("menu.simulationMode"), image: "play.fill", identifier: "runtime.control.start", selected: simulationPhase == .running, enabled: workspaceMode == .design && simulationPhase == .stopped) { onStartSimulation() }
+                resetSimulationButton
                 compactModeButton(FiliusLocalization.t("menu.documentation"), image: "pencil", identifier: "java.mode.documentation", selected: simulationPhase == .stopped && workspaceMode == .documentation, enabled: simulationPhase == .stopped) { onEnterDocumentation() }
             }
             speedControl
@@ -307,6 +310,18 @@ struct TopologyMainMenuView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    /// Restarts the running simulation with the current configuration; only available while it runs.
+    private var resetSimulationButton: some View {
+        compactModeButton(
+            FiliusLocalization.t("menu.resetSimulation"),
+            image: "arrow.counterclockwise",
+            identifier: "runtime.control.reset",
+            selected: false,
+            enabled: simulationPhase == .running,
+            action: onResetSimulation
+        )
+    }
+
     private func compactModeButton(_ title: String, image: String, identifier: String, selected: Bool, enabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: image).frame(width: 34, height: 34).background(selected ? FiliusExperienceTokens.selectedSurface : .clear, in: RoundedRectangle(cornerRadius: 8)) }
             .buttonStyle(.plain).disabled(!enabled || isPersistenceBusy).accessibilityLabel(title).accessibilityIdentifier(identifier).accessibilityAddTraits(selected ? .isSelected : [])
@@ -319,14 +334,32 @@ struct TopologyMainMenuView: View {
 }
 
 
-private struct TopologyPacketLossMomentaryControl: View {
+struct TopologyPacketLossMomentaryControl: View {
     let isActive: Bool
     let isEnabled: Bool
     let compact: Bool
+    /// Icon over label, for the redesigned toolbar.
+    var vertical = false
     let onPressingChanged: (Bool) -> Void
 
     var body: some View {
         Button(action: {}) {
+            if vertical {
+                VStack(spacing: 3) {
+                    Image(systemName: isActive ? "wifi.slash" : "wifi")
+                        .font(.system(size: 17, weight: .medium))
+                        .symbolEffect(.pulse, isActive: isActive)
+                        .frame(height: 22)
+                    Text(FiliusLocalization.t("menu.packetLoss"))
+                        .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .foregroundStyle(isActive ? Color.white : FiliusTheme.ink)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(isActive ? Color.red : Color.clear, in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.button, style: .continuous))
+            } else {
             HStack(spacing: compact ? 0 : 6) {
                 Image(systemName: isActive ? "wifi.slash" : "wifi")
                     .font(.body.weight(.semibold))
@@ -348,6 +381,7 @@ private struct TopologyPacketLossMomentaryControl: View {
             .overlay {
                 RoundedRectangle(cornerRadius: FiliusExperienceTokens.groupCornerRadius)
                     .stroke(isActive ? Color.red.opacity(0.9) : Color.clear, lineWidth: 2)
+            }
             }
         }
         .buttonStyle(TopologyPacketLossMomentaryButtonStyle(
@@ -371,7 +405,7 @@ private struct TopologyPacketLossMomentaryControl: View {
     }
 }
 
-private struct TopologyPacketLossMomentaryButtonStyle: ButtonStyle {
+struct TopologyPacketLossMomentaryButtonStyle: ButtonStyle {
     let isEnabled: Bool
     let onPressingChanged: (Bool) -> Void
 

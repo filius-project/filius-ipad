@@ -33,6 +33,21 @@ Keep a release evidence table with API category, calling module/SDK, approved re
 - [ ] Ensure App Store Connect answers match the shipped binary and `Info.plist` declaration if used.
 - [ ] Re-review after dependency, networking, cryptography, or territory changes.
 
+### Decision (2026-12-13)
+
+The app uses encryption, but only through Apple's CryptoKit, which is part of iPadOS: SHA-256 digests for simulated email and, for Remote Link, HKDF-SHA256 plus ChaChaPoly. There is no third-party crypto library, no own algorithm and no HTTPS to our own servers. Remote Link is switched off in Release, but its code is compiled in, so we declare encryption rather than claiming none.
+
+Apple's documentation table puts "encryption limited to that within the Apple operating system" in the group that needs no documentation in App Store Connect (no CCATS, no French declaration). Apple says to set `ITSAppUsesNonExemptEncryption` to `NO` when an app only uses exempt forms of encryption, so `Info.plist` now declares `NO` and App Store Connect will not ask at upload.
+
+If App Store Connect asks anyway, answer:
+
+1. Does your app use encryption? **Yes.**
+2. What type of encryption algorithms does your app implement? **None of the algorithms mentioned above.**
+
+Re-review this before adding a crypto library, an own algorithm, a VPN or tunnel, or network calls to our own servers. The full record is `release/app-store/export-compliance.json`.
+
+Sources: [Export compliance documentation for encryption](https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption), [Complying with encryption export regulations](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations).
+
 Repository maintainers and agents may inventory facts but must not make legal attestations unless they are the designated owner.
 
 ## Metadata quality and safety

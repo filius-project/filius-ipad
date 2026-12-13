@@ -449,6 +449,8 @@ struct TopologySwitchSATEntry: Identifiable, Equatable {
     let portID: UUID
     let portLabel: String
     let updatedAtMilliseconds: UInt64
+    /// Simulated time since the entry was last learned.
+    var ageMilliseconds: UInt64 = 0
 
     var id: String { macAddress }
 }
@@ -889,6 +891,8 @@ struct TopologyNetworkRuntimeState: Equatable {
     var currentTimeMilliseconds: UInt64 = 0
     var simulationSpeedPercent = TopologyNetworkRuntimeSpeed.defaultPercent
     var globalPacketLossEnabled = false
+    /// Filius II style protocol details (ARP aging, DHCP address checks). Off keeps Java Filius behavior.
+    var detailedProtocolBehaviorEnabled = false
     var seed: UInt64
     var topologySnapshot: TopologyNetworkRuntimeTopologySnapshot = .empty
     var pendingEvents: [TopologyNetworkRuntimeScheduledEvent] = []
@@ -1004,6 +1008,7 @@ struct TopologyNetworkRuntimeEngine: Equatable {
     private var udpPortRandom: TopologyJavaCompatibleRandom
     private var tcpPortRandom: TopologyJavaCompatibleRandom
     private var runtimeSpeed: TopologyNetworkRuntimeSpeed
+    private var detailedProtocolBehaviorEnabled = false
     private let packetTraceRetentionPolicy: TopologyPacketTraceRetentionPolicy
     private var isProcessingScheduledEvents = false
     private var pendingIPv4TransmissionsByARPKey: [TopologyPendingARPKey: [TopologyPendingIPv4Transmission]] = [:]
@@ -1030,6 +1035,16 @@ struct TopologyNetworkRuntimeEngine: Equatable {
         state.simulationSpeedPercent = runtimeSpeed.percent
     }
 
+    var isDetailedProtocolBehaviorEnabled: Bool {
+        detailedProtocolBehaviorEnabled
+    }
+
+    /// Applies immediately and survives start/stop, like the simulation speed.
+    mutating func setDetailedProtocolBehaviorEnabled(_ enabled: Bool) {
+        detailedProtocolBehaviorEnabled = enabled
+        state.detailedProtocolBehaviorEnabled = enabled
+    }
+
     mutating func setGlobalPacketLossEnabled(_ enabled: Bool) {
         state.globalPacketLossEnabled = state.phase == .running && enabled
     }
@@ -1050,6 +1065,7 @@ struct TopologyNetworkRuntimeEngine: Equatable {
             state.phase = .running
             state.currentTimeMilliseconds = initialTimeMilliseconds
             state.simulationSpeedPercent = runtimeSpeed.percent
+            state.detailedProtocolBehaviorEnabled = detailedProtocolBehaviorEnabled
             state.topologySnapshot = snapshot
             random = TopologyJavaCompatibleRandom(seed: seed)
             udpPortRandom = TopologyJavaCompatibleRandom(seed: seed ^ 0x5544_5050)
@@ -1350,6 +1366,7 @@ extension TopologyNetworkRuntimeEngine {
         if let localInterface = interfaces.first(where: { $0.ipAddress == targetIPAddress }) {
             return localInterface.macAddress
         }
+        removeARPCacheEntryIfExpired(nodeID: nodeID, ipAddress: targetIPAddress)
         if let cached = state.arpCachesByNodeID[nodeID]?[targetIPAddress] { return cached.macAddress }
 
         let selectedInterface: TopologyRuntimeNetworkInterface?
@@ -2532,7 +2549,8 @@ extension TopologyNetworkRuntimeEngine {
                 macAddress: macAddress,
                 portID: portID,
                 portLabel: labelsByPortID[portID] ?? "?",
-                updatedAtMilliseconds: updatedAtByMAC[macAddress] ?? 0
+                updatedAtMilliseconds: updatedAtByMAC[macAddress] ?? 0,
+                ageMilliseconds: elapsedMilliseconds(since: updatedAtByMAC[macAddress] ?? 0)
             )
         }.sorted { lhs, rhs in
             if lhs.macAddress == rhs.macAddress { return lhs.portID.uuidString < rhs.portID.uuidString }
@@ -7228,12 +7246,40 @@ struct TopologyNetworkRuntimeCompatibilityRouteResolver {
 // MARK: - Packet capture and Java message/layer viewer projections
 
 extension TopologyNetworkRuntimeEngine {
-    func arpCacheEntries(nodeID: UUID) -> [TopologyRuntimeARPCacheEntry] {
-        (state.arpCachesByNodeID[nodeID] ?? [:]).values.sorted { lhs, rhs in
-            lhs.ipAddress == rhs.ipAddress
-                ? lhs.macAddress < rhs.macAddress
-                : lhs.ipAddress < rhs.ipAddress
+    /// ARP entries expire this long after they were last learned, when detailed protocol behavior is on.
+    /// Lookups never refresh an entry; only received ARP traffic does.
+    static let arpEntryLifetimeMilliseconds: UInt64 = 600_000
+
+    func elapsedMilliseconds(since timeMilliseconds: UInt64) -> UInt64 {
+        state.currentTimeMilliseconds >= timeMilliseconds ? state.currentTimeMilliseconds - timeMilliseconds : 0
+    }
+
+    func isARPCacheEntryExpired(_ entry: TopologyRuntimeARPCacheEntry) -> Bool {
+        guard state.detailedProtocolBehaviorEnabled else { return false }
+        return elapsedMilliseconds(since: entry.updatedAtMilliseconds) >= Self.arpEntryLifetimeMilliseconds
+    }
+
+    mutating func removeARPCacheEntryIfExpired(nodeID: UUID, ipAddress: String) {
+        guard let entry = state.arpCachesByNodeID[nodeID]?[ipAddress], isARPCacheEntryExpired(entry) else { return }
+        removeARPCacheEntry(nodeID: nodeID, ipAddress: ipAddress)
+    }
+
+    /// Removes expired entries of one node. Called whenever the table is read for display.
+    mutating func removeExpiredARPCacheEntries(nodeID: UUID) {
+        guard let entries = state.arpCachesByNodeID[nodeID] else { return }
+        for entry in entries.values where isARPCacheEntryExpired(entry) {
+            removeARPCacheEntry(nodeID: nodeID, ipAddress: entry.ipAddress)
         }
+    }
+
+    func arpCacheEntries(nodeID: UUID) -> [TopologyRuntimeARPCacheEntry] {
+        (state.arpCachesByNodeID[nodeID] ?? [:]).values
+            .filter { !isARPCacheEntryExpired($0) }
+            .sorted { lhs, rhs in
+                lhs.ipAddress == rhs.ipAddress
+                    ? lhs.macAddress < rhs.macAddress
+                    : lhs.ipAddress < rhs.ipAddress
+            }
     }
 
     mutating func removeARPCacheEntry(nodeID: UUID, ipAddress: String) {
@@ -7354,8 +7400,8 @@ extension TopologyNetworkRuntimeEngine {
                 source: Self.headerValue(named: ["senderIP", "sourceMAC", "senderMAC"], in: headers) ?? "-",
                 destination: Self.headerValue(named: ["receiverIP", "destinationMAC", "targetIP", "targetMAC"], in: headers) ?? "-",
                 protocolName: Self.protocolName(for: trace, headers: headers),
-                layerName: Self.germanLayerName(trace.layer),
-                detail: trace.detail ?? Self.germanOperationName(trace.operation),
+                layerName: FiliusLocalization.t("packet.layer.\(trace.layer.rawValue)"),
+                detail: trace.detail ?? FiliusLocalization.t("packet.operation.\(trace.operation.rawValue)"),
                 trace: trace
             )
         }
@@ -7427,15 +7473,7 @@ extension TopologyNetworkRuntimeEngine {
     }
 
     private static func packetViewerNodeName(for kind: TopologyNodeKind) -> String {
-        switch kind {
-        case .pc: return "Rechner"
-        case .notebook: return "Notebook"
-        case .networkSwitch: return "Switch"
-        case .router: return "Vermittlungsrechner"
-        case .gateway: return "Gateway"
-        case .remoteLink: return "Remote Link"
-        case .unsupported: return "Gerät"
-        }
+        TopologyNode.defaultDisplayName(for: kind)
     }
 
     private static func effectiveHeaders(for trace: TopologyPacketTraceEvent) -> [TopologyPacketHeaderField] {
@@ -7479,28 +7517,6 @@ extension TopologyNetworkRuntimeEngine {
         }
     }
 
-    private static func germanLayerName(_ layer: TopologyPacketTraceLayer) -> String {
-        switch layer {
-        case .physical, .dataLink: return "Netzzugang"
-        case .network: return "Vermittlung"
-        case .transport: return "Transport"
-        case .application: return "Anwendung"
-        }
-    }
-
-    private static func germanOperationName(_ operation: TopologyPacketTraceOperation) -> String {
-        switch operation {
-        case .created: return "Erzeugt"
-        case .sent: return "Gesendet"
-        case .received: return "Empfangen"
-        case .forwarded: return "Weitergeleitet"
-        case .accepted: return "Akzeptiert"
-        case .dropped: return "Verworfen"
-        case .rewritten: return "Umschreibung"
-        case .retransmitted: return "Erneut gesendet"
-        case .compatibilityAdapter: return "Kompatibilitätsadapter"
-        }
-    }
 }
 
 private extension String {

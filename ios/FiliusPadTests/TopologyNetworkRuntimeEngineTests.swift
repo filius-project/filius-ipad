@@ -1279,6 +1279,63 @@ final class TopologyNetworkRuntimeEngineTests: XCTestCase {
         )
     }
 
+    func testARPEntryExpiresAfterTenMinutesWithDetailedProtocolBehavior() {
+        var engine = arpAgingEngine(detailed: true)
+        let sourceNodeID = uuid("00000000-0000-0000-0000-000000001441")
+
+        XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
+        XCTAssertEqual(arpRequestCount(engine), 1)
+        let learnedAt = engine.state.arpCachesByNodeID[sourceNodeID]?["192.168.0.20"]?.updatedAtMilliseconds ?? 0
+
+        engine.handle(.advance(toMilliseconds: learnedAt + TopologyNetworkRuntimeEngine.arpEntryLifetimeMilliseconds - 1))
+        XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
+        XCTAssertEqual(arpRequestCount(engine), 1, "a lookup within the lifetime uses the cache")
+
+        engine.handle(.advance(toMilliseconds: learnedAt + TopologyNetworkRuntimeEngine.arpEntryLifetimeMilliseconds))
+        XCTAssertTrue(engine.arpCacheEntries(nodeID: sourceNodeID).isEmpty, "reading the table hides expired entries")
+        XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
+        XCTAssertEqual(arpRequestCount(engine), 2, "an expired entry triggers a new ARP request")
+    }
+
+    func testARPEntryNeverExpiresWithJavaCompatibleBehavior() {
+        var engine = arpAgingEngine(detailed: false)
+        let sourceNodeID = uuid("00000000-0000-0000-0000-000000001441")
+
+        XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
+        engine.handle(.advance(toMilliseconds: TopologyNetworkRuntimeEngine.arpEntryLifetimeMilliseconds * 3))
+
+        XCTAssertEqual(engine.arpCacheEntries(nodeID: sourceNodeID).count, 1)
+        XCTAssertNotNil(engine.resolveMACAddress(nodeID: sourceNodeID, targetIPAddress: "192.168.0.20"))
+        XCTAssertEqual(arpRequestCount(engine), 1)
+    }
+
+    private func arpAgingEngine(detailed: Bool) -> TopologyNetworkRuntimeEngine {
+        let sourceNodeID = uuid("00000000-0000-0000-0000-000000001441")
+        let sourcePortID = uuid("00000000-0000-0000-0000-000000001451")
+        let targetNodeID = uuid("00000000-0000-0000-0000-000000001442")
+        let targetPortID = uuid("00000000-0000-0000-0000-000000001452")
+        let snapshot = TopologyNetworkRuntimeTopologySnapshot(
+            nodes: [pc(sourceNodeID, sourcePortID), pc(targetNodeID, targetPortID)],
+            links: [link(sourceNodeID, sourcePortID, targetNodeID, targetPortID)],
+            deviceConfigurations: [
+                sourceNodeID: device("192.168.0.10"),
+                targetNodeID: device("192.168.0.20"),
+            ],
+            interfaceConfigurations: [:],
+            manualRoutesByNodeID: [:]
+        )
+        var engine = TopologyNetworkRuntimeEngine(seed: 14)
+        engine.setDetailedProtocolBehaviorEnabled(detailed)
+        engine.handle(.start(snapshot: snapshot, seed: 14, initialTimeMilliseconds: 0))
+        return engine
+    }
+
+    private func arpRequestCount(_ engine: TopologyNetworkRuntimeEngine) -> Int {
+        engine.state.packetTraces.filter {
+            $0.operation == .created && $0.detail == "ARP request for 192.168.0.20"
+        }.count
+    }
+
     func testPingAcrossSwitchUsesEthernetARPAndICMPPackets() {
         let sourceNodeID = uuid("00000000-0000-0000-0000-000000001421")
         let sourcePortID = uuid("00000000-0000-0000-0000-000000001431")
@@ -2404,6 +2461,9 @@ final class TopologyNetworkRuntimeEngineTests: XCTestCase {
     }
 
     func testPacketViewerBuildsJavaInterfaceTabsAndMessageColumns() throws {
+        let previousLanguage = FiliusLocalization.currentLanguage()
+        FiliusLocalization.activate(.german)
+        defer { FiliusLocalization.activate(previousLanguage) }
         let routerID = UUID(uuidString: "00000000-0000-0000-0000-000000002201")!
         let firstPortID = UUID(uuidString: "00000000-0000-0000-0000-000000002211")!
         let secondPortID = UUID(uuidString: "00000000-0000-0000-0000-000000002212")!

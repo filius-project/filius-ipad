@@ -88,6 +88,16 @@ struct ViewportTransform: Equatable {
         return ViewportTransform(offset: nextOffset, scale: nextScale)
     }
 
+    /// Pans just enough that every point lands at or right/below `minScreen`.
+    /// Already-clear content is left where it is.
+    func keeping(_ points: [CGPoint], atOrBeyond minScreen: CGPoint) -> ViewportTransform {
+        let screen = points.map(worldToScreen)
+        guard let minX = screen.map(\.x).min(), let minY = screen.map(\.y).min() else {
+            return self
+        }
+        return panned(by: CGSize(width: max(0, minScreen.x - minX), height: max(0, minScreen.y - minY)))
+    }
+
     func hitTestNode(
         atScreenPoint screenPoint: CGPoint,
         nodes: [TopologyNode],

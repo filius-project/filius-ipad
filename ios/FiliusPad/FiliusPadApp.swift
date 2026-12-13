@@ -50,7 +50,6 @@ struct FiliusPadApp: App {
                 onExternalStateReplacement: replaceEditorState,
                 onRestoreAppPreferences: restoreAppPreferences
             )
-                .preferredColorScheme(.light)
                 // Hosted at the scene root, not inside TopologyEditorView: on iPadOS 27 an alert
                 // presented from the editor (which stacks many sheets/alerts and gates hit testing
                 // during launch restore) stays on screen after Dismiss and swallows all touches.

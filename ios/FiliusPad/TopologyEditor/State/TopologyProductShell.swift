@@ -136,7 +136,10 @@ struct TopologyAppPreferences: Codable, Equatable {
         showsVirtualClock: true,
         language: .system,
         experimentalProtocolApplicationsEnabled: false,
-        hasCompletedGuidedTour: false
+        hasCompletedGuidedTour: false,
+        detailedProtocolBehaviorEnabled: true,
+        classicLayoutEnabled: false,
+        lastSeenWhatsNewRelease: nil
     )
 
     private(set) var simulationSpeed: TopologySimulationSpeed
@@ -144,19 +147,31 @@ struct TopologyAppPreferences: Codable, Equatable {
     var language: FiliusAppLanguage
     var experimentalProtocolApplicationsEnabled: Bool
     var hasCompletedGuidedTour: Bool
+    /// Filius II style protocol details in the simulation (ARP aging, DHCP address checks).
+    var detailedProtocolBehaviorEnabled: Bool
+    /// Shows the 1.0 (Java-style) editor instead of the redesigned glass layout.
+    var classicLayoutEnabled: Bool
+    /// The `FiliusWhatsNew.release` the user last saw; nil after a 1.0 install.
+    var lastSeenWhatsNewRelease: String?
 
     init(
         simulationSpeed: TopologySimulationSpeed = TopologySimulationSpeed(),
         showsVirtualClock: Bool = true,
         language: FiliusAppLanguage = .system,
         experimentalProtocolApplicationsEnabled: Bool = false,
-        hasCompletedGuidedTour: Bool = false
+        hasCompletedGuidedTour: Bool = false,
+        detailedProtocolBehaviorEnabled: Bool = true,
+        classicLayoutEnabled: Bool = false,
+        lastSeenWhatsNewRelease: String? = nil
     ) {
         self.simulationSpeed = simulationSpeed
         self.showsVirtualClock = showsVirtualClock
         self.language = language
         self.experimentalProtocolApplicationsEnabled = experimentalProtocolApplicationsEnabled
         self.hasCompletedGuidedTour = hasCompletedGuidedTour
+        self.detailedProtocolBehaviorEnabled = detailedProtocolBehaviorEnabled
+        self.classicLayoutEnabled = classicLayoutEnabled
+        self.lastSeenWhatsNewRelease = lastSeenWhatsNewRelease
     }
 
     init(from decoder: Decoder) throws {
@@ -170,6 +185,12 @@ struct TopologyAppPreferences: Codable, Equatable {
             forKey: .experimentalProtocolApplicationsEnabled
         ) ?? false
         hasCompletedGuidedTour = try container.decodeIfPresent(Bool.self, forKey: .hasCompletedGuidedTour) ?? false
+        detailedProtocolBehaviorEnabled = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .detailedProtocolBehaviorEnabled
+        ) ?? true
+        classicLayoutEnabled = try container.decodeIfPresent(Bool.self, forKey: .classicLayoutEnabled) ?? false
+        lastSeenWhatsNewRelease = try container.decodeIfPresent(String.self, forKey: .lastSeenWhatsNewRelease)
     }
 
     mutating func setSimulationSpeed(percent: Int) {
