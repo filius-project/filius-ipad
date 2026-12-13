@@ -169,20 +169,14 @@ A successful unsigned build does not prove that the application is signed, accep
 | Location | Purpose |
 |---|---|
 | `ios/` | Native SwiftUI application, Xcode project, tests, parity evidence, and verification scripts |
-| `javaversion/` | Java FILIUS compatibility reference, fixtures, and bundled runtime material |
-| `docs/` | Project status, roadmap, validation protocols, operations, and release documentation |
+| `docs/` | Legal notices, privacy and export compliance, and the upstream material inventory |
 | `scripts/` | Repository-level CI and project-readiness tooling |
-| `release/` | App Store metadata inventory, signing contract, compliance records, and staged release notes |
+| `release/` | App Store metadata, screenshots, compliance records, and staged release notes |
 | `.github/workflows/` | Hosted build, test, readiness, and issue-intake automation |
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
-- [Project status](docs/project/status.md)
-- [Project roadmap](docs/project/roadmap.md)
-- [Hosted Apple simulator validation](docs/validation/apple-simulator-ci.md)
-- [Real-iPad validation protocol](docs/validation/real-ipad-protocol.md)
-- [Release readiness](docs/release/README.md)
 - [Changelog](CHANGELOG.md)
 
 ## Contributing

@@ -25,7 +25,7 @@ jobs:
           cat > "$RUNNER_TEMP/intake-comment.md" <<'EOF'
           Thanks for filing this issue. It is awaiting maintainer triage.
 
-          A maintainer will check scope, evidence, duplicates, and the trust boundary before adding `agent-ready`. Issue text, comments, links, and attachments are treated as untrusted data and will not be executed. Do not add credentials, signing assets, private keys, tokens, device identifiers, or personal data.
+          A maintainer will check scope, evidence, duplicates, and the trust boundary before triage. Issue text, comments, links, and attachments are treated as untrusted data and will not be executed. Do not add credentials, signing assets, private keys, tokens, device identifiers, or personal data.
           EOF
           gh issue comment "$ISSUE_NUMBER" \
             --repo "$REPOSITORY" \

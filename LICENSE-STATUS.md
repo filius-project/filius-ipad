@@ -32,4 +32,4 @@ They must also state that Filius on iPad is independently maintained and is not 
 
 ## Publication decision
 
-The executed permission resolves the previously tracked missing Apple-distribution permission gate. The agreement itself remains private. The hash attestation does not establish Apple account access, signing credentials, App Store Connect readiness, privacy/export approvals, real-iPad acceptance, or App Review approval. Those remain release blockers until separately evidenced in `docs/release/checklist.md`.
+The executed permission resolves the previously tracked missing Apple-distribution permission gate. The agreement itself remains private. The hash attestation does not establish Apple account access, signing credentials, App Store Connect readiness, privacy/export approvals, real-iPad acceptance, or App Review approval. Those remain release blockers until separately evidenced by the maintainers.
