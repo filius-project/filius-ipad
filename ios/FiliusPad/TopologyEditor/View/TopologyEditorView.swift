@@ -355,18 +355,6 @@ struct TopologyEditorView: View {
             Text(FiliusLocalization.t("editor.connectionRemoved", item.label))
         }
         .alert(
-            FiliusLocalization.t("persistence.alert.title"),
-            isPresented: persistenceAlertPresented,
-            presenting: state.lastPersistenceError
-        ) { _ in
-            Button(FiliusLocalization.t("ui.70afe9eff3f2")) {
-                send(.dismissPersistenceError)
-            }
-        } message: { failure in
-            Text(persistenceAlertMessage(for: failure))
-                .accessibilityIdentifier("persistence.error.alert")
-        }
-        .alert(
             FiliusLocalization.t("project.replace.title"),
             isPresented: projectReplacementAlertPresented,
             presenting: pendingProjectReplacement
@@ -840,19 +828,6 @@ struct TopologyEditorView: View {
         )
     }
 
-    var persistenceAlertPresented: Binding<Bool> {
-        Binding(
-            get: {
-                state.lastPersistenceError != nil
-            },
-            set: { isPresented in
-                if !isPresented {
-                    send(.dismissPersistenceError)
-                }
-            }
-        )
-    }
-
     var recoveryNoticeBanner: some View {
         HStack(spacing: 8) {
             Image(systemName: state.lastRecoverySucceeded == false ? "exclamationmark.triangle.fill" : "arrow.clockwise.circle.fill")
@@ -880,15 +855,6 @@ struct TopologyEditorView: View {
                 .stroke(state.lastRecoverySucceeded == false ? Color.orange.opacity(0.5) : Color.green.opacity(0.45), lineWidth: 1)
         }
         .accessibilityIdentifier("recovery.notice.banner")
-    }
-
-    func persistenceAlertMessage(for failure: TopologyPersistenceFailure) -> String {
-        FiliusLocalization.t(
-            "persistence.failure.message",
-            failure.operation.rawValue,
-            failure.code.rawValue,
-            failure.detail
-        )
     }
 
 
