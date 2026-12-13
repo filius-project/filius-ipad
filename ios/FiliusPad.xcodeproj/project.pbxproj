@@ -239,6 +239,10 @@
 		D90800000000000000000001 /* TopologyRuntimeWebAdministration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyRuntimeWebAdministration.swift; sourceTree = "<group>"; };
 		D90900000000000000000001 /* TopologyRuntimeWebVirtualHostsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyRuntimeWebVirtualHostsTests.swift; sourceTree = "<group>"; };
 		D90A00000000000000000001 /* TopologyRuntimeWebAdministrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyRuntimeWebAdministrationTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B20100000000000000000002 /* Apple-Platform-Additional-Permission.sha256 */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Apple-Platform-Additional-Permission.sha256"; path = "Legal/Apple-Platform-Additional-Permission.sha256"; sourceTree = "<group>"; };
+		B20200000000000000000002 /* GPLv2.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = GPLv2.txt; path = Legal/GPLv2.txt; sourceTree = "<group>"; };
+		B20300000000000000000002 /* GPLv3.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = GPLv3.txt; path = Legal/GPLv3.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
