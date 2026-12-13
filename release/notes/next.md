@@ -7,12 +7,16 @@ Release commit/tag: TODO_AFTER_ACCEPTANCE
 
 ## Highlights
 
-- TODO_USER_VISIBLE_HIGHLIGHTS
+- First release of Filius for iPad: build networks of computers, switches, routers and modems by touch, then run them in the simulation.
+- Simulated software on each computer: command line, web browser and server, email client and server, DNS, DHCP, firewall, file exchange, Gnutella and your own protocols.
+- Watch every packet in the data exchange view and document your network in documentation mode.
+- Opens and saves FILIUS projects (.fls) from the desktop version.
+- English, German and French.
 
 ## Compatibility
 
 - Requires iPadOS 17.0 or later.
-- TODO_SUPPORTED_DOCUMENT_COMPATIBILITY_AND_LIMITATIONS
+- Opens and saves Java FILIUS `.fls` projects; unknown archive content is kept when saving. Projects open as an imported copy: saving does not write back to the original file in Files.
 
 ## Validation
 
@@ -23,8 +27,9 @@ Release commit/tag: TODO_AFTER_ACCEPTANCE
 
 ## Known issues
 
-- TODO_LIST_ACCEPTED_KNOWN_ISSUES_OR_NONE
+- Connecting simulations on two iPads (Remote Link) is not available in this version.
+- VoiceOver support for the network canvas is limited.
 
 ## Privacy and data
 
-- TODO_APPROVED_USER_FACING_PRIVACY_SUMMARY
+- No account, no tracking, no data collected. Projects stay on the device. All networks, websites and email inside the app are simulated and never leave the device. Privacy policy: https://filius.app/privacy/

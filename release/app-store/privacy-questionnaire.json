@@ -8,10 +8,10 @@
   "requiredReasonAPIReview": "Source audit 2026-12-10: only UserDefaults (CA92.1, app preferences). No file-timestamp, system-boot-time, disk-space or active-keyboard APIs found. Revalidate against the archive.",
   "thirdPartySDKInventory": "NONE_APPLE_FRAMEWORKS_ONLY (SwiftUI, Foundation, UIKit, Network, CryptoKit)",
   "dataCategories": [],
-  "retentionAndDeletionOwner": "TODO_ASSIGN_PRIVACY_OWNER",
+  "retentionAndDeletionOwner": "Bitmeadow (app owner). Projects stay on the device; deleting the app or the project file deletes them.",
   "approval": {
-    "owner": "TODO_ASSIGN_PRIVACY_OWNER",
-    "date": "TODO_YYYY_MM_DD",
-    "evidence": "TODO_LINK_PRIVATE_APPROVAL_RECORD"
+    "owner": "Bitmeadow (app owner)",
+    "date": "2026-12-13",
+    "evidence": "Owner approval = merge of the pull request that set this record."
   }
 }

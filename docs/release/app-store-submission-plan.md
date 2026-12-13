@@ -38,14 +38,14 @@ Items marked **(guess)** are proposals that need the owner's confirmation.
 
 ### Build and signing
 - [ ] Set the paid team ID in the project (Release and Debug).
-- [ ] Register App ID, create the App Store Connect record (SKU suggestion: `FILIUS-IPAD-1`) **(guess)**.
+- [ ] Register App ID, create the App Store Connect record (SKU: `FILIUS-IPAD-1`).
 - [ ] Archive with Xcode 26+, validate, upload, install from TestFlight on a real iPad.
 - [ ] Run the real-iPad protocol (`docs/validation/real-ipad-protocol.md`) on the TestFlight build.
 
 ### App Store Connect forms
 - [ ] App Privacy: **Data Not Collected**.
 - [ ] Age rating questionnaire: answer "None/No" throughout. Unrestricted web access = **No** (the browser only reaches simulated servers). Expected result 4+.
-- [ ] Export compliance: decide the answers (encryption only through Apple's CryptoKit, for the Remote Link feature), then add `ITSAppUsesNonExemptEncryption` to Info.plist.
+- [x] Export compliance: encryption only through Apple's CryptoKit, so no documentation needed. `ITSAppUsesNonExemptEncryption = NO` is in Info.plist. If asked: "Yes", then "None of the algorithms mentioned above". See `docs/release/privacy-export-compliance.md`.
 - [ ] Content rights: yes, third-party content (Filius name, icons, graphics) is used with written permission.
 - [ ] Category: Education, secondary Developer Tools **(guess)**.
 - [ ] Price: free **(guess, see decision)**; availability: all territories.
@@ -77,7 +77,7 @@ Name: the store name is "Filius for iPad" (Apple's referential form for product 
 3. **Open in place.** `LSSupportsOpeningDocumentsInPlace = true`, but the app imports a copy and never writes back. Users opening a file from Files may expect saves to go back to that file. Either set it to false (iOS then copies the file into the app) or write back. Not a review blocker.
 4. **Price** (free vs paid).
 5. ~~Display name~~ Decided: "Filius".
-6. **Export compliance.** Remote Link uses ChaChaPoly encryption via Apple's CryptoKit. It is disabled in Release, but compiled in. Options: answer the App Store Connect questions as "uses encryption, only via Apple's OS" (usually exempt, check the current wording), or remove the LAN code from Release builds so the app truly has no encryption.
+6. ~~**Export compliance.**~~ Decided 2026-12-13: declared as encryption within Apple's OS only, `ITSAppUsesNonExemptEncryption = NO`. Background: Remote Link uses ChaChaPoly encryption via Apple's CryptoKit. It is disabled in Release, but compiled in. Options: answer the App Store Connect questions as "uses encryption, only via Apple's OS" (usually exempt, check the current wording), or remove the LAN code from Release builds so the app truly has no encryption.
 
 ## 5. Review notes (paste into App Store Connect)
 
