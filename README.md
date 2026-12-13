@@ -38,7 +38,7 @@ Version 2.0 gives the app a new interface. Simulation, settings and `.fls` files
 - **Dark mode, narrow Split View windows, Dynamic Type and 44 pt touch targets.**
 - **Classic layout**: **Settings › Appearance › Classic layout** brings back the 1.0 interface for classes whose worksheets show it.
 
-App Store screenshots in German, English and French are in [`release/app-store/screenshots/`](release/app-store/screenshots/). The draft release notes are in [`release/notes/redesign-draft.md`](release/notes/redesign-draft.md).
+App Store screenshots in German, English and French are in [`release/app-store/screenshots/`](release/app-store/screenshots/).
 
 ## Main capabilities
 
