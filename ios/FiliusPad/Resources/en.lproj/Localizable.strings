@@ -829,7 +829,7 @@
 "modern.menu.exportPDF" = "PDF document";
 "settings.appearance.title" = "Appearance";
 "settings.appearance.classicLayout" = "Classic layout";
-"settings.appearance.classicLayout.detail" = "Shows the Filius 1.0 interface with the menu bar and device palette instead of the new design. Project files are not affected.";
+"settings.appearance.classicLayout.detail" = "Shows the classic interface with the menu bar and device palette instead of the new design. Project files are not affected.";
 "settings.simulationDetails.title" = "Simulation details";
 "settings.simulationDetails.detailedProtocolBehavior" = "Detailed protocol behavior";
 "settings.simulationDetails.detailedProtocolBehavior.detail" = "Shows extra protocol details such as ARP entries that expire. When off, the simulation behaves like Java Filius. Project files are not affected.";
@@ -1036,11 +1036,11 @@
 "lens.hint.body.4" = "Layer 4 uses ports. A server waits for requests on a fixed port, like 80 for the web.";
 "lens.hint.body.7" = "Layer 7 is the apps people use. Apps are installed in Simulate mode.";
 "tour.layout.title" = "Choose your layout";
-"tour.layout.detail" = "FILIUS has a new design. If you prefer the look of FILIUS 1.0, pick Classic. Projects work the same in both.";
+"tour.layout.detail" = "FILIUS has a new design. If you prefer the classic look with a menu bar, pick Classic. Projects work the same in both.";
 "layout.choice.modern.title" = "New design";
 "layout.choice.modern.detail" = "Floating toolbars, a large canvas and the layer lens.";
 "layout.choice.classic.title" = "Classic";
-"layout.choice.classic.detail" = "The FILIUS 1.0 menu bar and device palette.";
+"layout.choice.classic.detail" = "The classic menu bar and device palette.";
 "layout.choice.hint" = "You can switch at any time under More (…) › Settings › Appearance.";
 "whatsNew.title" = "What's New in FILIUS";
 "whatsNew.done" = "Continue";

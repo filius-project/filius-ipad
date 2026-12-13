@@ -829,7 +829,7 @@
 "modern.menu.exportPDF" = "Document PDF";
 "settings.appearance.title" = "Apparence";
 "settings.appearance.classicLayout" = "Disposition classique";
-"settings.appearance.classicLayout.detail" = "Affiche l’interface de Filius 1.0 avec la barre de menus et la palette d’appareils au lieu du nouveau design. Les fichiers de projet ne sont pas modifiés.";
+"settings.appearance.classicLayout.detail" = "Affiche l’interface classique avec la barre de menus et la palette d’appareils au lieu du nouveau design. Les fichiers de projet ne sont pas modifiés.";
 "settings.simulationDetails.title" = "Détails de la simulation";
 "settings.simulationDetails.detailedProtocolBehavior" = "Comportement détaillé des protocoles";
 "settings.simulationDetails.detailedProtocolBehavior.detail" = "Affiche des détails supplémentaires des protocoles, comme l’expiration des entrées ARP. Désactivé, la simulation se comporte comme Filius Java. Les fichiers de projet ne sont pas modifiés.";
@@ -1036,11 +1036,11 @@
 "lens.hint.body.4" = "La couche 4 utilise des ports. Un serveur attend les requêtes sur un port fixe, comme 80 pour le web.";
 "lens.hint.body.7" = "La couche 7, ce sont les applications utilisées. Elles s'installent en mode Simulation.";
 "tour.layout.title" = "Choisir la disposition";
-"tour.layout.detail" = "FILIUS a un nouveau design. Si vous préférez l'aspect de FILIUS 1.0, choisissez Classique. Les projets fonctionnent de la même façon dans les deux.";
+"tour.layout.detail" = "FILIUS a un nouveau design. Si vous préférez l'aspect classique avec une barre de menus, choisissez Classique. Les projets fonctionnent de la même façon dans les deux.";
 "layout.choice.modern.title" = "Nouveau design";
 "layout.choice.modern.detail" = "Barres d'outils flottantes, grand plan de travail et loupe des couches.";
 "layout.choice.classic.title" = "Classique";
-"layout.choice.classic.detail" = "La barre de menus et la palette d'appareils de FILIUS 1.0.";
+"layout.choice.classic.detail" = "La barre de menus et la palette d'appareils classiques.";
 "layout.choice.hint" = "Vous pouvez changer à tout moment dans Plus (…) › Réglages › Apparence.";
 "whatsNew.title" = "Nouveautés de FILIUS";
 "whatsNew.done" = "Continuer";

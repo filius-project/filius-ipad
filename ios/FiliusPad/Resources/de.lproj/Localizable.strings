@@ -829,7 +829,7 @@
 "modern.menu.exportPDF" = "PDF-Dokument";
 "settings.appearance.title" = "Darstellung";
 "settings.appearance.classicLayout" = "Klassisches Layout";
-"settings.appearance.classicLayout.detail" = "Zeigt die Oberfläche von Filius 1.0 mit Menüleiste und Gerätepalette statt des neuen Designs. Projektdateien ändern sich dadurch nicht.";
+"settings.appearance.classicLayout.detail" = "Zeigt die klassische Oberfläche mit Menüleiste und Gerätepalette statt des neuen Designs. Projektdateien ändern sich dadurch nicht.";
 "settings.simulationDetails.title" = "Simulationsdetails";
 "settings.simulationDetails.detailedProtocolBehavior" = "Detailliertes Protokollverhalten";
 "settings.simulationDetails.detailedProtocolBehavior.detail" = "Zeigt zusätzliche Protokolldetails wie das Altern von ARP-Einträgen. Ausgeschaltet verhält sich die Simulation wie Java-Filius. Projektdateien ändern sich dadurch nicht.";
@@ -1036,11 +1036,11 @@
 "lens.hint.body.4" = "Schicht 4 nutzt Ports. Ein Server wartet auf einem festen Port auf Anfragen, etwa 80 fürs Web.";
 "lens.hint.body.7" = "Schicht 7 sind die Programme, die man benutzt. Programme werden im Simulationsmodus installiert.";
 "tour.layout.title" = "Layout wählen";
-"tour.layout.detail" = "FILIUS hat ein neues Design. Wer das Aussehen von FILIUS 1.0 bevorzugt, wählt Klassisch. Projekte funktionieren in beiden gleich.";
+"tour.layout.detail" = "FILIUS hat ein neues Design. Wer das klassische Aussehen mit Menüleiste bevorzugt, wählt Klassisch. Projekte funktionieren in beiden gleich.";
 "layout.choice.modern.title" = "Neues Design";
 "layout.choice.modern.detail" = "Schwebende Werkzeugleisten, eine große Arbeitsfläche und die Schichtenlupe.";
 "layout.choice.classic.title" = "Klassisch";
-"layout.choice.classic.detail" = "Die Menüleiste und Gerätepalette von FILIUS 1.0.";
+"layout.choice.classic.detail" = "Die klassische Menüleiste und Gerätepalette.";
 "layout.choice.hint" = "Jederzeit umstellbar unter Mehr (…) › Einstellungen › Darstellung.";
 "whatsNew.title" = "Neu in FILIUS";
 "whatsNew.done" = "Weiter";
