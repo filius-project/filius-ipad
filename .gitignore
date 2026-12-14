@@ -37,3 +37,6 @@ xcuserdata/
 /docs/legal/*.pdf
 /docs/legal/private/
 /scripts/legal/
+
+# Xcode Cloud writes TestFlight notes here during the build
+ios/TestFlight/

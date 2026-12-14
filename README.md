@@ -148,6 +148,7 @@ The repository uses a deliberately small CI surface:
 - **Apple Release Readiness** runs after relevant changes reach `main` and confirms a clean unsigned Release compilation against the current Apple submission SDK floor.
 - **Apple Simulator Tests** is manual. A release run splits unit, editor, persistence, and runtime UI coverage into smaller hosted jobs so one long runner does not hold all evidence.
 - **Build Unsigned IPA** is manual and release-oriented. It packages the committed Release build, verifies the project-document contract, records a hash, and uploads the IPA and logs.
+- **Xcode Cloud** archives every change on `main` and uploads it to TestFlight internal testing. See [`docs/release/xcode-cloud.md`](docs/release/xcode-cloud.md).
 - **Real-iPad validation** remains the required physical-device acceptance process for release candidates.
 
 The local Mac is the primary development-test environment. Useful local checks include:
