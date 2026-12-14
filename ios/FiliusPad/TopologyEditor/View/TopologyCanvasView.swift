@@ -9,6 +9,8 @@ struct TopologyCanvasView: View {
     let onDocumentationSelect: (UUID) -> Void
     let onDocumentationDragChanged: (UUID, CGSize) -> Void
     let onDocumentationDragEnded: (UUID) -> Void
+    var onDocumentationResizeChanged: (UUID, TopologyDocumentationResizeHandle, CGSize) -> Void = { _, _, _ in }
+    var onDocumentationResizeEnded: (UUID) -> Void = { _ in }
     let onCanvasPan: (CGSize) -> Void
     let onCanvasPanEnded: () -> Void
     let onMarqueeSelection: (CGRect) -> Void
@@ -122,7 +124,9 @@ struct TopologyCanvasView: View {
             showing: kind,
             onSelect: onDocumentationSelect,
             onDragChanged: onDocumentationDragChanged,
-            onDragEnded: onDocumentationDragEnded
+            onDragEnded: onDocumentationDragEnded,
+            onResizeChanged: onDocumentationResizeChanged,
+            onResizeEnded: onDocumentationResizeEnded
         )
     }
 

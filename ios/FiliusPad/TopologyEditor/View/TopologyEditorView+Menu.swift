@@ -98,10 +98,10 @@ extension TopologyEditorView {
             if state.simulationPhase == .running { handleStopSimulation() }
             send(.setWorkspaceMode(mode: .design))
         case .simulationMode:
-            guard state.workspaceMode == .design, state.simulationPhase == .stopped else { return }
+            guard state.simulationPhase == .stopped else { return }
             handleStartSimulation()
         case .documentationMode:
-            guard state.simulationPhase == .stopped else { return }
+            if state.simulationPhase == .running { handleStopSimulation() }
             send(.setWorkspaceMode(mode: .documentation))
         case .cancel:
             if state.pendingConnection != nil {

@@ -624,6 +624,7 @@ extension TopologyRuntimeDeviceSheet {
                 Spacer(minLength: 8)
                 modernHeaderTabs
                 Spacer(minLength: 8)
+                modernDockButton
                 modernCloseButton
             }
             // Narrow window: the tabs move to a second row.
@@ -631,6 +632,7 @@ extension TopologyRuntimeDeviceSheet {
                 HStack(spacing: 10) {
                     modernDeviceChip
                     Spacer(minLength: 8)
+                    modernDockButton
                     modernCloseButton
                 }
                 ScrollView(.horizontal, showsIndicators: false) { modernHeaderTabs }
@@ -686,6 +688,24 @@ extension TopologyRuntimeDeviceSheet {
             }
             .padding(3)
             .modernDesktopGlass(cornerRadius: 16)
+    }
+
+    /// Puts the computer beside the network so the lens stays visible while you work.
+    @ViewBuilder
+    private var modernDockButton: some View {
+        if let onToggleDock {
+            Button(action: onToggleDock) {
+                Image(systemName: runtimeDockButtonSymbol)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 34, height: 34)
+                    .modernDesktopGlass(cornerRadius: 17)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RuntimeDesktopIconButtonStyle())
+            .accessibilityLabel(runtimeDockButtonTitle)
+            .accessibilityIdentifier("runtime.device.dock")
+        }
     }
 
     private var modernCloseButton: some View {

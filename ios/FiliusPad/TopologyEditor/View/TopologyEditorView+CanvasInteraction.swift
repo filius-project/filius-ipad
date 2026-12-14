@@ -206,6 +206,33 @@ extension TopologyEditorView {
         undoCoordinator.endGrouping(actionName: FiliusLocalization.t("undo.action.moveDocumentation"))
     }
 
+    func handleDocumentationResizeChanged(
+        itemID: UUID,
+        handle: TopologyDocumentationResizeHandle,
+        translation: CGSize
+    ) {
+        guard state.simulationPhase == .stopped, state.workspaceMode == .documentation,
+              let item = state.documentationItems.first(where: { $0.id == itemID })
+        else { return }
+        if documentationResizeStartFrame?.itemID != itemID {
+            undoCoordinator.beginGrouping()
+            documentationResizeStartFrame = (itemID, item.frame)
+        }
+        guard let start = documentationResizeStartFrame?.frame else { return }
+        let scale = max(state.viewport.scale, 0.001)
+        let worldDelta = CGSize(width: translation.width / scale, height: translation.height / scale)
+        var resized = item
+        resized.frame = handle.resizedFrame(from: start, by: worldDelta)
+        guard resized.frame != item.frame else { return }
+        send(.updateDocumentationItem(item: resized))
+    }
+
+    func handleDocumentationResizeEnded(itemID: UUID) {
+        guard documentationResizeStartFrame != nil else { return }
+        documentationResizeStartFrame = nil
+        undoCoordinator.endGrouping(actionName: FiliusLocalization.t("undo.action.resizeDocumentation"))
+    }
+
     func handleCanvasPan(_ delta: CGSize) {
         // Recover if SwiftUI/XCUITest omitted a drag-ended callback after the
         // previous node or documentation gesture. Active translation state is
@@ -220,7 +247,8 @@ extension TopologyEditorView {
         }
 
         guard !nodeDragInFlight,
-              !documentationDragInFlight
+              !documentationDragInFlight,
+              documentationResizeStartFrame == nil
         else {
             return
         }
