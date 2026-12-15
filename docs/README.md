@@ -4,6 +4,7 @@
 
 - [Privacy and export compliance](release/privacy-export-compliance.md)
 - [Upstream material inventory](release/upstream-material-inventory.md): conservative source, resource, fixture, and notice inventory.
+- [Xcode Cloud](release/xcode-cloud.md): signed TestFlight builds from `main`.
 
 ## Legal notices
 
