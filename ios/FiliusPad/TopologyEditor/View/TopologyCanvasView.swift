@@ -9,6 +9,8 @@ struct TopologyCanvasView: View {
     let onDocumentationSelect: (UUID) -> Void
     let onDocumentationDragChanged: (UUID, CGSize) -> Void
     let onDocumentationDragEnded: (UUID) -> Void
+    var onDocumentationResizeChanged: (UUID, TopologyDocumentationResizeHandle, CGSize) -> Void = { _, _, _ in }
+    var onDocumentationResizeEnded: (UUID) -> Void = { _ in }
     let onCanvasPan: (CGSize) -> Void
     let onCanvasPanEnded: () -> Void
     let onMarqueeSelection: (CGRect) -> Void
@@ -122,7 +124,9 @@ struct TopologyCanvasView: View {
             showing: kind,
             onSelect: onDocumentationSelect,
             onDragChanged: onDocumentationDragChanged,
-            onDragEnded: onDocumentationDragEnded
+            onDragEnded: onDocumentationDragEnded,
+            onResizeChanged: onDocumentationResizeChanged,
+            onResizeEnded: onDocumentationResizeEnded
         )
     }
 
@@ -309,14 +313,10 @@ struct TopologyCanvasView: View {
 
         return VStack(spacing: 4) {
             Group {
-                if node.kind == .remoteLink {
-                    RemoteLinkSymbolView(status: state.remoteLinkVisualState(for: node.id))
-                        .padding(8)
-                } else {
-                    Image(systemName: TopologyCanvasNodeStyle.symbol(for: node.kind))
-                        .font(.system(size: 24, weight: .medium))
-                        .foregroundStyle(isBelowLens ? FiliusTheme.disabledText : FiliusTheme.ink)
-                }
+                // Every device, Remote Link included, uses the 2.0 symbol; the Java artwork is for Classic only.
+                Image(systemName: TopologyCanvasNodeStyle.symbol(for: node.kind))
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundStyle(isBelowLens ? FiliusTheme.disabledText : FiliusTheme.ink)
             }
             .frame(width: 60, height: 60)
             .background(FiliusTheme.panel, in: RoundedRectangle(cornerRadius: FiliusTheme.Radius.node, style: .continuous))
@@ -325,6 +325,11 @@ struct TopologyCanvasView: View {
                     .stroke(isSelected ? FiliusTheme.brandRed : layerColor, lineWidth: isSelected ? 3 : 2)
             }
             .shadow(color: FiliusTheme.shadow.opacity(0.1), radius: 7, y: 4)
+            .overlay(alignment: .bottomTrailing) {
+                if node.kind == .remoteLink, let status = state.remoteLinkVisualState(for: node.id) {
+                    RemoteLinkStatusBadge(status: status).offset(x: 6, y: 6)
+                }
+            }
             .overlay(alignment: .topTrailing) {
                 if lens != nil {
                     FiliusLayerBadge(layer: highestLayer).offset(x: 10, y: -8)

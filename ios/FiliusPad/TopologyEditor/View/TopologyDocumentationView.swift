@@ -125,6 +125,8 @@ struct TopologyDocumentationLayer: View {
     let onSelect: (UUID) -> Void
     let onDragChanged: (UUID, CGSize) -> Void
     let onDragEnded: (UUID) -> Void
+    var onResizeChanged: (UUID, TopologyDocumentationResizeHandle, CGSize) -> Void = { _, _, _ in }
+    var onResizeEnded: (UUID) -> Void = { _ in }
 
     var body: some View {
         ZStack {
@@ -133,8 +135,49 @@ struct TopologyDocumentationLayer: View {
                     itemView(item)
                 }
             }
+            if let selected = selectedEditableItem {
+                resizeHandles(for: selected)
+            }
         }
         .accessibilityIdentifier("canvas.documentationLayer.\(showing?.rawValue ?? "all")")
+    }
+
+    private var selectedEditableItem: TopologyDocumentationItem? {
+        guard state.workspaceMode == .documentation, state.simulationPhase == .stopped,
+              let id = state.selectedDocumentationItemID,
+              let item = state.documentationItems.first(where: { $0.id == id }),
+              showing == nil || item.kind == showing,
+              item.hasSafeRenderValues
+        else { return nil }
+        return item
+    }
+
+    /// Corner and side handles: drag one to resize the selected item.
+    private func resizeHandles(for item: TopologyDocumentationItem) -> some View {
+        let origin = state.viewport.worldToScreen(item.frame.origin)
+        let size = CGSize(
+            width: item.frame.width * state.viewport.scale,
+            height: item.frame.height * state.viewport.scale
+        )
+        return ForEach(TopologyDocumentationResizeHandle.allCases) { handle in
+            Circle()
+                .fill(Color.white)
+                .overlay { Circle().stroke(Color.accentColor, lineWidth: 2) }
+                .frame(width: 14, height: 14)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+                .position(
+                    x: origin.x + size.width * handle.unitPoint.x,
+                    y: origin.y + size.height * handle.unitPoint.y
+                )
+                .highPriorityGesture(
+                    DragGesture(minimumDistance: 1)
+                        .onChanged { value in onResizeChanged(item.id, handle, value.translation) }
+                        .onEnded { _ in onResizeEnded(item.id) }
+                )
+                .accessibilityHidden(true)
+                .accessibilityIdentifier("canvas.documentation.resize.\(handle.rawValue)")
+        }
     }
 
     private func itemView(_ item: TopologyDocumentationItem) -> some View {

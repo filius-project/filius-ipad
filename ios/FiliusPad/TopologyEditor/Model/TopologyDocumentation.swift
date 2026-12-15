@@ -233,3 +233,43 @@ func deterministicDocumentationUUID(seed: String) -> UUID {
     )
     return UUID(uuid: tuple)
 }
+
+/// A drag handle on a selected documentation item. The opposite edge or corner stays put.
+enum TopologyDocumentationResizeHandle: String, CaseIterable, Identifiable {
+    case topLeft, top, topRight, right, bottomRight, bottom, bottomLeft, left
+
+    var id: String { rawValue }
+
+    /// Position on the item, as a fraction of its width and height.
+    var unitPoint: CGPoint {
+        switch self {
+        case .topLeft: CGPoint(x: 0, y: 0)
+        case .top: CGPoint(x: 0.5, y: 0)
+        case .topRight: CGPoint(x: 1, y: 0)
+        case .right: CGPoint(x: 1, y: 0.5)
+        case .bottomRight: CGPoint(x: 1, y: 1)
+        case .bottom: CGPoint(x: 0.5, y: 1)
+        case .bottomLeft: CGPoint(x: 0, y: 1)
+        case .left: CGPoint(x: 0, y: 0.5)
+        }
+    }
+
+    private var movesLeft: Bool { self == .topLeft || self == .left || self == .bottomLeft }
+    private var movesRight: Bool { self == .topRight || self == .right || self == .bottomRight }
+    private var movesTop: Bool { self == .topLeft || self == .top || self == .topRight }
+    private var movesBottom: Bool { self == .bottomLeft || self == .bottom || self == .bottomRight }
+
+    /// The frame after dragging this handle by `delta` (world units) from `start`.
+    /// The item never gets smaller than the minimum size and never flips over.
+    func resizedFrame(from start: CGRect, by delta: CGSize) -> CGRect {
+        let minimum = TopologyDocumentationItem.minimumSize
+        var minX = start.minX, maxX = start.maxX, minY = start.minY, maxY = start.maxY
+        if movesLeft { minX = min(start.minX + delta.width, start.maxX - minimum.width) }
+        if movesRight { maxX = max(start.maxX + delta.width, start.minX + minimum.width) }
+        if movesTop { minY = min(start.minY + delta.height, start.maxY - minimum.height) }
+        if movesBottom { maxY = max(start.maxY + delta.height, start.minY + minimum.height) }
+        return TopologyDocumentationItem.normalizedFrame(
+            CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+        )
+    }
+}

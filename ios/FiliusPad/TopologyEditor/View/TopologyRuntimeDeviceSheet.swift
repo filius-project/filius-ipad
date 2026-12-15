@@ -95,6 +95,10 @@ struct TopologyRuntimeDeviceSheet: View {
     let nodeKind: TopologyNodeKind
     /// Redesign: the Mac-style desktop (Figma R3).
     var modernStyle = false
+    /// Shown beside the network (true) or full screen (false).
+    var isDocked = false
+    /// nil where the window is too narrow to show the device beside the network.
+    var onToggleDock: (() -> Void)?
     let configuration: TopologyRuntimeDeviceConfiguration?
     let interfaceConfigurations: [TopologyRuntimeInterfaceConfigurationItem]
     let manualRoutes: [TopologyRuntimeManualRoute]
@@ -409,9 +413,13 @@ struct TopologyRuntimeDeviceSheet: View {
         onFileSystemRenameItem: @escaping (String, String) -> Void,
         onFileSystemDeleteItem: @escaping (String, Bool) -> Void,
         onClose: @escaping () -> Void,
-        modernStyle: Bool = false
+        modernStyle: Bool = false,
+        isDocked: Bool = false,
+        onToggleDock: (() -> Void)? = nil
     ) {
         self.modernStyle = modernStyle
+        self.isDocked = isDocked
+        self.onToggleDock = onToggleDock
         self.nodeID = nodeID
         self.nodeKind = nodeKind
         self.configuration = configuration
@@ -597,6 +605,14 @@ struct TopologyRuntimeDeviceSheet: View {
         _textEditorDraftInput = State(initialValue: textEditorDraft ?? "")
     }
 
+    var runtimeDockButtonTitle: String {
+        FiliusLocalization.t(isDocked ? "runtime.device.undock" : "runtime.device.dock")
+    }
+
+    var runtimeDockButtonSymbol: String {
+        isDocked ? "arrow.up.left.and.arrow.down.right" : "rectangle.righthalf.inset.filled"
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -627,6 +643,14 @@ struct TopologyRuntimeDeviceSheet: View {
             .navigationTitle(FiliusLocalization.t("ui.10e5fb22ae76"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if !isDesktopRuntimeNode, let onToggleDock {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(action: onToggleDock) {
+                            Label(runtimeDockButtonTitle, systemImage: runtimeDockButtonSymbol)
+                        }
+                        .accessibilityIdentifier("runtime.device.dock")
+                    }
+                }
                 if !isDesktopRuntimeNode {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(FiliusLocalization.t("ui.e9b450d14bc2"), action: onClose)

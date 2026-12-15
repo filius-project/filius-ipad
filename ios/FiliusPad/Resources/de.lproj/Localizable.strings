@@ -180,6 +180,8 @@
 "runtime.app.webBrowser" = "Webbrowser";
 "runtime.app.webBrowser.description" = "Hostnamen auflösen und HTTP-Inhalte über deterministisches TCP abrufen";
 "runtime.device" = "Gerät: %@";
+"runtime.device.dock" = "Neben dem Netzwerk zeigen";
+"runtime.device.undock" = "Vollbild";
 "runtime.dhcp.activeLease" = "Aktiver Lease: %@/%@";
 "runtime.dhcp.noLease" = "Kein aktiver DHCP-Lease für dieses Gerät";
 "runtime.dnsRecord" = "%@ → %@";
@@ -459,6 +461,7 @@
 "undo.action.createDocumentation" = "Dokumentation hinzufügen";
 "undo.action.moveDocumentation" = "Dokumentation bewegen";
 "undo.action.editDocumentation" = "Dokumentation bearbeiten";
+"undo.action.resizeDocumentation" = "Größe der Dokumentation ändern";
 "undo.action.configureDevice" = "Gerät konfigurieren";
 "undo.action.editProtocolApplication" = "Protokollanwendung bearbeiten";
 "menu.documentation" = "Dokumentation";

@@ -5357,6 +5357,38 @@ final class TopologyEditorReducerTests: XCTestCase {
         XCTAssertNil(state.selectedDocumentationItemID)
     }
 
+    func testDocumentationResizeHandlesKeepTheOppositeEdgeAndMinimumSize() {
+        let start = CGRect(x: 100, y: 100, width: 240, height: 140)
+
+        XCTAssertEqual(
+            TopologyDocumentationResizeHandle.bottomRight.resizedFrame(from: start, by: CGSize(width: 60, height: 30)),
+            CGRect(x: 100, y: 100, width: 300, height: 170)
+        )
+        XCTAssertEqual(
+            TopologyDocumentationResizeHandle.topLeft.resizedFrame(from: start, by: CGSize(width: -20, height: -10)),
+            CGRect(x: 80, y: 90, width: 260, height: 150)
+        )
+        // Side handles change one dimension only.
+        XCTAssertEqual(
+            TopologyDocumentationResizeHandle.right.resizedFrame(from: start, by: CGSize(width: 40, height: 99)),
+            CGRect(x: 100, y: 100, width: 280, height: 140)
+        )
+        XCTAssertEqual(
+            TopologyDocumentationResizeHandle.top.resizedFrame(from: start, by: CGSize(width: 99, height: 40)),
+            CGRect(x: 100, y: 140, width: 240, height: 100)
+        )
+        // Dragging past the opposite edge stops at the minimum size instead of flipping.
+        let minimum = TopologyDocumentationItem.minimumSize
+        XCTAssertEqual(
+            TopologyDocumentationResizeHandle.left.resizedFrame(from: start, by: CGSize(width: 500, height: 0)),
+            CGRect(x: start.maxX - minimum.width, y: 100, width: minimum.width, height: 140)
+        )
+        XCTAssertEqual(
+            TopologyDocumentationResizeHandle.bottom.resizedFrame(from: start, by: CGSize(width: 0, height: -500)),
+            CGRect(x: 100, y: 100, width: 240, height: minimum.height)
+        )
+    }
+
     func testTerminalFilesystemCommandsUsePerDeviceWorkingDirectoryAndSharedVFS() {
         var state = TopologyEditorState()
         let nodeID = addNode(kind: .pc, at: CGPoint(x: 30, y: 30), to: &state)

@@ -52,20 +52,22 @@ extension TopologyEditorView {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 0) {
                         Spacer(minLength: isModernDesignCanvas ? 196 : 16)
-                        FiliusLensPill(lens: $layerLens)
+                        FiliusLensPill(lens: lensBinding)
                         Spacer(minLength: 16)
                     }
                     // Narrow window: scrolls, and sits above the tool pill.
                     ScrollView(.horizontal, showsIndicators: false) {
-                        FiliusLensPill(lens: $layerLens).padding(.horizontal, 16).padding(.vertical, 6)
+                        FiliusLensPill(lens: lensBinding).padding(.horizontal, 16).padding(.vertical, 6)
                     }
                     .padding(.bottom, isModernDesignCanvas ? 76 : 0)
                 }
                 .padding(.bottom, 16)
+                // Centred on the visible network when a device sits beside it.
+                .padding(.trailing, showsDockedRuntimeDevice ? dockedRuntimeDeviceWidth + 16 : 0)
             }
         }
         .overlay(alignment: .topTrailing) {
-            if let layerLens, isModernCanvasVisible, regularInspectorNodeID == nil {
+            if let layerLens, isModernCanvasVisible, regularInspectorNodeID == nil, !showsDockedRuntimeDevice {
                 FiliusLensHint(lens: layerLens)
                     .padding(.trailing, 16)
                     .padding(.top, modernTopBarHeight + 20)
@@ -88,7 +90,8 @@ extension TopologyEditorView {
         }
         .overlay(alignment: .bottomTrailing) {
             // Narrow windows show the time in the project chip only.
-            if state.simulationPhase == .running && appPreferences.showsVirtualClock && dataExchangeNodeID == nil && isRegularEditorLayout {
+            if state.simulationPhase == .running && appPreferences.showsVirtualClock && dataExchangeNodeID == nil
+                && isRegularEditorLayout && !showsDockedRuntimeDevice {
                 TopologyVirtualClockStatusView(
                     currentTimeMilliseconds: state.networkRuntime.state.currentTimeMilliseconds,
                     speed: appPreferences.simulationSpeed
@@ -105,6 +108,23 @@ extension TopologyEditorView {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .overlay(alignment: .trailing) {
+            // The device beside the network: the lens, packets and cables stay visible while you work.
+            if showsDockedRuntimeDevice, let nodeID = state.openedRuntimeDeviceID {
+                runtimeDeviceSheet(for: nodeID)
+                    .id(nodeID)
+                    .frame(width: dockedRuntimeDeviceWidth)
+                    .frame(maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: FiliusTheme.Radius.bar, style: .continuous))
+                    .shadow(color: FiliusTheme.shadow.opacity(0.18), radius: 12, y: 4)
+                    .padding(.trailing, 16)
+                    .padding(.top, modernTopBarHeight + 20)
+                    .padding(.bottom, 16)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .accessibilityIdentifier("runtime.device.docked")
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: showsDockedRuntimeDevice)
         .animation(.easeInOut(duration: 0.25), value: dataExchangeNodeID)
         .animation(.easeInOut(duration: 0.2), value: regularInspectorNodeID)
         .animation(.easeInOut(duration: 0.2), value: layerLens)
@@ -132,6 +152,44 @@ extension TopologyEditorView {
                 switchDesignConfiguration(to: nodeID)
             }
         }
+    }
+
+    /// A device can sit beside the network in the new design when the window is wide enough.
+    var canDockRuntimeDevice: Bool {
+        !showsClassicChrome && modernWorkspaceWidth >= 760
+    }
+
+    /// With no choice made, a device opens beside the network while a lens is on.
+    var isRuntimeDeviceDocked: Bool {
+        canDockRuntimeDevice && (runtimeDeviceDockPreference ?? (layerLens != nil))
+    }
+
+    var showsDockedRuntimeDevice: Bool {
+        guard isRuntimeDeviceDocked, state.simulationPhase == .running,
+              let nodeID = state.openedRuntimeDeviceID
+        else { return false }
+        return state.graph.containsNode(id: nodeID)
+    }
+
+    var dockedRuntimeDeviceWidth: CGFloat {
+        min(max(modernWorkspaceWidth * 0.46, 360), 560)
+    }
+
+    func toggleRuntimeDeviceDock() {
+        runtimeDeviceDockPreference = !isRuntimeDeviceDocked
+    }
+
+    /// Turning the lens off keeps an open device where it is.
+    private var lensBinding: Binding<FiliusLayer?> {
+        Binding(
+            get: { layerLens },
+            set: { newValue in
+                if newValue == nil, runtimeDeviceDockPreference == nil, showsDockedRuntimeDevice {
+                    runtimeDeviceDockPreference = true
+                }
+                layerLens = newValue
+            }
+        )
     }
 
     private var isModernCanvasVisible: Bool {
@@ -255,7 +313,8 @@ extension TopologyEditorView {
                 symbol: .simulate,
                 identifier: "runtime.control.start",
                 selected: state.simulationPhase == .running,
-                enabled: state.workspaceMode == .design && state.simulationPhase == .stopped,
+                // Starting the simulation also leaves Document mode, so it is reachable from both.
+                enabled: state.simulationPhase == .stopped,
                 filledTint: FiliusTheme.simulateGreen,
                 action: handleStartSimulation
             )
@@ -264,8 +323,10 @@ extension TopologyEditorView {
                 symbol: .document,
                 identifier: "java.mode.documentation",
                 selected: state.simulationPhase == .stopped && state.workspaceMode == .documentation,
-                enabled: state.simulationPhase == .stopped
+                enabled: state.simulationPhase == .running || state.workspaceMode != .documentation
             ) {
+                // Go straight from Simulate to Document: stop the simulation first, like Build does.
+                if state.simulationPhase == .running { handleStopSimulation() }
                 send(.setWorkspaceMode(mode: .documentation))
             }
         }

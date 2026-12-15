@@ -55,6 +55,8 @@ struct TopologyEditorView: View {
     @State var activeDocumentationDragTranslations: [UUID: CGSize] = [:]
     @State var nodeDragInFlight = false
     @State var documentationDragInFlight = false
+    /// Frame of the item when the current resize drag began.
+    @State var documentationResizeStartFrame: (itemID: UUID, frame: CGRect)?
     @State var isHardwarePaletteCollapsed = false
     @State var modernTopBarHeight: CGFloat = 60
     /// The layer lens is view state: it changes no project data and adds no undo step.
@@ -73,6 +75,9 @@ struct TopologyEditorView: View {
     @State var pendingConfigurationSelection: PendingConfigurationSelection?
     @State var isShowingUnsavedConfigurationAlert = false
     @State var isRegularEditorLayout = true
+    /// nil follows the lens: with a lens on, a device opens beside the network instead of full screen.
+    @State var runtimeDeviceDockPreference: Bool?
+    @State var modernWorkspaceWidth: CGFloat = 0
     @State var connectionPortPickerNodeID: UUID?
     @State var pendingRouterPortRemoval: RouterPortRemovalItem?
     @State var isImportingFiliusProject = false
@@ -214,9 +219,11 @@ struct TopologyEditorView: View {
                 }
                     .onAppear {
                         isRegularEditorLayout = !usesCompactEditorLayout(width: proxy.size.width)
+                        modernWorkspaceWidth = proxy.size.width
                     }
                     .onChange(of: proxy.size.width) { _, width in
                         isRegularEditorLayout = !usesCompactEditorLayout(width: width)
+                        modernWorkspaceWidth = width
                     }
             }
         }
@@ -561,6 +568,8 @@ struct TopologyEditorView: View {
             onDocumentationSelect: { send(.selectDocumentationItem(itemID: $0)) },
             onDocumentationDragChanged: handleDocumentationDragChanged,
             onDocumentationDragEnded: handleDocumentationDragEnded,
+            onDocumentationResizeChanged: handleDocumentationResizeChanged,
+            onDocumentationResizeEnded: handleDocumentationResizeEnded,
             onCanvasPan: handleCanvasPan,
             onCanvasPanEnded: {
                 nodeDragInFlight = false
@@ -810,7 +819,8 @@ struct TopologyEditorView: View {
         Binding(
             get: {
                 guard let nodeID = state.openedRuntimeDeviceID,
-                      state.graph.containsNode(id: nodeID)
+                      state.graph.containsNode(id: nodeID),
+                      !isRuntimeDeviceDocked
                 else {
                     return nil
                 }
@@ -819,6 +829,8 @@ struct TopologyEditorView: View {
             },
             set: { newValue in
                 guard let newValue else {
+                    // Moving the device beside the network dismisses the cover; the device stays open.
+                    if isRuntimeDeviceDocked { return }
                     send(.closeRuntimeDevice)
                     return
                 }

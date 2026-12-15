@@ -338,7 +338,9 @@ extension TopologyEditorView {
             onClose: {
                 send(.closeRuntimeDevice)
             },
-            modernStyle: !showsClassicChrome
+            modernStyle: !showsClassicChrome,
+            isDocked: isRuntimeDeviceDocked,
+            onToggleDock: canDockRuntimeDevice ? toggleRuntimeDeviceDock : nil
         )
         .presentationDetents([.large])
     }

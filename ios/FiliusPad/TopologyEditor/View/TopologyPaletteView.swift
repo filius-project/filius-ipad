@@ -99,15 +99,24 @@ struct RemoteLinkSymbolView: View {
                 contentMode: .fit
             )
             if let status {
-                Image(systemName: status.systemImage)
-                    .font(.system(size: 9, weight: .black))
-                    .foregroundStyle(.white)
-                    .frame(width: 18, height: 18)
-                    .background(status.color, in: Circle())
-                    .overlay(Circle().stroke(.white, lineWidth: 2))
+                RemoteLinkStatusBadge(status: status)
                     .offset(x: 27, y: 18)
             }
         }
+    }
+}
+
+/// Pairing state of a Remote Link, drawn on its icon in both layouts.
+struct RemoteLinkStatusBadge: View {
+    let status: RemoteLinkVisualState
+
+    var body: some View {
+        Image(systemName: status.systemImage)
+            .font(.system(size: 9, weight: .black))
+            .foregroundStyle(.white)
+            .frame(width: 18, height: 18)
+            .background(status.color, in: Circle())
+            .overlay(Circle().stroke(.white, lineWidth: 2))
     }
 }
 
