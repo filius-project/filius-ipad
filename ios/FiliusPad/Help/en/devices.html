@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices and connections</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Contents"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="interface.html">Interface and controls</a><a href="devices.html" class=current>Devices and connections</a><a href="design.html">Design mode</a><a href="simulation.html">Simulation mode</a><a href="networking.html">Networking features</a><a href="applications.html">Simulated applications</a><a href="compatibility.html">FILIUS compatibility</a><a href="troubleshooting.html">Troubleshooting</a><a href="about.html">About Filius on iPad</a></nav>
+<main>
+<h1>Devices and connections</h1>
+<p class="lead">Cable, PC, notebook, switch, router, gateway, and Remote link explained in detail.</p>
+<p>The device sidebar on the left creates the physical topology. Every device has a different role and set of ports. The icons below are the ones from the Classic layout; the new design shows the same devices with simpler symbols and a label.</p>
+<h2 id="device-cable">Cable tool</h2>
+<p><img class="doc-device" src="../assets/devices/cable.png" alt="Cable tool from Filius on iPad"></p>
+<p>The cable tool joins two free ports. In the new design it is in the tool pill in the bottom-left corner.</p>
+<ol>
+<li>Choose <strong>Cable</strong>.</li>
+<li>Tap the first device or port.</li>
+<li>Tap the destination device or port.</li>
+<li>Confirm that the connection line is visible.</li>
+</ol>
+<p>A port cannot carry multiple cables at the same time. A switch therefore supplies many ports. A direct PC-to-PC connection is useful for the first ping test.</p>
+<h2 id="device-pc">PC</h2>
+<p><img class="doc-device" src="../assets/devices/pc.png" alt="PC icon"></p>
+<p><strong>Role:</strong> Simulated endpoint for user applications and server services.<br />
+<strong>Default port:</strong> <code>eth0</code><br />
+<strong>Typical settings:</strong> IPv4 address, subnet mask, default gateway, and optional DHCP.<br />
+<strong>Typical use:</strong> Command line, browser, email client, web server, DNS server, or DHCP server.</p>
+<p>A PC and notebook behave the same at network level. Their different icons make roles easier to recognise in a diagram.</p>
+<h2 id="device-notebook">Notebook</h2>
+<p><img class="doc-device" src="../assets/devices/notebook.png" alt="Notebook icon"></p>
+<p><strong>Role:</strong> Mobile endpoint with the same simulated application environment as a PC.<br />
+<strong>Default port:</strong> <code>eth0</code><br />
+<strong>Typical use:</strong> Second ping participant, web client, email client, or peer-to-peer node.</p>
+<p>Filius on iPad does not simulate real Wi-Fi here. The notebook is also attached through a virtual cable.</p>
+<h2 id="device-switch">Switch</h2>
+<p><img class="doc-device" src="../assets/devices/switch.png" alt="Switch icon"></p>
+<p><strong>Role:</strong> Connects several devices in one LAN.<br />
+<strong>Ports:</strong> 24 physical ports (<code>sw1</code> through <code>sw24</code>).<br />
+<strong>Learning goal:</strong> Ethernet forwarding, MAC learning, and a star topology.</p>
+<p>A switch is not a router: it joins devices in a local network but does not automatically provide a path into a different IPv4 subnet.</p>
+<h2 id="device-router">Router</h2>
+<p><img class="doc-device" src="../assets/devices/router.png" alt="Router icon"></p>
+<p><strong>Role:</strong> Forwards IPv4 packets between different subnets.<br />
+<strong>Initial configuration:</strong> One interface (<code>rt1</code>); more interfaces can be added for further networks.<br />
+<strong>Typical settings:</strong> Address and mask for each interface plus forwarding or route entries.</p>
+<p>Each attached network needs a router interface with an address from that network. End devices use the matching router address as their default gateway.</p>
+<h2 id="device-gateway">Gateway</h2>
+<p><img class="doc-device" src="../assets/devices/gateway.png" alt="Gateway icon"></p>
+<p><strong>Role:</strong> Connects a LAN side to a WAN side and can demonstrate address translation.<br />
+<strong>Ports:</strong> Fixed <code>wan0</code> and <code>lan0</code>.<br />
+<strong>Typical use:</strong> An internal network communicates with a second network through one external address; the NAT table can be inspected and reset in Simulate mode.</p>
+<p>Connect the internal network to <code>lan0</code> and the outer network to <code>wan0</code>.</p>
+<h2 id="device-remote-link">Remote Link</h2>
+<p><img class="doc-device" src="../assets/devices/remote-link.png" alt="Remote Link icon"></p>
+<p><strong>Role:</strong> Creates a deterministic point-to-point connection between two separately drawn areas of the topology.<br />
+<strong>Port:</strong> <code>remote0</code><br />
+<strong>Configuration:</strong> Enable both Remote Links and assign the same unique pair ID.</p>
+<p>In Filius on iPad 2.1, Remote links pair <strong>inside one project</strong> only. The <strong>Another iPad</strong> connection over the local network is not available yet; see <a href="compatibility.html">Compatibility</a>.</p>
+<p>Status indicators distinguish unpaired, active, ambiguous, and disabled states. Exactly two enabled links with the same pair ID form a pair. No real host-network sockets are opened.</p>
+<h2 id="unsupported-device">Unsupported device</h2>
+<p>Unknown device kinds imported from <code>.fls</code> files can be preserved as placeholders. They are marked but may not have editable or simulated behaviour. See <a href="compatibility.html">Compatibility</a>.</p>
+<h2 id="which-item-should-i-use">Which item should I use?</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Recommended topology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First ping</td>
+<td>Two endpoints and one direct cable</td>
+</tr>
+<tr>
+<td>Several devices in one LAN</td>
+<td>Endpoints → switch</td>
+</tr>
+<tr>
+<td>Two IPv4 subnets</td>
+<td>One LAN per side → router</td>
+</tr>
+<tr>
+<td>Observe LAN/WAN and NAT</td>
+<td>Internal LAN → gateway → external network</td>
+</tr>
+<tr>
+<td>Join separated diagram areas</td>
+<td>Two Remote Links with the same pair ID</td>
+</tr>
+<tr>
+<td>Test a client/server application</td>
+<td>Two endpoints with the appropriate applications installed</td>
+</tr>
+</tbody>
+</table>
+<aside class="tip" markdown="0"><strong>Tip</strong><p>Name devices after their role, such as <code>Client</code>, <code>Web server</code>, <code>DNS</code>, or <code>Router A</code>. That is more useful for teaching and for the Data exchange panel than many identically named PCs.</p></aside>
+<footer>Offline handbook · from the filius.app website</footer>
+</main>
+</body>
+</html>

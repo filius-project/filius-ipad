@@ -50,6 +50,10 @@ struct TopologyEditorView: View {
     let stateReplacementGeneration: UInt64
     let onExternalStateReplacement: (TopologyEditorState) -> Void
     let onRestoreAppPreferences: () -> Void
+    /// The interactive tour runs on a practice project that the app swaps in and out.
+    var isTourActive = false
+    var onBeginTour: () -> Void = {}
+    var onEndTour: () -> Void = {}
 
     @State var activeNodeDragTranslations: [UUID: CGSize] = [:]
     @State var activeDocumentationDragTranslations: [UUID: CGSize] = [:]
@@ -102,6 +106,11 @@ struct TopologyEditorView: View {
     @State var isShowingProtocolApplicationBuilder = false
     @State var isShowingGuidedTour = false
     @State var isShowingWhatsNew = false
+    @State var itemHelpTopic: FiliusHelpTopic?
+    @State var isShowingHandbook = false
+    @State var tourStep: FiliusTourStep = .welcome
+    @State var tourSavedLens: FiliusLayer?
+    @State var tourSavedPaletteCollapsed = false
     @StateObject var undoCoordinator = TopologyEditorUndoCoordinator()
     @StateObject var lanRemoteLinkController = TopologyRemoteLinkLANController()
     @ObservedObject var cableHighlights = TopologyCableHighlightCenter.shared
@@ -228,8 +237,13 @@ struct TopologyEditorView: View {
             }
         }
         .background(FiliusExperienceTokens.javaPanelSurface)
-        // The redesign follows the system appearance; classic was drawn for light only.
-        .preferredColorScheme(showsClassicChrome ? .light : nil)
+        // The redesign follows the Appearance setting; classic was drawn for light only.
+        .preferredColorScheme(showsClassicChrome ? .light : appPreferences.appearance.colorScheme)
+        .background {
+            FiliusWindowAppearance(style: showsClassicChrome ? .light : appPreferences.appearance.interfaceStyle)
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+        }
         .allowsHitTesting(!isPersistenceBusy)
         .overlay(alignment: .topLeading) {
             if isUITesting {
@@ -260,6 +274,7 @@ struct TopologyEditorView: View {
             TopologyContextualHelpSheet(context: currentHelpContext)
                 .presentationDetents([.medium, .large])
         }
+        .modifier(FiliusHelpPresentation(topic: $itemHelpTopic, isShowingHandbook: $isShowingHandbook))
         .sheet(isPresented: $isShowingProductInformation) {
             TopologyProductInformationSheet(metadata: .current())
                 .presentationDetents([.medium, .large])
@@ -267,11 +282,12 @@ struct TopologyEditorView: View {
         .sheet(isPresented: $isShowingProductSettings) {
             TopologyProductSettingsSheet(
                 preferences: $appPreferences,
+                canShowGuidedTour: showsClassicChrome || canStartTour,
                 onShowGuidedTour: {
                     isShowingProductSettings = false
                     Task { @MainActor in
                         await Task.yield()
-                        isShowingGuidedTour = true
+                        startTour()
                     }
                 },
                 onRestoreDefaults: onRestoreAppPreferences
@@ -454,7 +470,8 @@ struct TopologyEditorView: View {
                 onEditSelected: { documentationEditorItemID = state.selectedDocumentationItemID },
                 onDeleteSelected: { send(.deleteSelectedDocumentationItem) },
                 onExportImage: prepareDocumentationImageExport,
-                onExportPDF: prepareDocumentationPDFExport
+                onExportPDF: prepareDocumentationPDFExport,
+                modernStyle: !showsClassicChrome
             )
             .zIndex(1)
             canvasWorkspace
@@ -540,21 +557,31 @@ struct TopologyEditorView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(FiliusLocalization.t("ui.e4fecfcb0f1c"))
                     .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(showsClassicChrome ? Color.black : FiliusTheme.ink)
                 Text(selectedDocumentationItem.map { FiliusLocalization.t("editor.selected", $0.kind.rawValue) }
                     ?? FiliusLocalization.t("help.documentation.create.detail"))
                     .font(.system(size: 11))
-                    .foregroundStyle(Color.black.opacity(0.72))
+                    .foregroundStyle(showsClassicChrome ? Color.black.opacity(0.72) : FiliusTheme.secondaryText)
             }
             Spacer()
             Text(FiliusLocalization.t("editor.elementCount", state.documentationItems.count))
                 .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(showsClassicChrome ? Color.black : FiliusTheme.ink)
                 .padding(.trailing, 14)
         }
         .padding(.horizontal, 14)
         .frame(height: 76)
-        .background { JavaConfigurationBackground() }
+        .background {
+            if showsClassicChrome {
+                JavaConfigurationBackground()
+            } else {
+                FiliusTheme.panel
+            }
+        }
         .overlay(alignment: .top) {
-            Rectangle().fill(Color.black.opacity(0.3)).frame(height: 1)
+            Rectangle()
+                .fill(showsClassicChrome ? Color.black.opacity(0.3) : FiliusTheme.gridDot)
+                .frame(height: 1)
         }
         .accessibilityIdentifier("documentation.status")
     }
@@ -586,7 +613,8 @@ struct TopologyEditorView: View {
             onInspectRuntimeNode: { send(.openRuntimeDevice(nodeID: $0)) },
             onDeleteLink: { send(.deleteLink(linkID: $0)) },
             nodeStyle: showsClassicChrome ? .classic : .tile,
-            lens: showsClassicChrome ? nil : layerLens
+            lens: showsClassicChrome ? nil : layerLens,
+            onShowNodeHelp: { itemHelpTopic = FiliusHelpTopic(kind: $0) }
         )
         // Nodes are positioned in the panned canvas coordinate space. Clip
         // that rendering to the canvas viewport so it cannot paint over the
@@ -885,8 +913,8 @@ struct TopologyEditorView: View {
             let url = URL(fileURLWithPath: arguments[index + 1])
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { importFiliusProject(at: url) }
         }
-        if !isUITesting && !appPreferences.hasCompletedGuidedTour {
-            isShowingGuidedTour = true
+        if arguments.contains("-start-tour") || (!isUITesting && !appPreferences.hasCompletedGuidedTour) {
+            startTour()
         } else if !isUITesting && appPreferences.lastSeenWhatsNewRelease != FiliusWhatsNew.release {
             isShowingWhatsNew = true
         }
@@ -908,7 +936,8 @@ struct TopologyEditorView: View {
         flushLANRemoteLinkOutboundFrames()
         reconcileLANRemoteLinks()
 
-        guard let actionNameKey = action.undoActionNameKey,
+        guard !isTourActive,
+              let actionNameKey = action.undoActionNameKey,
               before.simulationPhase == .stopped,
               snapshot.simulationPhase == .stopped,
               snapshot.persistenceRevision != before.persistenceRevision

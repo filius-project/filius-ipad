@@ -9,6 +9,9 @@ struct FiliusPadApp: App {
     @State private var hasAttemptedLaunchRestore = false
     @State private var persistenceLifecycle = TopologyPersistenceLifecycle()
     @State private var stateReplacementGeneration: UInt64 = 0
+    /// The tour's practice project. While it is set, the editor shows it instead of the user's
+    /// project, which stays untouched; autosave only ever watches `editorState`.
+    @State private var tourState: TopologyEditorState?
 
     private let launchConfiguration: PersistenceLaunchConfiguration
     private let projectStore: TopologyProjectStore
@@ -43,12 +46,24 @@ struct FiliusPadApp: App {
     var body: some Scene {
         WindowGroup {
             TopologyEditorView(
-                state: $editorState,
+                state: Binding(
+                    get: { tourState ?? editorState },
+                    set: { newState in
+                        if tourState != nil {
+                            tourState = newState
+                        } else {
+                            editorState = newState
+                        }
+                    }
+                ),
                 appPreferences: $appPreferences,
                 isPersistenceBusy: persistenceLifecycle.isRestoringAutosave,
                 stateReplacementGeneration: stateReplacementGeneration,
                 onExternalStateReplacement: replaceEditorState,
-                onRestoreAppPreferences: restoreAppPreferences
+                onRestoreAppPreferences: restoreAppPreferences,
+                isTourActive: tourState != nil,
+                onBeginTour: { tourState = TopologyEditorState() },
+                onEndTour: { tourState = nil }
             )
                 // Hosted at the scene root, not inside TopologyEditorView: on iPadOS 27 an alert
                 // presented from the editor (which stacks many sheets/alerts and gates hit testing
@@ -109,6 +124,7 @@ struct FiliusPadApp: App {
 
     @MainActor
     private func replaceEditorState(_ replacementState: TopologyEditorState) {
+        tourState = nil
         persistenceLifecycle.invalidateForExternalStateReplacement()
         autosaveTask?.cancel()
         let generation = persistenceSaveCoordinator.advanceGeneration()

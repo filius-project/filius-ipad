@@ -17,6 +17,13 @@ struct TopologyContextualHelpSheet: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("productShell.help.context")
+
+                    NavigationLink {
+                        FiliusHandbookView(startPage: .forContext(context), embedded: true)
+                    } label: {
+                        Label(FiliusLocalization.t("handbook.open"), systemImage: "book.closed")
+                    }
+                    .accessibilityIdentifier("productShell.help.handbook")
                 } header: {
                     Text(FiliusLocalization.t("ui.98bd5cd47690"))
                 }
@@ -206,6 +213,7 @@ struct TopologyLegalDocumentSheet: View {
 
 struct TopologyProductSettingsSheet: View {
     @Binding var preferences: TopologyAppPreferences
+    var canShowGuidedTour = true
     let onShowGuidedTour: () -> Void
     let onRestoreDefaults: () -> Void
 
@@ -256,6 +264,26 @@ struct TopologyProductSettingsSheet: View {
                 }
 
                 Section(FiliusLocalization.t("settings.appearance.title")) {
+                    Picker(
+                        FiliusLocalization.t("settings.appearance.mode"),
+                        selection: $preferences.appearance
+                    ) {
+                        ForEach(FiliusAppearance.allCases) { mode in
+                            Text(mode.localizedTitle).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(preferences.classicLayoutEnabled)
+                    .accessibilityLabel(FiliusLocalization.t("settings.appearance.mode"))
+                    .accessibilityValue(preferences.appearance.localizedTitle)
+                    .accessibilityIdentifier("productShell.settings.appearance.mode.picker")
+
+                    if preferences.classicLayoutEnabled {
+                        Text(FiliusLocalization.t("settings.appearance.mode.classicNote"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+
                     Toggle(
                         FiliusLocalization.t("settings.appearance.classicLayout"),
                         isOn: $preferences.classicLayoutEnabled
@@ -297,7 +325,14 @@ struct TopologyProductSettingsSheet: View {
                     } label: {
                         Label(FiliusLocalization.t("tour.settings.rerun"), systemImage: "questionmark.circle")
                     }
+                    .disabled(!canShowGuidedTour)
                     .accessibilityIdentifier("productShell.settings.guidedTour")
+
+                    if !canShowGuidedTour {
+                        Text(FiliusLocalization.t("tour.settings.unavailable"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section(FiliusLocalization.t("ui.5818989406eb")) {

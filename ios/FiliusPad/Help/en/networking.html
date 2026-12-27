@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking features</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Contents"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="interface.html">Interface and controls</a><a href="devices.html">Devices and connections</a><a href="design.html">Design mode</a><a href="simulation.html">Simulation mode</a><a href="networking.html" class=current>Networking features</a><a href="applications.html">Simulated applications</a><a href="compatibility.html">FILIUS compatibility</a><a href="troubleshooting.html">Troubleshooting</a><a href="about.html">About Filius on iPad</a></nav>
+<main>
+<h1>Networking features</h1>
+<p class="lead">Ethernet, ARP, IPv4, ICMP, TCP, UDP, routing, DHCP, DNS, firewall, and NAT in the learning model.</p>
+<p>Filius on iPad models central network mechanisms deterministically. The goal is not only a successful result but a traceable explanation of the layers involved.</p>
+<h2 id="ethernet-and-switching">Ethernet and switching</h2>
+<p>Cables join physical ports. A switch learns which participant is reachable through each port and forwards Ethernet frames inside one LAN. Broadcast reaches multiple participants; normal unicast becomes more targeted once the switch knows the mapping.</p>
+<p><strong>Observe it:</strong> attach several endpoints to a switch, ping them in sequence, and compare packets and learned state.</p>
+<h2 id="arp">ARP</h2>
+<p>ARP maps a local IPv4 address to a hardware address. An ARP exchange can therefore precede the first IPv4 packet sent to a local target or default gateway.</p>
+<ul>
+<li>Target in the same subnet: ARP asks for the target itself.</li>
+<li>Target in another subnet: ARP asks for the default gateway.</li>
+<li>Incorrect mask: the sender can incorrectly search for the target locally or send unnecessarily to a gateway.</li>
+</ul>
+<p>The Command line provides <code>arp</code> and <code>arpsend</code> for diagnostics and controlled experiments.</p>
+<h2 id="ipv4-and-icmp">IPv4 and ICMP</h2>
+<p>IPv4 carries packets between interfaces and networks. The subnet mask and routes determine the next step. ICMP is used by <code>ping</code> and diagnostic messages.</p>
+<p>A successful ping confirms basic IP reachability, not DNS, a TCP port, an application, or credentials.</p>
+<h2 id="routing-and-rip">Routing and RIP</h2>
+<p>Static routes define a destination network, mask, and next hop. Routers need appropriate interfaces and forwarding. RIP can exchange route information between suitable routers; inspect the resulting route tables instead of assuming convergence.</p>
+<p><strong>Troubleshooting order:</strong> interface address → directly connected networks → default route → specific route → next hop.</p>
+<h2 id="udp-and-tcp">UDP and TCP</h2>
+<ul>
+<li><strong>UDP:</strong> Connectionless datagrams, including DNS and DHCP. Fewer stages, but no TCP connection setup.</li>
+<li><strong>TCP:</strong> Connection-oriented transport for web, email, Gnutella, and optionally the simple client. Setup, data transfer, and teardown are separate observable stages.</li>
+</ul>
+<p>Port numbers identify a service on a reachable host. A correct IP address is not sufficient when no service is listening or the firewall blocks that port.</p>
+<h2 id="dhcp">DHCP</h2>
+<p>DHCP automates address, mask, gateway, and DNS settings over simulated UDP ports <code>67</code> and <code>68</code>. The client shows its active lease; the server controls the pool and optional static assignments.</p>
+<h2 id="dns">DNS</h2>
+<p>DNS uses UDP port <code>53</code> and models more than a simple name table:</p>
+<ul>
+<li><code>A</code> maps a hostname to an IPv4 address,</li>
+<li><code>MX</code> names the mail exchanger for a domain,</li>
+<li><code>NS</code> delegates a namespace to another DNS server.</li>
+</ul>
+<p>A recursive resolver can send requests to a configured forwarder or follow <code>NS</code> referrals until it reaches an authoritative server. Glue addresses make the next name server reachable without creating another circular lookup. Successful answers are cached according to their TTL.</p>
+<p><strong>Observe it:</strong> Build root, zone, and target DNS servers in separate networks. Select the <code>A</code>, <code>MX</code>, or <code>NS</code> lookup type in the DNS Server application, repeat a lookup to see a cache hit, and then interrupt a route to compare cached data with fresh recursion. Use <code>host</code> or <code>nslookup</code> in the Command line to test normal hostname-to-address resolution independently of web or email applications.</p>
+<h2 id="firewall">Firewall</h2>
+<p>The personal firewall filters inbound TCP, UDP, and ICMP per endpoint. Define rules narrowly for the required service, then repeat the same client experiment to compare the result.</p>
+<h2 id="gateway-nat-and-port-forwarding">Gateway, NAT, and port forwarding</h2>
+<p>A gateway separates LAN and WAN sides. NAT can map internal senders to one external address; runtime inspection shows the resulting mappings. Port forwarding exposes a selected internal service to the outer side.</p>
+<h2 id="web-administration-on-routers-and-gateways">Web administration on routers and gateways</h2>
+<p>Routers and gateways can expose their simulated configuration as HTTP administration under <code>/admin</code>. A different virtual computer can then inspect and change routing, DHCP, NAT, port forwarding, and firewall settings while the experiment is running.</p>
+<ol>
+<li>Open the router or gateway in Simulate mode.</li>
+<li>Enable <strong>Allow web administration</strong>, choose a port from <code>1</code> to <code>65535</code>, and add at least one allowed IPv4 source network with its mask.</li>
+<li>Save the policy and start administration.</li>
+<li>On an allowed client, open <code>http://&lt;router-address&gt;:&lt;port&gt;/admin</code> in the web browser.</li>
+<li>Change <strong>Routes</strong>, <strong>DHCP</strong>, <strong>NAT</strong>, or <strong>Firewall</strong>, then repeat the network test.</li>
+</ol>
+<p>An enabled service with no allowed source network denies all access. Invalid changes are rejected instead of partially applying a configuration. This administration site belongs to the simulation; it does not expose the real iPad or Wi-Fi router settings.</p>
+<h2 id="observe-instead-of-treating-it-as-a-black-box">Observe instead of treating it as a black box</h2>
+<p>Use these together:</p>
+<ul>
+<li>the Command line (<code>ipconfig</code>, <code>arp</code>, <code>route</code>, <code>netstat</code>, <code>tcpdump</code>),</li>
+<li>interface and route tables,</li>
+<li>service state and application logs,</li>
+<li>the Data exchange panel with packets as nested envelopes,</li>
+<li>the layer lens on the canvas,</li>
+<li>NAT, DHCP, and DNS state.</li>
+</ul>
+<aside class="note" markdown="0"><strong>Note</strong><p>The simulator is an educational model, not a security audit, capacity-planning, or certification tool for production networks.</p></aside>
+<footer>Offline handbook · from the filius.app website</footer>
+</main>
+</body>
+</html>

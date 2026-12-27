@@ -29,6 +29,13 @@ extension TopologyEditorView {
     }
 
     func handleFiliusProjectImport(_ result: Result<[URL], Error>) {
+        if isTourActive {
+            // A file opened from outside: bring the user's project back first, so the
+            // replace question is about that project and not the practice one.
+            endTour()
+            DispatchQueue.main.async { handleFiliusProjectImport(result) }
+            return
+        }
         let url: URL
         do {
             guard let selectedURL = try result.get().first else {

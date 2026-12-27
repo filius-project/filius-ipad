@@ -168,8 +168,15 @@ final class TopologyModernLayoutUITests: XCTestCase {
                     // clipping and Dynamic Type are reported in the attachment only; the debug overlay is test-only.
                     let id = issue.element?.identifier ?? ""
                     let strict: XCUIAccessibilityAuditType = [.hitRegion, .sufficientElementDescription]
-                    // File names such as lab-notes.txt are the right label even if the audit calls them unreadable.
-                    return !strict.contains(issue.auditType) || id.hasPrefix("debug.") || id.hasPrefix("runtime.desktop.file.")
+                    // File names such as lab-notes.txt and IP addresses are the right label even if the audit
+                    // calls them unreadable.
+                    let showsAddress = issue.element?.label
+                        .range(of: #"\d+\.\d+\.\d+\.\d+"#, options: .regularExpression) != nil
+                    let accepted = !strict.contains(issue.auditType) || id.hasPrefix("debug.")
+                        || id.hasPrefix("runtime.desktop.file.")
+                        || (issue.auditType == .sufficientElementDescription && showsAddress)
+                    if !accepted { print("AUDIT strict: \(issues.last ?? "")") }
+                    return accepted
                 }
             }
 

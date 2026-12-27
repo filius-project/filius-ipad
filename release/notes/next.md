@@ -1,15 +1,16 @@
 # Filius on iPad — Next Release
 
 Status: DRAFT
-Marketing version: 2.0 (first App Store release)
-Build number: 1
+Marketing version: 2.1 (first App Store release)
+Build number: set at upload
 Release commit/tag: TODO_AFTER_ACCEPTANCE
 
 ## Highlights
 
-- First App Store release of Filius for iPad, with the new 2.0 interface: labelled toolbars made for touch, a layer lens (cables, MAC, IP, ports, apps) with IP networks as zones, and a data exchange panel with timeline and packet envelopes.
+- First App Store release of Filius for iPad, with the new interface: labelled toolbars made for touch, a layer lens (cables, MAC, IP, ports, apps) with IP networks as zones, and a data exchange panel with timeline and packet envelopes.
 - Each simulated computer has a Mac-style desktop with Dock and a Software app for installing programs.
-- Dark mode and narrow Split View windows. Settings > Appearance > Classic layout switches to the classic interface.
+- Interactive tour from the first computer to the first ping, and a handbook that works without internet.
+- Light and dark mode and narrow Split View windows. Settings > Appearance > Classic layout switches to the classic interface.
 - Build networks of computers, switches, routers and modems by touch and run them: command line, web browser and server, email, DNS, DHCP, firewall, Gnutella and your own protocols.
 - Opens and saves FILIUS projects (.fls) from the desktop version. English, German and French.
 

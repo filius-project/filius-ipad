@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appareils et connexions</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Sommaire"><a href="index.html">Documentation</a><a href="getting-started.html">Premiers pas</a><a href="interface.html">Interface et commandes</a><a href="devices.html" class=current>Appareils et connexions</a><a href="design.html">Mode conception</a><a href="simulation.html">Simuler</a><a href="networking.html">Fonctions réseau</a><a href="applications.html">Applications simulées</a><a href="compatibility.html">Compatibilité FILIUS</a><a href="troubleshooting.html">Dépannage</a><a href="about.html">À propos de Filius on iPad</a></nav>
+<main>
+<h1>Appareils et connexions</h1>
+<p class="lead">Câble, PC, portable, switch, passerelle, routeur et Remote Link en détail.</p>
+<p>La barre d’appareils à gauche construit la topologie physique. Chaque appareil possède un rôle et des ports différents. Les icônes de cette page sont celles de la disposition classique ; le nouveau design affiche les mêmes appareils avec des symboles plus simples et un libellé.</p>
+<h2 id="device-cable">Outil câble</h2>
+<p><img class="doc-device" src="../assets/devices/cable.png" alt="Outil câble de Filius on iPad"></p>
+<p>L’outil câble relie deux ports libres. Dans le nouveau design, il se trouve dans la barre d’outils en bas à gauche.</p>
+<ol>
+<li>Choisissez <strong>Câble</strong>.</li>
+<li>Touchez le premier appareil ou port.</li>
+<li>Touchez l’appareil ou le port de destination.</li>
+<li>Vérifiez que la ligne de connexion est visible.</li>
+</ol>
+<p>Un port ne peut pas recevoir plusieurs câbles simultanément. Un switch fournit donc de nombreux ports. Une connexion directe entre deux ordinateurs convient au premier test de ping.</p>
+<h2 id="device-pc">PC</h2>
+<p><img class="doc-device" src="../assets/devices/pc.png" alt="Icône PC"></p>
+<p><strong>Rôle :</strong> Terminal simulé pour les applications utilisateur et les services serveur.<br />
+<strong>Port par défaut :</strong> <code>eth0</code><br />
+<strong>Réglages courants :</strong> Adresse IPv4, masque, passerelle par défaut et DHCP facultatif.<br />
+<strong>Utilisation :</strong> ligne de commande, navigateur, client e-mail, serveur web, DNS ou DHCP.</p>
+<p>Le PC et le portable se comportent de la même façon au niveau réseau. Leurs icônes différentes rendent les rôles plus lisibles.</p>
+<h2 id="device-notebook">Portable</h2>
+<p><img class="doc-device" src="../assets/devices/notebook.png" alt="Icône portable"></p>
+<p><strong>Rôle :</strong> Terminal mobile doté du même environnement applicatif simulé qu’un PC.<br />
+<strong>Port par défaut :</strong> <code>eth0</code><br />
+<strong>Utilisation :</strong> Deuxième participant d’un ping, client web, client e-mail ou nœud pair à pair.</p>
+<p>Filius on iPad ne simule pas ici un vrai Wi-Fi. Le portable est lui aussi relié par un câble virtuel.</p>
+<h2 id="device-switch">Switch</h2>
+<p><img class="doc-device" src="../assets/devices/switch.png" alt="Icône switch"></p>
+<p><strong>Rôle :</strong> Relie plusieurs appareils dans un même LAN.<br />
+<strong>Ports :</strong> 24 ports physiques (<code>sw1</code> à <code>sw24</code>).<br />
+<strong>Objectif pédagogique :</strong> Commutation Ethernet, apprentissage MAC et topologie en étoile.</p>
+<p>Un switch n’est pas un routeur : il relie les appareils du réseau local, mais ne crée pas automatiquement un chemin vers un autre sous-réseau IPv4.</p>
+<h2 id="device-router">Routeur</h2>
+<p><img class="doc-device" src="../assets/devices/router.png" alt="Icône routeur"></p>
+<p><strong>Rôle :</strong> Transmet les paquets IPv4 entre différents sous-réseaux.<br />
+<strong>Configuration initiale :</strong> Une interface (<code>rt1</code>) ; d’autres peuvent être ajoutées.<br />
+<strong>Réglages courants :</strong> Adresse et masque par interface, plus les entrées de routage ou de transmission.</p>
+<p>Chaque réseau raccordé exige une interface du routeur ayant une adresse de ce réseau. Les terminaux utilisent cette adresse comme passerelle par défaut.</p>
+<h2 id="device-gateway">Passerelle</h2>
+<p><img class="doc-device" src="../assets/devices/gateway.png" alt="Icône passerelle"></p>
+<p><strong>Rôle :</strong> Relie un côté LAN à un côté WAN et permet d’étudier la traduction d’adresses.<br />
+<strong>Ports :</strong> <code>wan0</code> et <code>lan0</code> fixes.<br />
+<strong>Utilisation :</strong> Un réseau interne communique avec un second réseau via une adresse externe ; la table NAT peut être consultée et réinitialisée en mode Simuler.</p>
+<p>Branchez le réseau interne sur <code>lan0</code> et le réseau extérieur sur <code>wan0</code>.</p>
+<h2 id="device-remote-link">Remote Link</h2>
+<p><img class="doc-device" src="../assets/devices/remote-link.png" alt="Icône Remote Link"></p>
+<p><strong>Rôle :</strong> Crée une liaison point à point déterministe entre deux zones du schéma dessinées séparément.<br />
+<strong>Port :</strong> <code>remote0</code><br />
+<strong>Configuration :</strong> Activez les deux Remote Links et donnez-leur le même identifiant de paire unique.</p>
+<p>Dans Filius on iPad 2.1, les Remote Links ne s’associent <strong>qu’à l’intérieur d’un même projet</strong>. La connexion <strong>Autre iPad</strong> par le réseau local n’est pas encore disponible ; voir <a href="compatibility.html">Compatibilité</a>.</p>
+<p>Les états distinguent non appairé, actif, ambigu et désactivé. Exactement deux liens activés avec le même identifiant forment une paire. Aucun socket du vrai réseau hôte n’est ouvert.</p>
+<h2 id="appareil-non-pris-en-charge">Appareil non pris en charge</h2>
+<p>Les types inconnus importés depuis des fichiers <code>.fls</code> peuvent être conservés comme espaces réservés. Ils sont signalés, mais leur comportement peut ne pas être modifiable ou simulable. Voir <a href="compatibility.html">Compatibilité</a>.</p>
+<h2 id="quel-element-choisir">Quel élément choisir ?</h2>
+<table>
+<thead>
+<tr>
+<th>Objectif</th>
+<th>Topologie recommandée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Premier ping</td>
+<td>Deux terminaux et un câble direct</td>
+</tr>
+<tr>
+<td>Plusieurs appareils dans un LAN</td>
+<td>Terminaux → switch</td>
+</tr>
+<tr>
+<td>Deux sous-réseaux IPv4</td>
+<td>Un LAN de chaque côté → routeur</td>
+</tr>
+<tr>
+<td>Observer LAN/WAN et NAT</td>
+<td>LAN interne → passerelle → réseau externe</td>
+</tr>
+<tr>
+<td>Relier deux zones séparées du schéma</td>
+<td>Deux Remote Links avec le même identifiant</td>
+</tr>
+<tr>
+<td>Tester une application client/serveur</td>
+<td>Deux terminaux avec les applications adaptées</td>
+</tr>
+</tbody>
+</table>
+<aside class="tip" markdown="0"><strong>Astuce</strong><p>Nommez les appareils selon leur rôle : <code>Client</code>, <code>Serveur web</code>, <code>DNS</code> ou <code>Routeur A</code>. C’est plus utile pour le cours et les échanges de données que plusieurs PC portant le même nom.</p></aside>
+<footer>Manuel hors ligne · d’après le site filius.app</footer>
+</main>
+</body>
+</html>

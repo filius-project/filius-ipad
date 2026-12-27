@@ -8,11 +8,14 @@ struct TopologyDocumentationPaletteView: View {
     let onDeleteSelected: () -> Void
     let onExportImage: () -> Void
     let onExportPDF: () -> Void
+    /// Redesign: follows light and dark mode. Classic keeps the Java-style grey panel.
+    var modernStyle = false
 
     var body: some View {
         VStack(spacing: 8) {
             Text(FiliusLocalization.t("ui.0401e23e6030"))
                 .font(.headline)
+                .foregroundStyle(modernStyle ? FiliusTheme.ink : Color.primary)
                 .padding(.top, 12)
 
             documentationButton(
@@ -78,11 +81,35 @@ struct TopologyDocumentationPaletteView: View {
         }
         .padding(.horizontal, 8)
         .frame(width: 152)
-        .background(Color(red: 0.86, green: 0.86, blue: 0.86))
+        .background(modernStyle ? FiliusTheme.panel : Color(red: 0.86, green: 0.86, blue: 0.86))
         .overlay(alignment: .trailing) {
-            Rectangle().fill(Color.black.opacity(0.3)).frame(width: 1)
+            Rectangle()
+                .fill(modernStyle ? FiliusTheme.gridDot : Color.black.opacity(0.3))
+                .frame(width: 1)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("documentation.palette")
+    }
+
+    private func buttonForeground(isSelected: Bool, isEnabled: Bool, role: ButtonRole?) -> Color {
+        guard modernStyle else { return isEnabled ? .primary : .secondary }
+        if !isEnabled { return FiliusTheme.disabledText }
+        if isSelected { return FiliusTheme.link }
+        return role == .destructive ? FiliusTheme.brandRed : FiliusTheme.ink
+    }
+
+    private func buttonBackground(isSelected: Bool) -> Color {
+        if modernStyle {
+            return isSelected ? FiliusTheme.link.opacity(0.16) : FiliusTheme.canvasBackground
+        }
+        return isSelected ? Color.accentColor.opacity(0.18) : Color.white.opacity(0.38)
+    }
+
+    private func buttonBorder(isSelected: Bool) -> Color {
+        if modernStyle {
+            return isSelected ? FiliusTheme.link : FiliusTheme.gridDot
+        }
+        return isSelected ? Color.accentColor : Color.black.opacity(0.25)
     }
 
     private func documentationButton(
@@ -105,12 +132,13 @@ struct TopologyDocumentationPaletteView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 7)
-            .background(isSelected ? Color.accentColor.opacity(0.18) : Color.white.opacity(0.38))
+            .foregroundStyle(buttonForeground(isSelected: isSelected, isEnabled: isEnabled, role: role))
+            .background(buttonBackground(isSelected: isSelected))
             .overlay {
-                RoundedRectangle(cornerRadius: 4)
-                    .stroke(isSelected ? Color.accentColor : Color.black.opacity(0.25), lineWidth: 1)
+                RoundedRectangle(cornerRadius: modernStyle ? 8 : 4)
+                    .stroke(buttonBorder(isSelected: isSelected), lineWidth: 1)
             }
-            .clipShape(.rect(cornerRadius: 4))
+            .clipShape(.rect(cornerRadius: modernStyle ? 8 : 4))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)

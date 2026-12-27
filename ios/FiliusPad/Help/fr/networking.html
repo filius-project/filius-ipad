@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonctions réseau</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Sommaire"><a href="index.html">Documentation</a><a href="getting-started.html">Premiers pas</a><a href="interface.html">Interface et commandes</a><a href="devices.html">Appareils et connexions</a><a href="design.html">Mode conception</a><a href="simulation.html">Simuler</a><a href="networking.html" class=current>Fonctions réseau</a><a href="applications.html">Applications simulées</a><a href="compatibility.html">Compatibilité FILIUS</a><a href="troubleshooting.html">Dépannage</a><a href="about.html">À propos de Filius on iPad</a></nav>
+<main>
+<h1>Fonctions réseau</h1>
+<p class="lead">Ethernet, ARP, IPv4, ICMP, TCP, UDP, routage, DHCP, DNS, pare-feu et NAT dans le modèle pédagogique.</p>
+<p>Filius on iPad modélise de façon déterministe les mécanismes réseau essentiels. L’objectif n’est pas seulement un résultat réussi, mais une explication vérifiable des couches impliquées.</p>
+<h2 id="ethernet-et-commutation">Ethernet et commutation</h2>
+<p>Les câbles relient les ports physiques. Un switch apprend par quel port chaque participant est joignable et transmet les trames Ethernet dans le LAN. Une diffusion atteint plusieurs participants ; l’unicast devient plus ciblé après apprentissage.</p>
+<p><strong>À observer :</strong> Reliez plusieurs terminaux à un switch, lancez des pings successifs et comparez les paquets et l’état appris.</p>
+<h2 id="arp">ARP</h2>
+<p>ARP associe une adresse IPv4 locale à une adresse matérielle. Un échange ARP peut donc précéder le premier paquet IPv4 envoyé à une cible locale ou à la passerelle.</p>
+<ul>
+<li>Cible dans le même sous-réseau : ARP recherche la cible.</li>
+<li>Cible dans un autre sous-réseau : ARP recherche la passerelle.</li>
+<li>Masque incorrect : l’émetteur peut chercher la cible localement à tort ou l’envoyer inutilement à une passerelle.</li>
+</ul>
+<p>La ligne de commande propose <code>arp</code> et <code>arpsend</code> pour le diagnostic et les expériences contrôlées.</p>
+<h2 id="ipv4-et-icmp">IPv4 et ICMP</h2>
+<p>IPv4 transporte les paquets entre interfaces et réseaux. Le masque et les routes déterminent l’étape suivante. ICMP sert notamment à <code>ping</code> et aux messages de diagnostic.</p>
+<p>Un ping réussi confirme l’accessibilité IP de base, pas DNS, un port TCP, une application ou des identifiants.</p>
+<h2 id="routage-et-rip">Routage et RIP</h2>
+<p>Les routes statiques définissent réseau cible, masque et prochain saut. Les routeurs exigent des interfaces et la transmission adaptées. RIP peut échanger les routes entre routeurs compatibles ; contrôlez la table obtenue au lieu de supposer la convergence.</p>
+<p><strong>Ordre de dépannage :</strong> adresse d’interface → réseaux directement connectés → route par défaut → route spécifique → prochain saut.</p>
+<h2 id="udp-et-tcp">UDP et TCP</h2>
+<ul>
+<li><strong>UDP :</strong> Datagrammes sans connexion, notamment DNS et DHCP. Peu d’étapes, mais aucune phase de connexion TCP.</li>
+<li><strong>TCP :</strong> Transport avec connexion pour le web, l’e-mail, Gnutella et éventuellement le client simple. Établissement, données et fermeture sont observables séparément.</li>
+</ul>
+<p>Les ports identifient le service sur un hôte joignable. Une IP correcte ne suffit pas si aucun service n’écoute ou si le pare-feu bloque le port.</p>
+<h2 id="dhcp">DHCP</h2>
+<p>DHCP automatise adresse, masque, passerelle et DNS via les ports UDP simulés <code>67</code> et <code>68</code>. Le client affiche son bail ; le serveur gère la plage et les attributions fixes facultatives.</p>
+<h2 id="dns">DNS</h2>
+<p>DNS utilise le port UDP <code>53</code> et ne se limite pas à une simple table de noms :</p>
+<ul>
+<li><code>A</code> associe un nom d’hôte à une adresse IPv4,</li>
+<li><code>MX</code> désigne le serveur de messagerie d’un domaine,</li>
+<li><code>NS</code> délègue un espace de noms à un autre serveur DNS.</li>
+</ul>
+<p>Un résolveur récursif peut transmettre les requêtes à un serveur configuré ou suivre les délégations <code>NS</code> jusqu’au serveur faisant autorité. Les adresses complémentaires fournies avec la délégation (« glue records ») rendent le serveur de noms suivant accessible sans créer une nouvelle recherche circulaire. Les réponses réussies sont mises en cache selon leur TTL.</p>
+<p><strong>À observer :</strong> Placez des serveurs DNS racine, de zone et cible dans des réseaux distincts. Dans l’application Serveur DNS, choisissez le type de recherche <code>A</code>, <code>MX</code> ou <code>NS</code>, répétez une recherche pour observer le cache, puis interrompez une route afin de comparer une réponse en cache avec une nouvelle récursion. Utilisez les commandes <code>host</code> ou <code>nslookup</code> de la ligne de commande pour tester la résolution normale d’un nom vers une adresse, indépendamment des applications web ou e-mail.</p>
+<h2 id="pare-feu">Pare-feu</h2>
+<p>Le pare-feu personnel filtre le trafic TCP, UDP et ICMP entrant par terminal. Définissez des règles précises pour le service requis, puis répétez exactement le même essai client.</p>
+<h2 id="passerelle-nat-et-redirection-de-ports">Passerelle, NAT et redirection de ports</h2>
+<p>La passerelle sépare LAN et WAN. NAT peut associer les émetteurs internes à une adresse externe ; la vue d’exécution montre les correspondances. La redirection publie un service interne sélectionné vers le côté extérieur.</p>
+<h2 id="administration-web-des-routeurs-et-passerelles">Administration web des routeurs et passerelles</h2>
+<p>Les routeurs et passerelles peuvent publier leur configuration simulée sous forme d’une administration HTTP à l’adresse <code>/admin</code>. Un autre ordinateur virtuel peut ainsi consulter et modifier le routage, DHCP, NAT, les redirections de ports et le pare-feu pendant l’expérience.</p>
+<ol>
+<li>Ouvrez le routeur ou la passerelle en mode Simuler.</li>
+<li>Activez <strong>Autoriser l’administration web</strong>, choisissez un port de <code>1</code> à <code>65535</code> et ajoutez au moins un réseau source IPv4 autorisé avec son masque.</li>
+<li>Enregistrez la politique et démarrez l’administration.</li>
+<li>Sur un client autorisé, ouvrez <code>http://&lt;adresse-du-routeur&gt;:&lt;port&gt;/admin</code> dans le navigateur.</li>
+<li>Modifiez <strong>Routes</strong>, <strong>DHCP</strong>, <strong>NAT</strong> ou <strong>Firewall</strong>, puis répétez le test réseau.</li>
+</ol>
+<p>Un service activé sans réseau source autorisé refuse tout accès. Les modifications invalides sont rejetées au lieu d’appliquer une configuration partielle. Ce site d’administration appartient à la simulation ; il ne donne pas accès aux réglages réels de l’iPad ou du routeur Wi-Fi.</p>
+<h2 id="observer-plutot-que-traiter-le-reseau-comme-une-boite-noire">Observer plutôt que traiter le réseau comme une boîte noire</h2>
+<p>Utilisez ensemble :</p>
+<ul>
+<li>la ligne de commande (<code>ipconfig</code>, <code>arp</code>, <code>route</code>, <code>netstat</code>, <code>tcpdump</code>),</li>
+<li>interfaces et tables de routage,</li>
+<li>état des services et journaux applicatifs,</li>
+<li>le panneau Échanges de données avec les paquets en enveloppes imbriquées,</li>
+<li>la loupe des couches sur la zone de travail,</li>
+<li>états NAT, DHCP et DNS.</li>
+</ul>
+<aside class="note" markdown="0"><strong>Remarque</strong><p>Le simulateur est un modèle pédagogique, pas un outil d’audit de sécurité, de dimensionnement ou de certification d’un réseau de production.</p></aside>
+<footer>Manuel hors ligne · d’après le site filius.app</footer>
+</main>
+</body>
+</html>

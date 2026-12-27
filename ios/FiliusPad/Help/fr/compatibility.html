@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatibilité FILIUS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Sommaire"><a href="index.html">Documentation</a><a href="getting-started.html">Premiers pas</a><a href="interface.html">Interface et commandes</a><a href="devices.html">Appareils et connexions</a><a href="design.html">Mode conception</a><a href="simulation.html">Simuler</a><a href="networking.html">Fonctions réseau</a><a href="applications.html">Applications simulées</a><a href="compatibility.html" class=current>Compatibilité FILIUS</a><a href="troubleshooting.html">Dépannage</a><a href="about.html">À propos de Filius on iPad</a></nav>
+<main>
+<h1>Compatibilité FILIUS</h1>
+<p class="lead">Contenus .fls modifiables, conservés ou indisponibles sur iPad.</p>
+<p>Filius on iPad traite le format de projet FILIUS comme un contrat de compatibilité.</p>
+<h2 id="flux-pris-en-charge">Flux pris en charge</h2>
+<ul>
+<li>importer des fichiers <code>.fls</code></li>
+<li>modifier les appareils, liens et configurations connus</li>
+<li>enregistrer et rouvrir les projets</li>
+<li>utiliser les applications simulées prises en charge</li>
+<li>conserver les contenus inconnus dans des limites de sécurité explicites</li>
+</ul>
+<h2 id="conserve-ne-signifie-pas-executable">Conservé ne signifie pas exécutable</h2>
+<p>Un contenu JavaBean/XML inconnu peut rester dans le projet sans être exécutable sur l’iPad.</p>
+<h2 id="remote-link-dans-la-version-21">Remote Link dans la version 2.1</h2>
+<p>Vous pouvez placer des Remote Links et en associer deux <strong>à l’intérieur d’un même projet</strong> (<strong>Dans ce projet</strong>). Cela relie deux parties d’un schéma dessinées séparément.</p>
+<p>La connexion <strong>Autre iPad</strong>, qui relie les simulations de deux iPad par le réseau local, n’est pas active dans la version 2.1. Un projet qui contient déjà une telle configuration la conserve, mais le lien reste inactif et l’inspecteur propose de passer à <strong>Dans ce projet</strong>.</p>
+<p>L’implémentation LAN existe et dispose de tests automatisés. Son acceptation finale exige encore deux iPad physiques sur le même réseau local, avec l’autorisation Réseau local d’iPadOS, la découverte automatique, la saisie manuelle d’adresse, la reconnexion et un scénario réaliste en classe.</p>
+<aside class="caution" markdown="0"><strong>Ne pas encore l’intégrer à un cours</strong><p>Utilisez <strong>Dans ce projet</strong> pour une expérience Remote Link qui doit fonctionner de manière fiable aujourd’hui. Ne prévoyez <strong>Autre iPad</strong> qu’après l’enregistrement d’une validation sur deux iPad pour la version concernée.</p></aside>
+
+<h2 id="limite-de-bureau">Limite de bureau</h2>
+<p>Les applications arbitraires de l’assistant de bureau nécessitent un compilateur, une JVM et des API non disponibles sur iPad.</p>
+<aside class="danger" markdown="0"><strong>À vérifier avant le cours</strong><p>Ouvrez les projets pédagogiques dans Filius on iPad et testez chaque application nécessaire. Le chargement réussi ne garantit pas l’exécution de tous les contenus de bureau.</p></aside>
+<footer>Manuel hors ligne · d’après le site filius.app</footer>
+</main>
+</body>
+</html>

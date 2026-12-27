@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILIUS compatibility</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Contents"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="interface.html">Interface and controls</a><a href="devices.html">Devices and connections</a><a href="design.html">Design mode</a><a href="simulation.html">Simulation mode</a><a href="networking.html">Networking features</a><a href="applications.html">Simulated applications</a><a href="compatibility.html" class=current>FILIUS compatibility</a><a href="troubleshooting.html">Troubleshooting</a><a href="about.html">About Filius on iPad</a></nav>
+<main>
+<h1>FILIUS compatibility</h1>
+<p class="lead">What .fls content is editable, preserved, or unavailable on iPad.</p>
+<p>Filius on iPad treats the FILIUS project format as a compatibility contract.</p>
+<h2 id="supported-workflows">Supported workflows</h2>
+<ul>
+<li>import <code>.fls</code> files</li>
+<li>edit known devices, links, and configuration</li>
+<li>save and reopen projects</li>
+<li>use supported simulated applications</li>
+<li>preserve unknown content within explicit safety bounds</li>
+</ul>
+<h2 id="preserved-does-not-mean-executable">Preserved does not mean executable</h2>
+<p>Unknown JavaBean/XML content may remain in a project even when Filius on iPad cannot execute it.</p>
+<h2 id="remote-link-in-version-21">Remote Link in version 2.1</h2>
+<p>You can place Remote links and pair two of them <strong>inside one project</strong> (<strong>This project</strong>). This joins two separately drawn parts of a diagram.</p>
+<p>The <strong>Another iPad</strong> connection, which joins the simulations of two iPads over the local network, is not active in version 2.1. A project that already contains such a configuration keeps it, but the link stays inactive and the inspector offers to switch it to <strong>This project</strong>.</p>
+<p>The LAN implementation exists and has automated coverage. Its final acceptance still requires two physical iPads on the same local network, including the iPadOS Local Network permission, automatic discovery, manual address fallback, reconnection, and a realistic classroom workflow.</p>
+<aside class="caution" markdown="0"><strong>Do not plan a lesson around it yet</strong><p>Use <strong>This project</strong> for a Remote Link experiment that must run reliably today. Plan <strong>Another iPad</strong> only after two-iPad acceptance has been recorded for the specific release.</p></aside>
+
+<h2 id="desktop-boundary">Desktop boundary</h2>
+<p>Arbitrary applications from the desktop software wizard require a compiler, JVM, and desktop APIs that are unavailable on iPad.</p>
+<aside class="danger" markdown="0"><strong>Check before class</strong><p>Open existing course projects in Filius on iPad and test every required application. Loading a file successfully does not prove that all desktop-specific content can run on iPad.</p></aside>
+<footer>Offline handbook · from the filius.app website</footer>
+</main>
+</body>
+</html>

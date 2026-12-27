@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface and controls</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Contents"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="interface.html" class=current>Interface and controls</a><a href="devices.html">Devices and connections</a><a href="design.html">Design mode</a><a href="simulation.html">Simulation mode</a><a href="networking.html">Networking features</a><a href="applications.html">Simulated applications</a><a href="compatibility.html">FILIUS compatibility</a><a href="troubleshooting.html">Troubleshooting</a><a href="about.html">About Filius on iPad</a></nav>
+<main>
+<h1>Interface and controls</h1>
+<p class="lead">The 2.1 interface explained, with its toolbars, modes, canvas, layer lens, inspector, and computer view.</p>
+<p>This page explains the visible elements of <strong>Filius on iPad 2.1</strong>. Names refer to a full-screen iPad window. In Split View or a narrow window, the bars stack and some commands move into menus.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/en/ip-lens.jpg" alt="Filius on iPad 2.1 with the mode switcher at the top, the device sidebar on the left, and the IP lens shading each network in its own colour" loading="eager"></p>
+<p>Every button has a text label under its icon, because an iPad has no hover tooltips.</p>
+<h2 id="top-bar">Top bar</h2>
+<p>The top bar floats above the canvas. It has three parts.</p>
+<p><strong>Project (left).</strong> <strong>Devices</strong> shows or hides the device sidebar. Next to it are the project name and the device count. While a simulation runs, it shows the simulation clock instead.</p>
+<p><strong>Mode switcher (centre).</strong> It switches between the three modes:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Design</strong></td>
+<td>Place devices, draw cables, and edit network settings.</td>
+</tr>
+<tr>
+<td><strong>Simulate</strong></td>
+<td>Starts the simulation. Virtual computers and their applications become available.</td>
+</tr>
+<tr>
+<td><strong>Document</strong></td>
+<td>Adds text and rectangles to the diagram and exports it as an image or PDF.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tools (right).</strong> The buttons change with the mode:</p>
+<ul>
+<li>In <strong>Design</strong>: <strong>Delete</strong>, <strong>Undo</strong>, <strong>Redo</strong>, and <strong>Zoom</strong>. Zoom shows the current scale; tap it to return to 100 %.</li>
+<li>In <strong>Simulate</strong>: <strong>Pause</strong>, <strong>Speed</strong>, <strong>Reset</strong>, <strong>Data exchange</strong>, and <strong>Drop packets</strong>.</li>
+<li>Always: <strong>Share</strong> and <strong>More</strong>.</li>
+</ul>
+<h3 id="the-more-menu">The More menu</h3>
+<p><strong>More</strong> (<code>•••</code>) contains:</p>
+<ul>
+<li><strong>New</strong>, <strong>Open</strong>, and <strong>Save</strong>,</li>
+<li><strong>Export</strong>: the Filius project (<code>.fls</code>), an image (PNG), a PDF document, or the detailed report,</li>
+<li>the experimental protocol application builder, if it is enabled in Settings,</li>
+<li><strong>Light or dark</strong>: Automatic, Light, or Dark,</li>
+<li>the <strong>Handbook</strong>, which works without internet,</li>
+<li><strong>Settings</strong>, <strong>Help</strong>, and <strong>Information</strong>.</li>
+</ul>
+<h3 id="simulation-speed">Simulation speed</h3>
+<p><strong>Speed</strong> sets the virtual time and the delay per connection as a percentage. A low value makes packet sequences easier to follow; a high value finishes longer experiments sooner. It does <strong>not</strong> change the speed of the iPad’s real Wi-Fi or Internet connection.</p>
+<aside class="tip" markdown="0"><strong>Tip</strong><p>Use a slow setting while discussing packets in class. Increase it after the configuration has been verified.</p></aside>
+
+<h2 id="device-sidebar-and-tool-pill">Device sidebar and tool pill</h2>
+<p>The sidebar on the left holds PC, Notebook, Switch, Router, Gateway, and Remote link. Drag an item onto the canvas, or tap it and then tap the canvas.</p>
+<p>The tool pill in the bottom-left corner switches between <strong>Select</strong> and <strong>Cable</strong>. Every device is described on <a href="devices.html">Devices and connections</a>.</p>
+<h2 id="canvas">Canvas</h2>
+<p>The large central area is the network diagram.</p>
+<ul>
+<li>Drag devices to rearrange them. Cables stay attached.</li>
+<li>Pinch to zoom. Drag on empty space to move the view.</li>
+<li>Lines represent cables between ports.</li>
+<li>A selected device gets a coloured outline.</li>
+<li>Tap empty space to clear the selection.</li>
+<li>In Document mode, text and rectangles appear above the network.</li>
+</ul>
+<p>A clear layout, with end devices outside, switches near the centre, and routers between subnets, makes the network easier to explain and troubleshoot.</p>
+<h2 id="layer-lens">Layer lens</h2>
+<p>The lens bar at the bottom of the canvas shows one network layer at a time on top of the diagram:</p>
+<table>
+<thead>
+<tr>
+<th>Lens</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Off</strong></td>
+<td>The plain diagram.</td>
+</tr>
+<tr>
+<td><strong>L1 Cables</strong></td>
+<td>How many ports of each device are plugged in.</td>
+</tr>
+<tr>
+<td><strong>L2 MAC</strong></td>
+<td>MAC addresses. Switches work on this layer.</td>
+</tr>
+<tr>
+<td><strong>L3 IP</strong></td>
+<td>IP addresses. Each network is shaded in its own colour; the router sits between.</td>
+</tr>
+<tr>
+<td><strong>L4 Ports</strong></td>
+<td>Ports used by services.</td>
+</tr>
+<tr>
+<td><strong>L7 Apps</strong></td>
+<td>Installed applications.</td>
+</tr>
+</tbody>
+</table>
+<p>A short explanation of the chosen layer appears in the top-right corner. A small badge on each device shows the highest layer it works on, and devices that don’t reach the chosen layer turn grey. The lens is off in new projects and works in Design and Simulate mode.</p>
+<h2 id="inspector">Inspector</h2>
+<p>Select a device in Design mode to open the inspector on the right. Depending on the device, it shows:</p>
+<ul>
+<li>name and device label,</li>
+<li>ports and which ones are in use,</li>
+<li>IPv4 address and subnet mask per interface,</li>
+<li>default gateway and DHCP,</li>
+<li>additional router interfaces, routes, and forwarding,</li>
+<li>WAN and LAN sides of a gateway,</li>
+<li>pairing settings of a Remote link.</li>
+</ul>
+<p>Changes apply at once. There are no Save or Cancel buttons; use <strong>Undo</strong> to take a change back.</p>
+<h2 id="computer-view">Computer view</h2>
+<p>In Simulate mode, tap a PC or notebook to open its computer view. It looks like a Mac desktop:</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/en/desktop.jpg" alt="Computer view of a notebook with a menu bar, a network widget, desktop files, and a Dock with labelled apps" loading="lazy"></p>
+<ul>
+<li>The bar at the top shows the device and its IP address, and switches between <strong>Desktop</strong>, <strong>Data exchange</strong>, and <strong>Network</strong>. <strong>Done</strong> closes the view.</li>
+<li>A menu bar shows the active application.</li>
+<li>A network widget on the desktop shows IP address, subnet mask, gateway, and DNS server.</li>
+<li>The <strong>Dock</strong> at the bottom holds the installed applications, the <strong>Software</strong> app, and <strong>Data exchange</strong>.</li>
+</ul>
+<p>Switches, routers, and gateways show status, interfaces, forwarding, or NAT views instead.</p>
+<h2 id="data-exchange-panel">Data exchange panel</h2>
+<p>During a simulation, <strong>Data exchange</strong> opens a panel with the packets of one device:</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/en/data-exchange.jpg" alt="Data exchange panel with a timeline of packets and an ARP packet shown as nested envelopes" loading="lazy"></p>
+<ul>
+<li>Choose the device at the top left, and <strong>Timeline</strong> or <strong>List</strong> at the top right.</li>
+<li>Filter by layer (<strong>Ethernet</strong>, <strong>IP</strong>, <strong>TCP · UDP</strong>, <strong>Apps</strong>) or type a filter such as <code>tcp 192.168.0.2:49152 &lt;-&gt; 192.168.0.3:80</code>.</li>
+<li>Tap or drag along the timeline to pick a packet. It opens as nested envelopes: Ethernet frame, IP packet, TCP segment or UDP datagram, and application data.</li>
+<li><strong>Show path</strong> lights up the cables the packet used.</li>
+<li><strong>Export</strong> saves the capture as text. <strong>Clear tables</strong> empties it.</li>
+</ul>
+<p>Open the panel after <code>ping</code>, DNS, HTTP, email, or client/server experiments to explain not just the result but also the route through the network.</p>
+<h2 id="help-inside-the-app">Help inside the app</h2>
+<ul>
+<li><strong>What is this?</strong> Touch and hold a device in the sidebar, a tool, or the layer lens and choose <strong>What is this?</strong>. You get a short explanation with a link to the right part of the handbook.</li>
+<li><strong>Handbook:</strong> this documentation ships inside the app and needs no internet. Open it from <strong>More › Handbook</strong>.</li>
+<li><strong>Tour:</strong> the introduction uses the real interface and leads from the first computer to a ping, the Data exchange panel, and the layer lens. It runs in a practice project, so your own project stays as it is. <strong>Do it for me</strong> performs a step for you. Start it again from <strong>Settings</strong>.</li>
+</ul>
+<h2 id="appearance-and-classic-layout">Appearance and Classic layout</h2>
+<p>Filius on iPad follows the iPad’s light or dark appearance and Dynamic Type text sizes. To keep the app light or dark, use <strong>More › Light or dark</strong> or <strong>Settings › Appearance</strong>. The classic layout is always light.</p>
+<p><strong>Settings › Appearance › Classic layout</strong> brings back the interface of version 1.0, with the menu bar and the device palette on the left. This helps classes whose worksheets show the old screens. Projects are not affected; you can switch back at any time.</p>
+<footer>Offline handbook · from the filius.app website</footer>
+</main>
+</body>
+</html>

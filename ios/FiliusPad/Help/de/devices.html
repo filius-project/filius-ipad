@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geräte und Verbindungen</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html">Oberfläche und Bedienelemente</a><a href="devices.html" class=current>Geräte und Verbindungen</a><a href="design.html">Entwurfsmodus</a><a href="simulation.html">Simulieren</a><a href="networking.html">Netzwerkfunktionen</a><a href="applications.html">Simulierte Anwendungen</a><a href="compatibility.html">Kompatibilität mit FILIUS</a><a href="troubleshooting.html">Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Geräte und Verbindungen</h1>
+<p class="lead">Kabel, Rechner, Notebook, Switch, Gateway, Vermittlungsrechner und Remote Link im Detail.</p>
+<p>Die Geräteleiste links bildet die physische Topologie. Jedes Gerät hat eine andere Aufgabe und andere Anschlüsse. Die Symbole auf dieser Seite stammen aus dem klassischen Layout; das neue Design zeigt dieselben Geräte mit schlichteren Symbolen und Beschriftung.</p>
+<h2 id="device-cable">Kabelwerkzeug</h2>
+<p><img class="doc-device" src="../assets/devices/cable.png" alt="Kabelwerkzeug aus Filius on iPad"></p>
+<p>Das Kabelwerkzeug verbindet zwei freie Anschlüsse. Im neuen Design liegt es unten links in der Werkzeugleiste.</p>
+<ol>
+<li><strong>Kabel</strong> wählen.</li>
+<li>Erstes Gerät bzw. ersten Anschluss antippen.</li>
+<li>Zielgerät bzw. Zielanschluss antippen.</li>
+<li>Prüfen, ob die Verbindungslinie sichtbar ist.</li>
+</ol>
+<p>Ein Anschluss kann nicht gleichzeitig für mehrere Kabel verwendet werden. Ein Switch stellt deshalb viele Anschlüsse bereit. Direkte Rechner-zu-Rechner-Verbindungen eignen sich für den einfachsten Ping-Test.</p>
+<h2 id="device-pc">Rechner (PC)</h2>
+<p><img class="doc-device" src="../assets/devices/pc.png" alt="Rechner-Symbol"></p>
+<p><strong>Aufgabe:</strong> Simuliertes Endgerät für Benutzeranwendungen und Serverdienste.<br />
+<strong>Standardanschluss:</strong> <code>eth0</code><br />
+<strong>Typische Einstellungen:</strong> IPv4-Adresse, Subnetzmaske, Standardgateway und optional DHCP.<br />
+<strong>Typischer Einsatz:</strong> Terminal, Browser, E-Mail-Client, Webserver, DNS- oder DHCP-Server.</p>
+<p>Der Rechner und das Notebook verhalten sich netzwerktechnisch gleich. Das unterschiedliche Symbol hilft, Rollen im Diagramm sichtbar zu machen.</p>
+<h2 id="device-notebook">Notebook</h2>
+<p><img class="doc-device" src="../assets/devices/notebook.png" alt="Notebook-Symbol"></p>
+<p><strong>Aufgabe:</strong> Mobiles Endgerät mit demselben simulierten Anwendungssystem wie der Rechner.<br />
+<strong>Standardanschluss:</strong> <code>eth0</code><br />
+<strong>Typischer Einsatz:</strong> Zweiter Ping-Teilnehmer, Webclient, E-Mail-Client oder Peer-to-Peer-Knoten.</p>
+<p>Filius on iPad simuliert hier kein echtes WLAN. Auch das Notebook wird in der Topologie über ein virtuelles Kabel verbunden.</p>
+<h2 id="device-switch">Switch</h2>
+<p><img class="doc-device" src="../assets/devices/switch.png" alt="Switch-Symbol"></p>
+<p><strong>Aufgabe:</strong> Verbindet mehrere Geräte in einem gemeinsamen LAN.<br />
+<strong>Anschlüsse:</strong> 24 physische Ports (<code>sw1</code> bis <code>sw24</code>).<br />
+<strong>Lernziel:</strong> Ethernet-Weiterleitung, MAC-Lernen und Aufbau einer Stern-Topologie.</p>
+<p>Ein Switch ersetzt keinen Router: Er verbindet Geräte desselben lokalen Netzes, stellt aber nicht automatisch den Weg in ein anderes IPv4-Subnetz bereit.</p>
+<h2 id="device-router">Vermittlungsrechner (Router)</h2>
+<p><img class="doc-device" src="../assets/devices/router.png" alt="Vermittlungsrechner-Symbol"></p>
+<p><strong>Aufgabe:</strong> Vermittelt IPv4-Pakete zwischen unterschiedlichen Subnetzen.<br />
+<strong>Startkonfiguration:</strong> Eine Schnittstelle (<code>rt1</code>); weitere Schnittstellen können für zusätzliche Netze ergänzt werden.<br />
+<strong>Typische Einstellungen:</strong> Eigene Adresse und Maske pro Schnittstelle sowie Weiterleitungs- bzw. Routingeinträge.</p>
+<p>Jedes angeschlossene Netz benötigt eine Router-Schnittstelle mit einer Adresse aus genau diesem Netz. Endgeräte tragen die passende Router-Adresse als Standardgateway ein.</p>
+<h2 id="device-gateway">Gateway</h2>
+<p><img class="doc-device" src="../assets/devices/gateway.png" alt="Gateway-Symbol"></p>
+<p><strong>Aufgabe:</strong> Verbindet eine LAN-Seite mit einer WAN-Seite und kann Adressübersetzung abbilden.<br />
+<strong>Anschlüsse:</strong> Festes <code>wan0</code> und <code>lan0</code>.<br />
+<strong>Typischer Einsatz:</strong> Ein internes Netz soll über eine gemeinsame äußere Adresse mit einem zweiten Netz kommunizieren; die NAT-Tabelle kann im Modus „Simulieren“ untersucht und zurückgesetzt werden.</p>
+<p>Achte auf die Seiten: Das interne Netz gehört an <code>lan0</code>, das äußere Netz an <code>wan0</code>.</p>
+<h2 id="device-remote-link">Remote Link</h2>
+<p><img class="doc-device" src="../assets/devices/remote-link.png" alt="Remote-Link-Symbol"></p>
+<p><strong>Aufgabe:</strong> Bildet eine deterministische Punkt-zu-Punkt-Verbindung zwischen zwei getrennt gezeichneten Stellen der Topologie.<br />
+<strong>Anschluss:</strong> <code>remote0</code><br />
+<strong>Konfiguration:</strong> Beide Remote Links aktivieren und dieselbe eindeutige Paar-ID vergeben.</p>
+<p>In Filius on iPad 2.1 lassen sich Remote Links nur <strong>innerhalb eines Projekts</strong> koppeln. Die Verbindung <strong>Anderes iPad</strong> über das lokale Netz ist noch nicht verfügbar; siehe <a href="compatibility.html">Kompatibilität</a>.</p>
+<p>Statusanzeigen unterscheiden nicht verbunden, aktiv, mehrdeutig und deaktiviert. Genau zwei aktivierte Links mit derselben Paar-ID bilden ein Paar. Es werden dabei keine echten Host-Netzwerk-Sockets geöffnet.</p>
+<h2 id="nicht-unterstutztes-gerat">Nicht unterstütztes Gerät</h2>
+<p>Unbekannte Gerätetypen aus importierten <code>.fls</code>-Dateien können als Platzhalter erhalten bleiben. Sie werden gekennzeichnet, haben aber möglicherweise keine bearbeitbare oder simulierbare Konfiguration. Siehe <a href="compatibility.html">Kompatibilität</a>.</p>
+<h2 id="welches-element-brauche-ich">Welches Element brauche ich?</h2>
+<table>
+<thead>
+<tr>
+<th>Ziel</th>
+<th>Empfohlener Aufbau</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Erster Ping</td>
+<td>Zwei Endgeräte und ein direktes Kabel</td>
+</tr>
+<tr>
+<td>Mehrere Geräte in einem LAN</td>
+<td>Endgeräte → Switch</td>
+</tr>
+<tr>
+<td>Zwei IPv4-Subnetze</td>
+<td>Je ein LAN → Vermittlungsrechner</td>
+</tr>
+<tr>
+<td>LAN/WAN und NAT beobachten</td>
+<td>Internes LAN → Gateway → äußeres Netz</td>
+</tr>
+<tr>
+<td>Getrennte Diagrammbereiche koppeln</td>
+<td>Zwei Remote Links mit gleicher Paar-ID</td>
+</tr>
+<tr>
+<td>Client/Server-Anwendung testen</td>
+<td>Zwei Endgeräte; Anwendung passend installieren</td>
+</tr>
+</tbody>
+</table>
+<aside class="tip" markdown="0"><strong>Tipp</strong><p>Beschrifte Geräte nach ihrer Rolle, etwa <code>Client</code>, <code>Webserver</code>, <code>DNS</code> oder <code>Router A</code>. Das ist für Unterricht und Paketdiagnose hilfreicher als viele gleichnamige „Rechner“.</p></aside>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

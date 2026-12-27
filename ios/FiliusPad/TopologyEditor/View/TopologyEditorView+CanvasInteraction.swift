@@ -56,7 +56,11 @@ extension TopologyEditorView {
             guard let hitNodeID else {
                 return
             }
-            connectionPortPickerNodeID = hitNodeID
+            if isTourActive {
+                connectFirstFreePort(of: hitNodeID)
+            } else {
+                connectionPortPickerNodeID = hitNodeID
+            }
         }
     }
 
@@ -135,7 +139,8 @@ extension TopologyEditorView {
 
     func handleNodeDragChanged(nodeID: UUID, translation: CGSize) {
         guard state.simulationPhase == .stopped,
-              state.activeTool == .select
+              state.activeTool == .select,
+              !isTourActive
         else {
             return
         }
@@ -171,6 +176,7 @@ extension TopologyEditorView {
     }
 
     func handleNodeDragEnded(nodeID: UUID) {
+        guard !isTourActive else { return }
         activeNodeDragTranslations.removeValue(forKey: nodeID)
         nodeDragInFlight = false
         undoCoordinator.endGrouping(actionName: FiliusLocalization.t("undo.action.moveNode"))

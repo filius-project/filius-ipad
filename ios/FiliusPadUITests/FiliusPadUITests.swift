@@ -50,8 +50,9 @@ final class FiliusPadUITests: XCTestCase {
         XCTAssertEqual(app.buttons["java.menu.save"].label, "Save")
         XCTAssertEqual(app.buttons["runtime.control.stop"].label, "Design mode")
         XCTAssertEqual(app.buttons["runtime.control.start"].label, "Simulation mode")
-        XCTAssertFalse(app.staticTexts["New"].exists)
-        XCTAssertFalse(app.staticTexts["Design mode"].exists)
+        // The canvas status line names the mode too, so look inside the toolbar buttons only.
+        XCTAssertFalse(app.buttons["java.menu.new"].staticTexts["New"].exists)
+        XCTAssertFalse(app.buttons["runtime.control.stop"].staticTexts["Design mode"].exists)
     }
 
 }

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation mode</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Contents"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="interface.html">Interface and controls</a><a href="devices.html">Devices and connections</a><a href="design.html">Design mode</a><a href="simulation.html" class=current>Simulation mode</a><a href="networking.html">Networking features</a><a href="applications.html">Simulated applications</a><a href="compatibility.html">FILIUS compatibility</a><a href="troubleshooting.html">Troubleshooting</a><a href="about.html">About Filius on iPad</a></nav>
+<main>
+<h1>Simulation mode</h1>
+<p class="lead">Start the simulation, use virtual computers, and follow network traffic.</p>
+<p>Simulate mode freezes the design and creates a virtual network from it. Go back to Design mode for changes to the topology; use Simulate for applications and diagnostics.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/en/data-exchange.jpg" alt="Simulate mode with a running network and the Data exchange panel open" loading="eager"></p>
+<h2 id="start-and-stop-the-simulation">Start and stop the simulation</h2>
+<ol>
+<li>Save the design.</li>
+<li>Choose <strong>Simulate</strong> in the mode switcher at the top.</li>
+<li>Resolve any configuration warnings.</li>
+<li>Set a suitable <strong>Speed</strong>.</li>
+<li>Go back to <strong>Design</strong> to stop.</li>
+</ol>
+<p>While the simulation runs, the project chip in the top-left corner shows the simulation clock. <strong>Pause</strong> stops the clock without ending the simulation; <strong>Reset</strong> starts it again from the beginning. Stopping ends the simulation, so note your results before you change the experiment.</p>
+<h2 id="open-a-virtual-computer">Open a virtual computer</h2>
+<p>Tap a PC or notebook. Its computer view opens with a desktop, a menu bar, and a Dock. Open the <strong>Software</strong> app in the Dock to install or remove applications on this device. See <a href="applications.html">Simulated applications</a> for the complete reference.</p>
+<p>Switches, routers, and gateways show status, interfaces, forwarding, or NAT views instead.</p>
+<h2 id="generate-the-first-traffic">Generate the first traffic</h2>
+<p>Open the <strong>Command line</strong> on PC 1:</p>
+<pre><code class="language-text">ipconfig
+ping 192.168.1.20
+arp
+</code></pre>
+<ul>
+<li><code>ipconfig</code> confirms the local configuration.</li>
+<li>The first <code>ping</code> may use ARP to discover the target’s hardware address.</li>
+<li>ICMP then carries request and reply.</li>
+<li><code>arp</code> shows the learned neighbour.</li>
+</ul>
+<p>A second ping may need fewer preparatory packets because ARP state already exists.</p>
+<h2 id="observe-applications">Observe applications</h2>
+<p>Use a fixed sequence for higher-level protocols:</p>
+<ol>
+<li>Verify IP reachability with <code>ping</code>.</li>
+<li>If using a name, verify DNS with <code>host</code> or <code>nslookup</code>.</li>
+<li>Start the server service and note its port.</li>
+<li>Configure the client destination, protocol, and port.</li>
+<li>Run the experiment.</li>
+<li>Compare application output with the Data exchange panel.</li>
+</ol>
+<h2 id="data-exchange">Data exchange</h2>
+<p>Tap <strong>Data exchange</strong> in the top bar, or in the Dock of a computer, to see the packets of one device. Pick a packet on the timeline or in the list; it opens as nested envelopes, one per layer. <strong>Show path</strong> lights up the cables it used. The layer lens also works while the simulation runs.</p>
+<p>Look for the last successful stage:</p>
+<ul>
+<li><strong>no ARP:</strong> check local subnet, link, and interface,</li>
+<li><strong>ARP but no ICMP result:</strong> check target, route, and firewall,</li>
+<li><strong>DNS query without a suitable answer:</strong> check DNS server and record,</li>
+<li><strong>TCP setup without application response:</strong> check the service, port, and server application,</li>
+<li><strong>SMTP, POP3, or HTTP error:</strong> check application data and credentials.</li>
+</ul>
+<h2 id="simulate-packet-loss-deliberately">Simulate packet loss deliberately</h2>
+<p>Use <strong>Drop packets</strong> in the top bar to introduce a controlled global outage into a running experiment. Press and hold the button: while it remains pressed, every newly transmitted simulated network frame is dropped. Release it and new traffic flows normally again.</p>
+<p>A repeatable experiment:</p>
+<ol>
+<li>Start a continuous <code>ping</code> or repeated client requests.</li>
+<li>Press and hold <strong>Drop packets</strong> for several seconds.</li>
+<li>Observe timeouts and events marked as dropped.</li>
+<li>Release the button and verify that new requests succeed again.</li>
+</ol>
+<p>The button affects the entire simulated network, not only the selected device. It is intentionally momentary and is disabled when the simulation stops or restarts.</p>
+<h2 id="export-packet-capture-as-text">Export packet capture as text</h2>
+<p>In the Data exchange panel, choose the device and select <strong>Export</strong>. Filius on iPad saves UTF-8 tab-separated text scoped to that device and, when selected, its interface.</p>
+<p>The export has deterministic ordering and works with spreadsheets or custom analysis. Passwords, credentials, Remote Link codes, payloads, and message bodies are removed or marked. Capture retention is bounded so a long simulation cannot grow memory without limit. If older events have already been discarded, the export reports their count explicitly.</p>
+<h2 id="export-a-detailed-report">Export a detailed report</h2>
+<p>Open <strong>More › Export</strong> and choose <strong>Export detailed report</strong>. The text report summarizes project metadata, links, devices and interfaces, applications, routes, DNS, DHCP, NAT and port forwarding, firewall, web and email configuration, Remote Links, packet loss, traffic statistics, and individual events.</p>
+<p>Use the report for submissions, troubleshooting, or comparing two experiment states. Sensitive values and message content are redacted. It is a snapshot of the current project and retained runtime data; when packet retention has removed older events, the report also states how many were discarded.</p>
+<h2 id="diagnostic-order">Diagnostic order</h2>
+<ol>
+<li>Cable and link state (<strong>L1 Cables</strong> lens)</li>
+<li>IP address and subnet mask (<strong>L3 IP</strong> lens)</li>
+<li>Default gateway and route table</li>
+<li>DNS when hostnames are used</li>
+<li>Firewall rules</li>
+<li>Server process and destination port</li>
+<li>Client configuration</li>
+<li>Data exchange, <code>tcpdump</code>, and runtime logs</li>
+</ol>
+<aside class="tip" markdown="0"><strong>Tip</strong><p>Change only one variable per repetition. That makes the cause of a success or failure visible in the packet sequence.</p></aside>
+<footer>Offline handbook · from the filius.app website</footer>
+</main>
+</body>
+</html>

@@ -21,7 +21,8 @@ extension TopologyEditorView {
 
             if state.workspaceMode == .documentation && state.simulationPhase == .stopped {
                 documentationWorkspace
-                    .padding(.top, 72)
+                    // Below both toolbar rows in portrait, below the single row in landscape.
+                    .padding(.top, modernTopBarHeight + 14)
             } else {
                 topologyCanvas
             }
@@ -52,12 +53,12 @@ extension TopologyEditorView {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 0) {
                         Spacer(minLength: isModernDesignCanvas ? 196 : 16)
-                        FiliusLensPill(lens: lensBinding)
+                        FiliusLensPill(lens: lensBinding).filiusHelpMenu(.lens) { itemHelpTopic = $0 }.filiusTourAnchor(.lens)
                         Spacer(minLength: 16)
                     }
                     // Narrow window: scrolls, and sits above the tool pill.
                     ScrollView(.horizontal, showsIndicators: false) {
-                        FiliusLensPill(lens: lensBinding).padding(.horizontal, 16).padding(.vertical, 6)
+                        FiliusLensPill(lens: lensBinding).filiusHelpMenu(.lens) { itemHelpTopic = $0 }.filiusTourAnchor(.lens).padding(.horizontal, 16).padding(.vertical, 6)
                     }
                     .padding(.bottom, isModernDesignCanvas ? 76 : 0)
                 }
@@ -81,6 +82,7 @@ extension TopologyEditorView {
                     .frame(maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: FiliusTheme.Radius.bar, style: .continuous))
                     .filiusGlass()
+                    .filiusTourAnchor(.inspector)
                     .padding(.trailing, 16)
                     // Below both toolbar rows in portrait, below the single row in landscape.
                     .padding(.top, modernTopBarHeight + 20)
@@ -105,6 +107,7 @@ extension TopologyEditorView {
         .overlay(alignment: .bottom) {
             if let nodeID = dataExchangeNodeID, state.simulationPhase == .running {
                 modernDataExchangePanel(nodeID: nodeID)
+                    .filiusTourAnchor(.dataExchangePanel)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -117,11 +120,24 @@ extension TopologyEditorView {
                     .frame(maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: FiliusTheme.Radius.bar, style: .continuous))
                     .shadow(color: FiliusTheme.shadow.opacity(0.18), radius: 12, y: 4)
+                    .filiusTourAnchor(.runtimeDevice)
                     .padding(.trailing, 16)
                     .padding(.top, modernTopBarHeight + 20)
                     .padding(.bottom, 16)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
                     .accessibilityIdentifier("runtime.device.docked")
+            }
+        }
+        .overlayPreferenceValue(FiliusTourAnchorKey.self) { anchors in
+            if isTourActive {
+                FiliusTourOverlay(
+                    step: tourStep,
+                    context: tourContext,
+                    anchors: anchors,
+                    onNext: advanceTour,
+                    onPerform: performTourStep,
+                    onEnd: endTour
+                )
             }
         }
         .animation(.easeInOut(duration: 0.25), value: showsDockedRuntimeDevice)
@@ -161,7 +177,7 @@ extension TopologyEditorView {
 
     /// With no choice made, a device opens beside the network while a lens is on.
     var isRuntimeDeviceDocked: Bool {
-        canDockRuntimeDevice && (runtimeDeviceDockPreference ?? (layerLens != nil))
+        canDockRuntimeDevice && (isTourActive || (runtimeDeviceDockPreference ?? (layerLens != nil)))
     }
 
     var showsDockedRuntimeDevice: Bool {
@@ -205,7 +221,7 @@ extension TopologyEditorView {
     }
 
     private var modernCanEditProject: Bool {
-        state.simulationPhase == .stopped && !isPersistenceBusy
+        state.simulationPhase == .stopped && !isPersistenceBusy && !isTourActive
     }
 
     // MARK: - Top bar
@@ -318,6 +334,7 @@ extension TopologyEditorView {
                 filledTint: FiliusTheme.simulateGreen,
                 action: handleStartSimulation
             )
+            .filiusTourAnchor(.simulateMode)
             modernModeButton(
                 FiliusLocalization.t("modern.mode.document"),
                 symbol: .document,
@@ -329,6 +346,7 @@ extension TopologyEditorView {
                 if state.simulationPhase == .running { handleStopSimulation() }
                 send(.setWorkspaceMode(mode: .documentation))
             }
+            .filiusTourAnchor(.documentMode)
         }
         .padding(4)
         .filiusGlass()
@@ -504,6 +522,7 @@ extension TopologyEditorView {
         }
         .buttonStyle(LabeledIconButtonStyle(isSelected: dataExchangeNodeID != nil))
         .accessibilityIdentifier("modern.simulation.dataExchange")
+        .filiusTourAnchor(.dataExchangeButton)
 
         TopologyPacketLossMomentaryControl(
             isActive: state.networkRuntime.state.globalPacketLossEnabled,
@@ -552,8 +571,19 @@ extension TopologyEditorView {
                 .disabled(!modernCanEditProject)
             }
             Divider()
+            Picker(selection: $appPreferences.appearance) {
+                ForEach(FiliusAppearance.allCases) { mode in
+                    Label(mode.localizedTitle, systemImage: mode.systemImage).tag(mode)
+                }
+            } label: {
+                Label(FiliusLocalization.t("settings.appearance.mode"), systemImage: appPreferences.appearance.systemImage)
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("modern.menu.appearance")
             Button(FiliusLocalization.t("menu.settings"), systemImage: "gearshape") { isShowingProductSettings = true }
             Button(FiliusLocalization.t("menu.help"), systemImage: "questionmark.circle") { isShowingContextualHelp = true }
+            Button(FiliusLocalization.t("handbook.title"), systemImage: "book.closed") { isShowingHandbook = true }
+                .accessibilityIdentifier("modern.menu.handbook")
             Button(FiliusLocalization.t("menu.information"), systemImage: "info.circle") { isShowingProductInformation = true }
         } label: {
             Label(FiliusLocalization.t("menu.more"), systemImage: FiliusSymbol.more.rawValue)
@@ -564,6 +594,7 @@ extension TopologyEditorView {
                 .contentShape(Rectangle())
         }
         .accessibilityIdentifier("java.menu.overflow")
+        .filiusTourAnchor(.moreMenu)
     }
 
     private func resetModernZoom() {
@@ -694,6 +725,8 @@ extension TopologyEditorView {
         VStack(spacing: 4) {
             ForEach(Self.modernSidebarDevices, id: \.identifier) { device in
                 modernSidebarTile(device.kind, title: FiliusLocalization.t(device.titleKey), symbol: device.symbol, identifier: device.identifier)
+                    .filiusHelpMenu(FiliusHelpTopic(kind: device.kind) ?? .pc) { itemHelpTopic = $0 }
+                    .filiusTourAnchor(device.kind == .pc ? .devicePC : device.kind == .networkSwitch ? .deviceSwitch : .otherDevice(device.kind))
             }
         }
         .padding(.vertical, 10)
@@ -743,12 +776,15 @@ extension TopologyEditorView {
             }
             .buttonStyle(LabeledIconButtonStyle(isSelected: state.activeTool == .select))
             .accessibilityIdentifier("palette.tool.select")
+            .filiusHelpMenu(.select) { itemHelpTopic = $0 }
 
             Button { setToolMode(.connect) } label: {
                 Label(FiliusLocalization.t("palette.cable"), systemImage: FiliusSymbol.cable.rawValue)
             }
             .buttonStyle(LabeledIconButtonStyle(isSelected: state.activeTool == .connect))
             .accessibilityIdentifier("palette.tool.connect")
+            .filiusHelpMenu(.cable) { itemHelpTopic = $0 }
+            .filiusTourAnchor(.cableTool)
         }
         .padding(6)
         .filiusGlass(cornerRadius: FiliusTheme.Radius.pill)

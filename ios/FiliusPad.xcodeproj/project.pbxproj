@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4EB271D745BD432191EA2ABE /* Help in Resources */ = {isa = PBXBuildFile; fileRef = 3482CAF4674A4C33964778A8 /* Help */; };
 		B20000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		B20100000000000000000001 /* Apple-Platform-Additional-Permission.sha256 in Resources */ = {isa = PBXBuildFile; fileRef = B20100000000000000000002 /* Apple-Platform-Additional-Permission.sha256 */; };
 		B20200000000000000000001 /* GPLv2.txt in Resources */ = {isa = PBXBuildFile; fileRef = B20200000000000000000002 /* GPLv2.txt */; };
@@ -18,13 +19,17 @@
 		A11500000000000000000001 /* TopologyEditorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000005 /* TopologyEditorState.swift */; };
 		A11600000000000000000001 /* TopologyEditorReducerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000006 /* TopologyEditorReducerTests.swift */; };
 		A11700000000000000000001 /* FiliusPadUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000007 /* FiliusPadUITests.swift */; };
+		A85B1FD76542400599BEFC41 /* FiliusTourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1589EE704046BA9AE15211 /* FiliusTourUITests.swift */; };
 		EFA909157727AC28B497BA57 /* TopologyModernLayoutUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 997C6FD931CB52E6775314A4 /* TopologyModernLayoutUITests.swift */; };
 		A11800000000000000000001 /* TopologyEditorReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000008 /* TopologyEditorReducer.swift */; };
 		A11900000000000000000001 /* TopologyValidationError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000009 /* TopologyValidationError.swift */; };
+		0C705E3BB7A14D3BA65D7C15 /* FiliusTourTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC8349B4DF114DE8934C310E /* FiliusTourTests.swift */; };
 		A12000000000000000000001 /* TopologyEditorDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */; };
 		A12100000000000000000001 /* TopologyEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000011 /* TopologyEditorView.swift */; };
 		E8680055B36FB867AA5B34E7 /* TopologyEditorView+ModernShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 086B85A9C64754FB9E4977D7 /* TopologyEditorView+ModernShell.swift */; };
 		0A446A335AA63FD96F889CB1 /* FiliusTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */; };
+		50F9E84B46004BF99F124F5A /* FiliusHelp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4B9B501EE6449C87AB05AD /* FiliusHelp.swift */; };
+		EB39DE0C5CA34BC4B2378B01 /* FiliusTourView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CC9EE51934C40699E58AB9E /* FiliusTourView.swift */; };
 		9C374F32ABCC473AB27C2107 /* FiliusLayerLens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C87D9FA88184F7B94AC9CA6 /* FiliusLayerLens.swift */; };
 		030832B738439ED7CDAAF4D5 /* TopologyRuntimeDeviceSheet+Infrastructure.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */; };
 		2EBC716F306C8C87B12A683A /* TopologyRuntimeDeviceSheet+Desktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */; };
@@ -77,6 +82,7 @@
 		A15100000000000000000001 /* TopologyDocumentationSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000041 /* TopologyDocumentationSnapshot.swift */; };
 		A15200000000000000000001 /* TopologyDocumentationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000042 /* TopologyDocumentationView.swift */; };
 		A15300000000000000000001 /* TopologyDocumentationReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000043 /* TopologyDocumentationReport.swift */; };
+		69D461347D22499FA8AB64EB /* FiliusTour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9091B776CDA24F21AE89D3C5 /* FiliusTour.swift */; };
 		A15400000000000000000001 /* TopologyProductShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000044 /* TopologyProductShell.swift */; };
 		A15500000000000000000001 /* TopologyProductShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000045 /* TopologyProductShellView.swift */; };
 		A15600000000000000000001 /* FiliusLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21200000000000000000046 /* FiliusLocalization.swift */; };
@@ -139,13 +145,17 @@
 		A21200000000000000000005 /* TopologyEditorState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorState.swift; sourceTree = "<group>"; };
 		A21200000000000000000006 /* TopologyEditorReducerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorReducerTests.swift; sourceTree = "<group>"; };
 		A21200000000000000000007 /* FiliusPadUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusPadUITests.swift; sourceTree = "<group>"; };
+		0A1589EE704046BA9AE15211 /* FiliusTourUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusTourUITests.swift; sourceTree = "<group>"; };
 		997C6FD931CB52E6775314A4 /* TopologyModernLayoutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyModernLayoutUITests.swift; sourceTree = "<group>"; };
 		A21200000000000000000008 /* TopologyEditorReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorReducer.swift; sourceTree = "<group>"; };
 		A21200000000000000000009 /* TopologyValidationError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyValidationError.swift; sourceTree = "<group>"; };
+		AC8349B4DF114DE8934C310E /* FiliusTourTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusTourTests.swift; sourceTree = "<group>"; };
 		A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorDiagnosticsTests.swift; sourceTree = "<group>"; };
 		A21200000000000000000011 /* TopologyEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyEditorView.swift; sourceTree = "<group>"; };
 		086B85A9C64754FB9E4977D7 /* TopologyEditorView+ModernShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyEditorView+ModernShell.swift"; sourceTree = "<group>"; };
 		311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusTheme.swift; sourceTree = "<group>"; };
+		3C4B9B501EE6449C87AB05AD /* FiliusHelp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusHelp.swift; sourceTree = "<group>"; };
+		8CC9EE51934C40699E58AB9E /* FiliusTourView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusTourView.swift; sourceTree = "<group>"; };
 		1C87D9FA88184F7B94AC9CA6 /* FiliusLayerLens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusLayerLens.swift; sourceTree = "<group>"; };
 		B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyRuntimeDeviceSheet+Infrastructure.swift"; sourceTree = "<group>"; };
 		3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TopologyRuntimeDeviceSheet+Desktop.swift"; sourceTree = "<group>"; };
@@ -198,6 +208,7 @@
 		A21200000000000000000041 /* TopologyDocumentationSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyDocumentationSnapshot.swift; sourceTree = "<group>"; };
 		A21200000000000000000042 /* TopologyDocumentationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyDocumentationView.swift; sourceTree = "<group>"; };
 		A21200000000000000000043 /* TopologyDocumentationReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyDocumentationReport.swift; sourceTree = "<group>"; };
+		9091B776CDA24F21AE89D3C5 /* FiliusTour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusTour.swift; sourceTree = "<group>"; };
 		A21200000000000000000044 /* TopologyProductShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyProductShell.swift; sourceTree = "<group>"; };
 		A21200000000000000000045 /* TopologyProductShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyProductShellView.swift; sourceTree = "<group>"; };
 		A21200000000000000000046 /* FiliusLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiliusLocalization.swift; sourceTree = "<group>"; };
@@ -239,6 +250,7 @@
 		D90800000000000000000001 /* TopologyRuntimeWebAdministration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyRuntimeWebAdministration.swift; sourceTree = "<group>"; };
 		D90900000000000000000001 /* TopologyRuntimeWebVirtualHostsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyRuntimeWebVirtualHostsTests.swift; sourceTree = "<group>"; };
 		D90A00000000000000000001 /* TopologyRuntimeWebAdministrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyRuntimeWebAdministrationTests.swift; sourceTree = "<group>"; };
+		3482CAF4674A4C33964778A8 /* Help */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Help; sourceTree = "<group>"; };
 		B20000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B20100000000000000000002 /* Apple-Platform-Additional-Permission.sha256 */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Apple-Platform-Additional-Permission.sha256"; path = "Legal/Apple-Platform-Additional-Permission.sha256"; sourceTree = "<group>"; };
 		B20200000000000000000002 /* GPLv2.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = GPLv2.txt; path = Legal/GPLv2.txt; sourceTree = "<group>"; };
@@ -286,6 +298,7 @@
 				A23000000000000000000001 /* Assets.xcassets */,
 				C0F100000000000000000001 /* Info.plist */,
 				B20000000000000000000002 /* PrivacyInfo.xcprivacy */,
+				3482CAF4674A4C33964778A8 /* Help */,
 				B20100000000000000000002 /* Apple-Platform-Additional-Permission.sha256 */,
 				B20200000000000000000002 /* GPLv2.txt */,
 				B20300000000000000000002 /* GPLv3.txt */,
@@ -346,6 +359,7 @@
 				A21200000000000000000051 /* TopologyGnutella.swift */,
 				A21200000000000000000052 /* TopologyRuntimeGnutella.swift */,
 				A21200000000000000000044 /* TopologyProductShell.swift */,
+				9091B776CDA24F21AE89D3C5 /* FiliusTour.swift */,
 				A21200000000000000000008 /* TopologyEditorReducer.swift */,
 			);
 			path = State;
@@ -356,6 +370,7 @@
 			children = (
 				A21200000000000000000006 /* TopologyEditorReducerTests.swift */,
 				A21200000000000000000010 /* TopologyEditorDiagnosticsTests.swift */,
+				AC8349B4DF114DE8934C310E /* FiliusTourTests.swift */,
 				A21200000000000000000015 /* ViewportTransformTests.swift */,
 				77EC2FE9A24D4526900F4988 /* FiliusLayerLensTests.swift */,
 				A21200000000000000000024 /* TopologyProjectPersistenceTests.swift */,
@@ -377,6 +392,7 @@
 			children = (
 				A21200000000000000000007 /* FiliusPadUITests.swift */,
 				997C6FD931CB52E6775314A4 /* TopologyModernLayoutUITests.swift */,
+				0A1589EE704046BA9AE15211 /* FiliusTourUITests.swift */,
 				C01300000000000000000002 /* TopologyVisualRegressionUITests.swift */,
 				A21200000000000000000017 /* TopologyEditorTouchFlowUITests.swift */,
 				A21200000000000000000018 /* TopologySimulationRuntimeUITests.swift */,
@@ -408,6 +424,8 @@
 				086B85A9C64754FB9E4977D7 /* TopologyEditorView+ModernShell.swift */,
 				311AAA95BB1F4CD3ED60D7C9 /* FiliusTheme.swift */,
 				1C87D9FA88184F7B94AC9CA6 /* FiliusLayerLens.swift */,
+				8CC9EE51934C40699E58AB9E /* FiliusTourView.swift */,
+				3C4B9B501EE6449C87AB05AD /* FiliusHelp.swift */,
 				B6439DB25567848FC01DEF0D /* TopologyRuntimeDeviceSheet+Infrastructure.swift */,
 				3F274E99B5EBF83DB979A189 /* TopologyRuntimeDeviceSheet+Desktop.swift */,
 				E5D62CF104205AB1C5EE921E /* TopologyRuntimeDeviceSheet+Software.swift */,
@@ -571,6 +589,7 @@
 			files = (
 				A24000000000000000000001 /* Assets.xcassets in Resources */,
 				B20000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+				4EB271D745BD432191EA2ABE /* Help in Resources */,
 				B20100000000000000000001 /* Apple-Platform-Additional-Permission.sha256 in Resources */,
 				B20200000000000000000001 /* GPLv2.txt in Resources */,
 				B20300000000000000000001 /* GPLv3.txt in Resources */,
@@ -611,6 +630,7 @@
 				A15200000000000000000001 /* TopologyDocumentationView.swift in Sources */,
 				A15300000000000000000001 /* TopologyDocumentationReport.swift in Sources */,
 				A15400000000000000000001 /* TopologyProductShell.swift in Sources */,
+				69D461347D22499FA8AB64EB /* FiliusTour.swift in Sources */,
 				A15500000000000000000001 /* TopologyProductShellView.swift in Sources */,
 				D80100000000000000000001 /* TopologyEmailActions.swift in Sources */,
 				D80300000000000000000001 /* Reports/TopologyDetailedReport.swift in Sources */,
@@ -637,6 +657,8 @@
 				E8680055B36FB867AA5B34E7 /* TopologyEditorView+ModernShell.swift in Sources */,
 				0A446A335AA63FD96F889CB1 /* FiliusTheme.swift in Sources */,
 				9C374F32ABCC473AB27C2107 /* FiliusLayerLens.swift in Sources */,
+				EB39DE0C5CA34BC4B2378B01 /* FiliusTourView.swift in Sources */,
+				50F9E84B46004BF99F124F5A /* FiliusHelp.swift in Sources */,
 				030832B738439ED7CDAAF4D5 /* TopologyRuntimeDeviceSheet+Infrastructure.swift in Sources */,
 				2EBC716F306C8C87B12A683A /* TopologyRuntimeDeviceSheet+Desktop.swift in Sources */,
 				D9091DD12C1449E337C2E301 /* TopologyRuntimeDeviceSheet+Software.swift in Sources */,
@@ -680,6 +702,7 @@
 			files = (
 				A11600000000000000000001 /* TopologyEditorReducerTests.swift in Sources */,
 				A12000000000000000000001 /* TopologyEditorDiagnosticsTests.swift in Sources */,
+				0C705E3BB7A14D3BA65D7C15 /* FiliusTourTests.swift in Sources */,
 				A12500000000000000000001 /* ViewportTransformTests.swift in Sources */,
 				C591F37AEFDB4E128E53E33A /* FiliusLayerLensTests.swift in Sources */,
 				A13400000000000000000001 /* TopologyProjectPersistenceTests.swift in Sources */,
@@ -701,6 +724,7 @@
 			files = (
 				A11700000000000000000001 /* FiliusPadUITests.swift in Sources */,
 				EFA909157727AC28B497BA57 /* TopologyModernLayoutUITests.swift in Sources */,
+				A85B1FD76542400599BEFC41 /* FiliusTourUITests.swift in Sources */,
 				C01300000000000000000001 /* TopologyVisualRegressionUITests.swift in Sources */,
 				A12700000000000000000001 /* TopologyEditorTouchFlowUITests.swift in Sources */,
 				A12800000000000000000001 /* TopologySimulationRuntimeUITests.swift in Sources */,
@@ -791,7 +815,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 2.1;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
@@ -835,7 +859,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 2.1;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

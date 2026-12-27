@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulated applications</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Contents"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="interface.html">Interface and controls</a><a href="devices.html">Devices and connections</a><a href="design.html">Design mode</a><a href="simulation.html">Simulation mode</a><a href="networking.html">Networking features</a><a href="applications.html" class=current>Simulated applications</a><a href="compatibility.html">FILIUS compatibility</a><a href="troubleshooting.html">Troubleshooting</a><a href="about.html">About Filius on iPad</a></nav>
+<main>
+<h1>Simulated applications</h1>
+<p class="lead">Installation, operation, and learning goals for every available application.</p>
+<p>Virtual PCs and notebooks have their own desktop and a <strong>Software</strong> app for installing programs. Applications are installed per device, so client and server roles must be assigned deliberately.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/en/software.jpg" alt="The Software app on a virtual notebook, with Discover, Clients, Servers, Tools, and Installed in the sidebar" loading="eager"></p>
+<h2 id="install-or-remove-an-application">Install or remove an application</h2>
+<ol>
+<li>Finish and address the network in Design mode.</li>
+<li>Switch to <strong>Simulate</strong>.</li>
+<li>Tap a PC or notebook to open its computer view.</li>
+<li>Open <strong>Software</strong> in the Dock.</li>
+<li>Browse <strong>Discover</strong>, <strong>Clients</strong>, <strong>Servers</strong>, or <strong>Tools</strong>, and tap <strong>Get</strong> next to the application. Its icon appears in the Dock.</li>
+<li>Tap the application, configure it, and start it.</li>
+</ol>
+<p><strong>Installed</strong> lists everything on this device. Tap <strong>Uninstall</strong> there, or touch and hold an application, to remove it. Save the project before substantial changes.</p>
+<aside class="note" markdown="0"><strong>Note</strong><p>Not every application belongs on every device. A web experiment needs a web server on one device and a web browser on another. Email requires at least an email server and correctly configured clients.</p></aside>
+
+<h2 id="command-line">Command line</h2>
+<p><img class="doc-app-icon" src="../assets/applications/cmd.png" alt="Command line icon"></p>
+<p>The <strong>Command line</strong> (called CMD in earlier versions) combines network diagnostics with the virtual file system. It is the primary troubleshooting tool.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Commands and purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reachability</td>
+<td><code>ping</code>, <code>trace</code>, <code>path</code>, <code>traceroute</code>, <code>route</code></td>
+</tr>
+<tr>
+<td>Addresses and connections</td>
+<td><code>ipconfig</code>, <code>netstat</code>, <code>arp</code>, <code>arpsend</code>, <code>tcpdump</code></td>
+</tr>
+<tr>
+<td>DNS</td>
+<td><code>host</code>, <code>nslookup</code>, <code>dns add</code>, <code>dns remove</code>, <code>dns resolve</code></td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>cat</code>, <code>cd</code>, <code>cp</code>, <code>del</code>, <code>ls</code>, <code>mkdir</code>, <code>mv</code>, <code>pwd</code>, <code>touch</code></td>
+</tr>
+<tr>
+<td>Help</td>
+<td><code>help</code> or <code>help &lt;command&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> <code>ping 192.168.1.20</code> checks IP reachability. <code>host web.school</code> then tests name resolution. <code>tcpdump</code> prints a bounded snapshot of recorded packets rather than starting a real blocking host process.</p>
+<h2 id="file-explorer">File Explorer</h2>
+<p><img class="doc-app-icon" src="../assets/applications/file-explorer.png" alt="File Explorer icon"></p>
+<p>Browses the selected device’s virtual file system. These directories and files are part of the simulation, not the iPad’s real Files app.</p>
+<p><strong>Use it to:</strong> inspect results from the text editor, web server, email, or Gnutella; explain directory structures; and work with the same files from the Command line.</p>
+<h2 id="text-editor">Text Editor</h2>
+<p><img class="doc-app-icon" src="../assets/applications/text-editor.png" alt="Text Editor icon"></p>
+<p>Creates and edits text files in the virtual file system. Drafts can be saved or reset to their last saved state.</p>
+<p><strong>Use it for:</strong> HTML pages served by the web server, text files for transfer or peer-to-peer sharing, and demonstrating that <code>cat</code> in the Command line reads the same stored content.</p>
+<h2 id="image-viewer">Image Viewer</h2>
+<p><img class="doc-app-icon" src="../assets/applications/image-viewer.png" alt="Image Viewer icon"></p>
+<p>Opens supported virtual image files. It reads only from the simulated file system of the current device.</p>
+<p><strong>Use it to:</strong> confirm that an image was transferred or downloaded and distinguish binary image content from plain text.</p>
+<h2 id="web-server">Web server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/web-server.png" alt="Web server icon"></p>
+<p>Provides HTTP content from a virtual computer. The service can be started, stopped, and restarted; its default port is <code>80</code>.</p>
+<p><strong>Set up a simple web server:</strong></p>
+<ol>
+<li>Install the web server on the server device.</li>
+<li>Prepare content in its virtual file system.</li>
+<li>Set the document root and port.</li>
+<li>Start the service and check its status.</li>
+<li>On a second device, open the web browser and enter the IP address or a resolvable hostname.</li>
+<li>If it fails, check <code>ping</code> first, DNS second, and service status last.</li>
+</ol>
+<h3 id="serve-several-sites-with-virtual-hosts">Serve several sites with virtual hosts</h3>
+<p>One web server can serve several sites from the same simulated computer. Each virtual host stores a hostname, optional port, document root, and enabled state. One entry can be the default when no more specific mapping matches.</p>
+<ol>
+<li>Create a separate content directory for each site.</li>
+<li>Under <strong>Virtual hosts</strong>, enter the hostname, optional port, and document root.</li>
+<li>Enable the entry and select it as the default when appropriate.</li>
+<li>Add a DNS <code>A</code> record for each hostname that points to the web server’s IP address.</li>
+<li>Open the hostnames in the browser and compare the different responses.</li>
+</ol>
+<p>Dispatch uses the requested hostname and port. A DNS record alone does not select a document root; the matching virtual-host configuration must also be enabled.</p>
+<h2 id="web-browser">Web browser</h2>
+<p><img class="doc-app-icon" src="../assets/applications/web-browser.svg" alt="Web browser icon"></p>
+<p>Resolves a hostname through the configured DNS server when needed and retrieves HTTP content over simulated TCP.</p>
+<p><strong>Learning goal:</strong> Explain the sequence DNS → TCP → HTTP. A successful ping does not guarantee a successful page load: DNS, the destination port, and the web service must also be correct.</p>
+<h2 id="echo-server">Echo server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/echo-server.png" alt="Echo server icon"></p>
+<p>Runs a simple service that sends received payloads back to the client. Choose a port and protocol for the experiment; runtime diagnostics show start, stop, and traffic events.</p>
+<p><strong>Use it for:</strong> client/server fundamentals, port numbers, and the difference between reaching a host and reaching a service.</p>
+<h2 id="simple-client">Simple client</h2>
+<p><img class="doc-app-icon" src="../assets/applications/simple-client.png" alt="Simple client icon"></p>
+<p>Connects to a destination address and port over simulated TCP or UDP sockets, sends data, receives a response, and disconnects.</p>
+<p><strong>Typical experiment:</strong> Start an echo server on device A; select the same protocol and port on device B; send text and compare the returned data with the Data exchange panel.</p>
+<h2 id="dns-server">DNS server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/dns-server.png" alt="DNS server icon"></p>
+<p>Stores typed DNS records and answers simulated queries on UDP port <code>53</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Meaning in the learning model</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code></td>
+<td>Maps a hostname to an IPv4 address.</td>
+<td><code>web.school → 192.168.10.20</code></td>
+</tr>
+<tr>
+<td><code>MX</code></td>
+<td>Names the mail exchanger for a domain.</td>
+<td><code>school → mail.school</code></td>
+</tr>
+<tr>
+<td><code>NS</code></td>
+<td>Delegates a namespace to a DNS server.</td>
+<td><code>class.school → dns.class.school</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Set up an authoritative server:</strong></p>
+<ol>
+<li>Give the DNS server a fixed IP address.</li>
+<li>Enter the record type, name, target, and TTL.</li>
+<li>Provide suitable <code>A</code> records for <code>MX</code> and <code>NS</code> targets. A delegation can include the next name server’s address as glue alongside its <code>NS</code> record.</li>
+<li>Configure clients to use that DNS server address.</li>
+<li>In the DNS Server application, select the <code>A</code>, <code>MX</code>, or <code>NS</code> lookup type and run the query. The <code>host</code> and <code>nslookup</code> commands continue to check normal hostname-to-address resolution.</li>
+</ol>
+<p><strong>Recursive resolution:</strong> Enable it when this server should follow requests through other DNS servers. You can also set an optional forwarding DNS server. Without a forwarder, the resolver follows reachable <code>NS</code> referrals, uses the supplied glue addresses, and caches answers until their TTL expires.</p>
+<p>DNS does not replace routing. The client must reach the first DNS server; recursive experiments also require reachability to the downstream DNS servers and the resolved target.</p>
+<h2 id="dhcp-server">DHCP server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/dhcp-server.png" alt="DHCP server icon"></p>
+<p>Automatically assigns IPv4 settings to enabled DHCP clients. Configure the address range, subnet mask, gateway, DNS server, and optional static assignments. DHCP uses simulated UDP ports <code>67</code> and <code>68</code>.</p>
+<p><strong>Check:</strong> After the exchange, the client displays its active lease. Use <code>ipconfig</code> to confirm the assigned address.</p>
+<aside class="caution" markdown="0"><strong>Caution</strong><p>The DHCP server itself needs a sensible fixed configuration. Any advertised gateway or DNS address must actually exist and be reachable in the simulated network.</p></aside>
+
+<h2 id="personal-firewall">Personal firewall</h2>
+<p><img class="doc-app-icon" src="../assets/applications/firewall.png" alt="Personal firewall icon"></p>
+<p>Filters inbound TCP, UDP, and ICMP traffic for this virtual device. ICMP can be allowed separately, and service rules can specify protocol, port, and source.</p>
+<p><strong>Learning experiment:</strong> Verify ping and an echo service without filtering. Then block ICMP or the selected service port and compare the changed results in the Command line and the Data exchange panel.</p>
+<h2 id="email-server">Email server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/email-server.png" alt="Email server icon"></p>
+<p>Hosts local mailboxes and runs simulated SMTP and POP3 services. SMTP defaults to port <code>25</code> and POP3 to port <code>110</code>. Configure a domain and user accounts.</p>
+<p><strong>Use it for:</strong> distinguishing message submission from retrieval, understanding server accounts and mail domains, and observing several application steps over one IP network.</p>
+<h2 id="email-client">Email client</h2>
+<p><img class="doc-app-icon" src="../assets/applications/email-client.png" alt="Email client icon"></p>
+<p>Sends messages through the configured SMTP server and retrieves them through POP3. It needs an email address, credentials, and the host and port for both services.</p>
+<p><strong>Recommended topology:</strong> One email server with two accounts and two client devices. Configure both clients with the server IP first; add DNS later and replace the IP with a hostname.</p>
+<p><strong>Work with messages:</strong> Open an inbox message and choose <strong>Reply</strong> or <strong>Reply All</strong>. The recipients and reference to the original message are copied into a new draft for review before sending. <strong>Delete Message</strong> removes only the selected copy from the currently open folder after confirmation. Inbox and sent copies can therefore be deleted independently.</p>
+<h2 id="gnutella">Gnutella</h2>
+<p><img class="doc-app-icon" src="../assets/applications/gnutella.png" alt="Gnutella icon"></p>
+<p>Creates a simulated peer-to-peer network. Peers can join through a known participant, discover other peers, search shared files, and download them. The service runs on TCP port <code>6346</code>.</p>
+<p>The application has <strong>Network</strong>, <strong>Search</strong>, <strong>Files</strong>, and <strong>Settings</strong> areas. Shared and downloaded files live in the virtual file system’s peer-to-peer folder.</p>
+<p><strong>Typical experiment:</strong> Install Gnutella on three devices; introduce two peers directly; join the third through one known peer; search for a file and inspect the multi-step message exchange.</p>
+<h2 id="experimental-protocol-application-builder">Experimental protocol application builder</h2>
+<p>The native TCP/UDP protocol builder is intended for limited experiments and is hidden by default.</p>
+<aside class="caution" markdown="0"><strong>Caution</strong><p>It does not run arbitrary Java source code and is not a compatible replacement for the desktop edition’s Java source assistant. Existing teaching projects that depend on custom Java software must be evaluated separately.</p></aside>
+
+<p>The development article <a href="https://filius.app/en/news/custom-java-applications-ipad/">Custom applications on iPad: why we do not simply run the Java code</a> explains the technical boundary, the current substitute, and the evidence required before a broader redesign.</p>
+<h2 id="fast-troubleshooting-sequence">Fast troubleshooting sequence</h2>
+<ol>
+<li><strong>Link present?</strong> Check cables and occupied ports.</li>
+<li><strong>IP correct?</strong> Check address, mask, and default gateway.</li>
+<li><strong>Target reachable?</strong> Use <code>ping</code> or <code>trace</code>.</li>
+<li><strong>Name resolvable?</strong> Check <code>host</code>/<code>nslookup</code> and DNS settings.</li>
+<li><strong>Service running?</strong> Check the server application and port.</li>
+<li><strong>Client correct?</strong> Check destination, protocol, port, and credentials.</li>
+<li><strong>Firewall?</strong> Check inbound rules and ICMP permission.</li>
+<li><strong>Inspect packets:</strong> Use the Data exchange panel or <code>tcpdump</code> around the failing step.</li>
+</ol>
+<footer>Offline handbook · from the filius.app website</footer>
+</main>
+</body>
+</html>
