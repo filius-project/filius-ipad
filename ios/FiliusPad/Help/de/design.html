@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurfsmodus</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html">Oberfläche und Bedienelemente</a><a href="devices.html">Geräte und Verbindungen</a><a href="design.html" class=current>Entwurfsmodus</a><a href="simulation.html">Simulieren</a><a href="networking.html">Netzwerkfunktionen</a><a href="applications.html">Simulierte Anwendungen</a><a href="compatibility.html">Kompatibilität mit FILIUS</a><a href="troubleshooting.html">Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Entwurfsmodus</h1>
+<p class="lead">Geräte platzieren, verbinden, auswählen und vollständig konfigurieren.</p>
+<p>Im Modus <strong>Entwurf</strong> entsteht die physische und logische Grundstruktur des Netzwerks. Wähle ihn oben im Modusumschalter. Alle Geräte der Geräteleiste sind unter <a href="devices.html">Geräte und Verbindungen</a> erklärt.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/de/ip-lens.jpg" alt="Modus Entwurf mit Geräteleiste, einem Netz aus Notebooks, Switches und Vermittlungsrechner sowie eingeschalteter IP-Lupe" loading="eager"></p>
+<h2 id="1-topologie-planen">1. Topologie planen</h2>
+<p>Definiere vor dem Platzieren die Rollen: Welche Geräte sind Clients, welche bieten Dienste an, und welche Netze sollen durch Router oder Gateway getrennt werden? Benenne Geräte frühzeitig nach ihrer Rolle.</p>
+<p>Für ein erstes LAN genügen zwei Endgeräte. Für drei oder mehr Teilnehmer ist eine Stern-Topologie mit Switch übersichtlicher.</p>
+<h2 id="2-gerate-platzieren">2. Geräte platzieren</h2>
+<p>Ziehe Rechner, Notebook, Switch, Vermittlungsrechner, Gateway oder Remote Link aus der Geräteleiste links auf die Arbeitsfläche. Ist sie ausgeblendet, tippe oben links auf <strong>Geräte</strong>. Halte zwischen Geräten genug Platz für Kabel, Adressangaben und Dokumentation.</p>
+<p>Nach dem Auswählen eines Geräts können – abhängig vom Typ – Name, Schnittstellen, Position und Netzwerkkonfiguration bearbeitet werden.</p>
+<h2 id="3-beschriftung-aus-ip-und-mac-adresse-ableiten">3. Beschriftung aus IP- und MAC-Adresse ableiten</h2>
+<p>Für Rechner und Notebooks kann die Beschriftung auf der Arbeitsfläche automatisch aus der Netzwerkkonfiguration entstehen. Wähle das Gerät aus und wähle im Inspektor unter <strong>Gerätebeschriftung</strong> eine Quelle:</p>
+<ul>
+<li><strong>Manueller Name:</strong> zeigt den eingegebenen Gerätenamen,</li>
+<li><strong>IP-Adresse:</strong> zeigt die Adresse der primären Schnittstelle,</li>
+<li><strong>MAC-Adresse:</strong> zeigt deren Hardwareadresse,</li>
+<li><strong>IP- und MAC-Adresse:</strong> zeigt beide Werte gemeinsam.</li>
+</ul>
+<p>Der manuelle Name bleibt als Ersatz erhalten, falls für die gewählte Quelle noch kein Wert verfügbar ist. Für Arbeitsblätter ist die IP-Beschriftung hilfreich; bei ARP- und Switch-Versuchen macht die MAC-Beschriftung die Zuordnung auf der Arbeitsfläche sichtbar.</p>
+<h2 id="4-kabel-erstellen">4. Kabel erstellen</h2>
+<ol>
+<li>Unten links in der Werkzeugleiste <strong>Kabel</strong> wählen.</li>
+<li>Erstes Gerät bzw. einen freien Anschluss antippen.</li>
+<li>Zielgerät bzw. Zielanschluss antippen.</li>
+<li>Prüfen, ob die Verbindung sichtbar und der Port belegt ist.</li>
+<li>Mit <strong>Auswählen</strong> wieder Geräte verschieben und auswählen.</li>
+</ol>
+<p>Direkte Endgerät-zu-Endgerät-Verbindungen sind möglich. Ein Switch wird benötigt, wenn mehrere Geräte gemeinsam in einem LAN arbeiten sollen.</p>
+<h2 id="5-ipv4-adressen-vergeben">5. IPv4-Adressen vergeben</h2>
+<p>Für einen direkten Test müssen beide Geräte im selben Netz liegen:</p>
+<table>
+<thead>
+<tr>
+<th>Gerät</th>
+<th style="text-align: right;">Adresse</th>
+<th style="text-align: right;">Maske</th>
+<th style="text-align: right;">Standardgateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC 1</td>
+<td style="text-align: right;"><code>192.168.1.10</code></td>
+<td style="text-align: right;"><code>255.255.255.0</code></td>
+<td style="text-align: right;">leer</td>
+</tr>
+<tr>
+<td>PC 2</td>
+<td style="text-align: right;"><code>192.168.1.20</code></td>
+<td style="text-align: right;"><code>255.255.255.0</code></td>
+<td style="text-align: right;">leer</td>
+</tr>
+</tbody>
+</table>
+<p>Bei <code>/24</code> müssen die ersten drei Zahlenblöcke übereinstimmen; die letzte Zahl muss pro Gerät eindeutig sein.</p>
+<h2 id="6-zwei-subnetze-verbinden">6. Zwei Subnetze verbinden</h2>
+<p>Beispiel:</p>
+<table>
+<thead>
+<tr>
+<th>Bereich</th>
+<th>Router-Adresse</th>
+<th>Endgerät</th>
+<th>Gateway des Endgeräts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN A <code>192.168.10.0/24</code></td>
+<td><code>192.168.10.1</code></td>
+<td><code>192.168.10.10</code></td>
+<td><code>192.168.10.1</code></td>
+</tr>
+<tr>
+<td>LAN B <code>192.168.20.0/24</code></td>
+<td><code>192.168.20.1</code></td>
+<td><code>192.168.20.10</code></td>
+<td><code>192.168.20.1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Der Vermittlungsrechner benötigt eine Schnittstelle in jedem Netz. Zur Kontrolle die Lupe <strong>L3 IP</strong> einschalten: Jedes Netz bekommt eine eigene farbige Fläche, und der Vermittlungsrechner sollte alle berühren. Ohne passendes Standardgateway senden Endgeräte Pakete für das andere Netz nicht zum Router.</p>
+<h2 id="7-entwurf-prufen">7. Entwurf prüfen</h2>
+<p>Vor dem Wechsel zu „Simulieren“:</p>
+<ul>
+<li>kein notwendiger Anschluss frei oder versehentlich doppelt belegt,</li>
+<li>jede IPv4-Adresse im jeweiligen Netz eindeutig,</li>
+<li>Maske passend zum geplanten Subnetz,</li>
+<li>Standardgateway im lokalen Netz des Endgeräts,</li>
+<li>Router auf beiden Seiten adressiert,</li>
+<li>Remote Links eindeutig gepaart,</li>
+<li>Servergeräte sinnvoll benannt.</li>
+</ul>
+<aside class="caution" markdown="0"><strong>Achtung</strong><p>Doppelte IP-Adressen, unterschiedliche Netze ohne Router, eine falsche Maske, ein Gateway außerhalb des lokalen Netzes oder fehlende Kabel führen zu schwer unterscheidbaren Fehlerbildern. Prüfe deshalb von der physischen Verbindung zur Anwendung – nicht umgekehrt.</p></aside>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

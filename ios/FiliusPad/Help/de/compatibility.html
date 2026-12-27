@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompatibilität mit FILIUS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html">Oberfläche und Bedienelemente</a><a href="devices.html">Geräte und Verbindungen</a><a href="design.html">Entwurfsmodus</a><a href="simulation.html">Simulieren</a><a href="networking.html">Netzwerkfunktionen</a><a href="applications.html">Simulierte Anwendungen</a><a href="compatibility.html" class=current>Kompatibilität mit FILIUS</a><a href="troubleshooting.html">Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Kompatibilität mit FILIUS</h1>
+<p class="lead">Was bei .fls-Projekten unterstützt, erhalten oder nicht ausgeführt wird.</p>
+<p>Filius on iPad behandelt das FILIUS-Projektformat als Kompatibilitätsvertrag.</p>
+<h2 id="unterstutzte-ablaufe">Unterstützte Abläufe</h2>
+<ul>
+<li><code>.fls</code>-Dateien importieren</li>
+<li>bekannte Geräte, Verbindungen und Konfigurationen bearbeiten</li>
+<li>Projekte speichern und erneut öffnen</li>
+<li>bekannte simulierte Anwendungen verwenden</li>
+<li>unbekannte Inhalte innerhalb definierter Größen- und Sicherheitsgrenzen erhalten</li>
+</ul>
+<h2 id="erhalten-bedeutet-nicht-ausfuhrbar">Erhalten bedeutet nicht ausführbar</h2>
+<p>Unbekannte JavaBean/XML-Inhalte können in einem Projekt erhalten bleiben, ohne dass Filius on iPad sie auf dem iPad ausführen kann.</p>
+<h2 id="remote-link-in-version-21">Remote Link in Version 2.1</h2>
+<p>Remote Links lassen sich platzieren und <strong>innerhalb eines Projekts</strong> koppeln (<strong>In diesem Projekt</strong>). So werden zwei getrennt gezeichnete Teile eines Diagramms verbunden.</p>
+<p>Die Verbindung <strong>Anderes iPad</strong>, die die Simulationen zweier iPads über das lokale Netz verbindet, ist in Version 2.1 nicht aktiv. Ein Projekt mit einer solchen Konfiguration behält sie, der Link bleibt aber inaktiv, und der Inspektor bietet an, auf <strong>In diesem Projekt</strong> umzustellen.</p>
+<p>Die LAN-Implementierung ist vorhanden und automatisiert geprüft. Vor ihrer Freigabe fehlt jedoch die abschließende Abnahme mit zwei physischen iPads im selben lokalen Netz – einschließlich iPadOS-Berechtigung für das lokale Netzwerk, automatischer Suche, manueller Adressangabe, Wiederverbindung und eines realistischen Unterrichtsablaufs.</p>
+<aside class="caution" markdown="0"><strong>Noch nicht für den Unterricht einplanen</strong><p>Verwende für einen verlässlich ausführbaren Remote-Link-Versuch derzeit <strong>In diesem Projekt</strong>. Plane <strong>Anderes iPad</strong> erst ein, wenn die Zwei-iPad-Abnahme für den konkreten Release dokumentiert wurde.</p></aside>
+
+<h2 id="wichtige-desktop-grenze">Wichtige Desktop-Grenze</h2>
+<p>Beliebige Java-Anwendungen aus dem Software-Assistenten der Desktop-Version benötigen Compiler, JVM und Desktop-APIs, die Filius on iPad nicht bereitstellt.</p>
+<aside class="danger" markdown="0"><strong>Vor Unterrichtsbeginn prüfen</strong><p>Öffne vorhandene Kursprojekte zuerst in Filius on iPad und teste die benötigten Anwendungen. Eine erfolgreich geladene Datei garantiert nicht, dass jeder Desktop-spezifische Inhalt auf dem iPad ausführbar ist.</p></aside>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

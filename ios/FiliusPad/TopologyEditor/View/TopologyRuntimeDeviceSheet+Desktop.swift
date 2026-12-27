@@ -620,7 +620,7 @@ extension TopologyRuntimeDeviceSheet {
     private var modernDesktopHeader: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
-                modernDeviceChip
+                modernDeviceChip(showsAddress: true)
                 Spacer(minLength: 8)
                 modernHeaderTabs
                 Spacer(minLength: 8)
@@ -630,7 +630,11 @@ extension TopologyRuntimeDeviceSheet {
             // Narrow window: the tabs move to a second row.
             VStack(spacing: 8) {
                 HStack(spacing: 10) {
-                    modernDeviceChip
+                    // The name stays readable; the Network tab shows the address as well.
+                    ViewThatFits(in: .horizontal) {
+                        modernDeviceChip(showsAddress: true)
+                        modernDeviceChip(showsAddress: false)
+                    }
                     Spacer(minLength: 8)
                     modernDockButton
                     modernCloseButton
@@ -644,7 +648,7 @@ extension TopologyRuntimeDeviceSheet {
         .accessibilityIdentifier("runtime.workspace.deviceBar")
     }
 
-    private var modernDeviceChip: some View {
+    private func modernDeviceChip(showsAddress: Bool) -> some View {
             HStack(spacing: 10) {
                 Image(systemName: nodeKind == .notebook ? "laptopcomputer" : "desktopcomputer")
                     .font(.subheadline)
@@ -654,13 +658,15 @@ extension TopologyRuntimeDeviceSheet {
                     .font(.headline)
                     .lineLimit(1)
                     .accessibilityIdentifier("runtime.device.sheet.title")
-                HStack(spacing: 5) {
-                    Circle().fill(Color(hex: 0x4ADE80)).frame(width: 7, height: 7)
-                    Text(runtimeNetworkStatusLabel).font(.caption.monospaced()).fixedSize()
+                if showsAddress {
+                    HStack(spacing: 5) {
+                        Circle().fill(Color(hex: 0x4ADE80)).frame(width: 7, height: 7)
+                        Text(runtimeNetworkStatusLabel).font(.caption.monospaced()).fixedSize()
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
@@ -712,6 +718,7 @@ extension TopologyRuntimeDeviceSheet {
             Button(action: onClose) {
                 Label(FiliusLocalization.t("ui.e9b450d14bc2"), systemImage: "xmark")
                     .font(.subheadline.weight(.semibold))
+                    .fixedSize()
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .modernDesktopGlass(cornerRadius: 17)
@@ -794,8 +801,12 @@ extension TopologyRuntimeDeviceSheet {
             .accessibilityIdentifier("runtime.desktop.menu.app")
             Spacer(minLength: 8)
             Image(systemName: "wifi").font(.caption).accessibilityHidden(true)
-            // The IP gives way first in a narrow window; the device chip shows it too.
-            Text(runtimeNetworkStatusLabel).font(.caption.monospaced()).lineLimit(1).layoutPriority(-1)
+            // The IP gives way first in a narrow window; the Network tab shows it too.
+            ViewThatFits(in: .horizontal) {
+                Text(runtimeNetworkStatusLabel).font(.caption.monospaced()).lineLimit(1)
+                Color.clear.frame(width: 0, height: 0)
+            }
+            .layoutPriority(-1)
             TimelineView(.everyMinute) { context in
                 Text(context.date, format: .dateTime.weekday(.abbreviated).hour().minute())
                     .font(.footnote.weight(.medium))

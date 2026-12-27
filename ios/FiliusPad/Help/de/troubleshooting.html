@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fehlersuche</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html">Oberfläche und Bedienelemente</a><a href="devices.html">Geräte und Verbindungen</a><a href="design.html">Entwurfsmodus</a><a href="simulation.html">Simulieren</a><a href="networking.html">Netzwerkfunktionen</a><a href="applications.html">Simulierte Anwendungen</a><a href="compatibility.html">Kompatibilität mit FILIUS</a><a href="troubleshooting.html" class=current>Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Fehlersuche</h1>
+<p class="lead">Systematische Prüfung bei Verbindungs-, Datei- und Laufzeitproblemen.</p>
+<h2 id="ping-schlagt-fehl">Ping schlägt fehl</h2>
+<p>Prüfe:</p>
+<ol>
+<li>Sind beide Geräte verbunden?</li>
+<li>Haben sie eindeutige Adressen?</li>
+<li>Stimmen Netzadresse und Präfix?</li>
+<li>Ist bei unterschiedlichen Netzen ein Router mit passenden Routen vorhanden?</li>
+<li>Blockiert eine Firewall ICMP?</li>
+<li>Läuft die Simulation?</li>
+</ol>
+<h2 id="projekt-lasst-sich-nicht-offnen">Projekt lässt sich nicht öffnen</h2>
+<ul>
+<li>Prüfe, ob die Datei tatsächlich eine <code>.fls</code>-Datei ist.</li>
+<li>Öffne eine unveränderte Kopie der Datei.</li>
+<li>Notiere die genaue Fehlermeldung.</li>
+<li>Vermeide es, beschädigte oder unbekannte Archive mehrfach zu überschreiben.</li>
+</ul>
+<h2 id="anwendung-ist-nicht-sichtbar">Anwendung ist nicht sichtbar</h2>
+<p>Öffne im Dock des virtuellen Geräts die App <strong>Software</strong> und prüfe unter <strong>Installiert</strong>, ob die Anwendung vorhanden ist. Manche Anwendungen benötigen zusätzlich eine gültige Netzkonfiguration oder einen gestarteten Serverdienst.</p>
+<h2 id="supportanfrage">Supportanfrage</h2>
+<p>Sende App-Version, iPadOS-Version, iPad-Modell, Reproduktionsschritte, erwartetes Ergebnis und tatsächliches Ergebnis an <a href="mailto:support@filius.app">support@filius.app</a>. Teile Projektdateien erst nach Rückfrage und nur mit bereinigten Daten.</p>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

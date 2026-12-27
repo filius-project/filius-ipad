@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct TopologySimulationSpeed: Codable, Equatable, Hashable, Sendable {
     static let minimumPercent = 1
@@ -139,7 +140,8 @@ struct TopologyAppPreferences: Codable, Equatable {
         hasCompletedGuidedTour: false,
         detailedProtocolBehaviorEnabled: true,
         classicLayoutEnabled: false,
-        lastSeenWhatsNewRelease: nil
+        lastSeenWhatsNewRelease: nil,
+        appearance: .system
     )
 
     private(set) var simulationSpeed: TopologySimulationSpeed
@@ -153,6 +155,8 @@ struct TopologyAppPreferences: Codable, Equatable {
     var classicLayoutEnabled: Bool
     /// The `FiliusWhatsNew.release` the user last saw; nil after a 1.0 install.
     var lastSeenWhatsNewRelease: String?
+    /// Light, dark or follow the system. The classic layout is always light.
+    var appearance: FiliusAppearance
 
     init(
         simulationSpeed: TopologySimulationSpeed = TopologySimulationSpeed(),
@@ -162,7 +166,8 @@ struct TopologyAppPreferences: Codable, Equatable {
         hasCompletedGuidedTour: Bool = false,
         detailedProtocolBehaviorEnabled: Bool = true,
         classicLayoutEnabled: Bool = false,
-        lastSeenWhatsNewRelease: String? = nil
+        lastSeenWhatsNewRelease: String? = nil,
+        appearance: FiliusAppearance = .system
     ) {
         self.simulationSpeed = simulationSpeed
         self.showsVirtualClock = showsVirtualClock
@@ -172,6 +177,7 @@ struct TopologyAppPreferences: Codable, Equatable {
         self.detailedProtocolBehaviorEnabled = detailedProtocolBehaviorEnabled
         self.classicLayoutEnabled = classicLayoutEnabled
         self.lastSeenWhatsNewRelease = lastSeenWhatsNewRelease
+        self.appearance = appearance
     }
 
     init(from decoder: Decoder) throws {
@@ -191,10 +197,40 @@ struct TopologyAppPreferences: Codable, Equatable {
         ) ?? true
         classicLayoutEnabled = try container.decodeIfPresent(Bool.self, forKey: .classicLayoutEnabled) ?? false
         lastSeenWhatsNewRelease = try container.decodeIfPresent(String.self, forKey: .lastSeenWhatsNewRelease)
+        appearance = (try? container.decodeIfPresent(FiliusAppearance.self, forKey: .appearance)) ?? .system
     }
 
     mutating func setSimulationSpeed(percent: Int) {
         simulationSpeed = TopologySimulationSpeed(percent: percent)
+    }
+}
+
+/// The app's colour scheme setting (Settings > Appearance and the More menu).
+enum FiliusAppearance: String, CaseIterable, Codable, Identifiable, Sendable {
+    case system
+    case light
+    case dark
+
+    var id: String { rawValue }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    var localizedTitle: String {
+        FiliusLocalization.t("settings.appearance.mode.\(rawValue)")
+    }
+
+    var systemImage: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
     }
 }
 

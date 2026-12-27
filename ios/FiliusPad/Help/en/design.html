@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design mode</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Contents"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="interface.html">Interface and controls</a><a href="devices.html">Devices and connections</a><a href="design.html" class=current>Design mode</a><a href="simulation.html">Simulation mode</a><a href="networking.html">Networking features</a><a href="applications.html">Simulated applications</a><a href="compatibility.html">FILIUS compatibility</a><a href="troubleshooting.html">Troubleshooting</a><a href="about.html">About Filius on iPad</a></nav>
+<main>
+<h1>Design mode</h1>
+<p class="lead">Place, connect, select, and configure network devices in Design mode.</p>
+<p>Design mode creates the physical and logical network structure. Choose <strong>Design</strong> in the mode switcher at the top. See <a href="devices.html">Devices and connections</a> for every device in the sidebar.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/en/ip-lens.jpg" alt="Design mode with the device sidebar, a network of PCs, switches and a router, and the IP lens turned on" loading="eager"></p>
+<h2 id="1-plan-the-topology">1. Plan the topology</h2>
+<p>Decide roles before placing devices: which systems are clients, which provide services, and which networks should be separated by a router or gateway? Name devices after their role early.</p>
+<p>Two endpoints are enough for a first LAN. For three or more participants, a star topology around a switch is easier to read.</p>
+<h2 id="2-place-devices">2. Place devices</h2>
+<p>Drag PCs, notebooks, switches, routers, gateways, or Remote links from the device sidebar to the canvas. Leave room for cables, addresses, and documentation. If the sidebar is hidden, tap <strong>Devices</strong> in the top-left corner.</p>
+<p>Select a device to open the inspector on the right. Changes there apply at once; <strong>Undo</strong> takes them back.</p>
+<h2 id="3-derive-labels-from-ip-and-mac-addresses">3. Derive labels from IP and MAC addresses</h2>
+<p>PC and notebook labels on the canvas can follow their network configuration automatically. Select the device and, in the inspector, choose a source under <strong>Device label</strong>:</p>
+<ul>
+<li><strong>Manual name:</strong> shows the device name you entered,</li>
+<li><strong>IP address:</strong> shows the primary interface address,</li>
+<li><strong>MAC address:</strong> shows its hardware address,</li>
+<li><strong>IP and MAC address:</strong> shows both values together.</li>
+</ul>
+<p>The manual name remains the fallback when the selected source has no value yet. IP labels work well on address-planning worksheets; MAC labels make ARP and switch-learning experiments easier to follow on the canvas.</p>
+<h2 id="4-create-cables">4. Create cables</h2>
+<ol>
+<li>Choose <strong>Cable</strong> in the tool pill in the bottom-left corner.</li>
+<li>Tap the first device or a free port.</li>
+<li>Tap the destination device or port.</li>
+<li>Confirm the line is visible and the port is occupied.</li>
+<li>Choose <strong>Select</strong> to go back to moving and selecting devices.</li>
+</ol>
+<p>Direct endpoint-to-endpoint links are supported. Use a switch when several devices must share one LAN.</p>
+<h2 id="5-assign-ipv4-addresses">5. Assign IPv4 addresses</h2>
+<p>For a direct test, both devices belong to the same network:</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th style="text-align: right;">Address</th>
+<th style="text-align: right;">Mask</th>
+<th style="text-align: right;">Default gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC 1</td>
+<td style="text-align: right;"><code>192.168.1.10</code></td>
+<td style="text-align: right;"><code>255.255.255.0</code></td>
+<td style="text-align: right;">empty</td>
+</tr>
+<tr>
+<td>PC 2</td>
+<td style="text-align: right;"><code>192.168.1.20</code></td>
+<td style="text-align: right;"><code>255.255.255.0</code></td>
+<td style="text-align: right;">empty</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>/24</code>, the first three address groups match and the final number must be unique per device.</p>
+<h2 id="6-connect-two-subnets">6. Connect two subnets</h2>
+<p>Example:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Router address</th>
+<th>Endpoint</th>
+<th>Endpoint gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN A <code>192.168.10.0/24</code></td>
+<td><code>192.168.10.1</code></td>
+<td><code>192.168.10.10</code></td>
+<td><code>192.168.10.1</code></td>
+</tr>
+<tr>
+<td>LAN B <code>192.168.20.0/24</code></td>
+<td><code>192.168.20.1</code></td>
+<td><code>192.168.20.10</code></td>
+<td><code>192.168.20.1</code></td>
+</tr>
+</tbody>
+</table>
+<p>The router needs one interface in each network. Turn on the <strong>L3 IP</strong> lens to check: each network gets its own coloured area, and the router should touch all of them. Without the correct default gateway, an endpoint does not send traffic for the other network to the router.</p>
+<h2 id="7-review-before-simulation">7. Review before simulation</h2>
+<ul>
+<li>every required cable is present,</li>
+<li>every IPv4 address is unique in its network,</li>
+<li>masks match the planned subnets,</li>
+<li>each default gateway belongs to the endpoint’s local network,</li>
+<li>the router is addressed on both sides,</li>
+<li>Remote links have one unambiguous pair,</li>
+<li>server devices have meaningful names.</li>
+</ul>
+<aside class="caution" markdown="0"><strong>Caution</strong><p>Duplicate IP addresses, separate networks without a router, an incorrect mask, an off-subnet gateway, or a missing cable can produce similar symptoms. Troubleshoot from the physical link upward, not from the application downward.</p></aside>
+<footer>Offline handbook · from the filius.app website</footer>
+</main>
+</body>
+</html>

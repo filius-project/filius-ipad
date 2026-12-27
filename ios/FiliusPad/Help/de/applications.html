@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulierte Anwendungen</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html">Oberfläche und Bedienelemente</a><a href="devices.html">Geräte und Verbindungen</a><a href="design.html">Entwurfsmodus</a><a href="simulation.html">Simulieren</a><a href="networking.html">Netzwerkfunktionen</a><a href="applications.html" class=current>Simulierte Anwendungen</a><a href="compatibility.html">Kompatibilität mit FILIUS</a><a href="troubleshooting.html">Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Simulierte Anwendungen</h1>
+<p class="lead">Installation, Bedienung und Lernziele aller verfügbaren Anwendungen.</p>
+<p>Virtuelle Rechner und Notebooks besitzen einen eigenen Schreibtisch und die App <strong>Software</strong> zum Installieren von Programmen. Anwendungen werden pro Gerät installiert; Server- und Clientrollen müssen daher bewusst verteilt werden.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/de/software.jpg" alt="Die App Software auf einem virtuellen Notebook mit Entdecken, Clients, Server, Werkzeuge und Installiert in der Seitenleiste" loading="eager"></p>
+<h2 id="anwendung-installieren-oder-entfernen">Anwendung installieren oder entfernen</h2>
+<ol>
+<li>Netzwerk im Entwurfsmodus fertigstellen und adressieren.</li>
+<li>Zu <strong>Simulieren</strong> wechseln.</li>
+<li>Rechner oder Notebook antippen, um die Rechneransicht zu öffnen.</li>
+<li>Im Dock die App <strong>Software</strong> öffnen.</li>
+<li>In <strong>Entdecken</strong>, <strong>Clients</strong>, <strong>Server</strong> oder <strong>Werkzeuge</strong> neben der Anwendung auf <strong>Laden</strong> tippen. Das Symbol erscheint im Dock.</li>
+<li>Anwendung antippen, konfigurieren und starten.</li>
+</ol>
+<p>Unter <strong>Installiert</strong> stehen alle Programme dieses Geräts. Dort entfernt <strong>Deinstallieren</strong> eine Anwendung; alternativ das Symbol gedrückt halten. Vor wichtigen Änderungen sollte das Projekt gespeichert werden.</p>
+<aside class="note" markdown="0"><strong>Hinweis</strong><p>Nicht jede Anwendung gehört auf jedes Gerät. Bei einem Webversuch benötigt ein Gerät den Webserver, ein anderes den Webbrowser. Für E-Mail werden mindestens E-Mail-Server und passend konfigurierte Clients benötigt.</p></aside>
+
+<h2 id="befehlszeile">Befehlszeile</h2>
+<p><img class="doc-app-icon" src="../assets/applications/cmd.png" alt="Befehlszeilen-Symbol"></p>
+<p>Die <strong>Befehlszeile</strong> (in früheren Versionen „CMD“) verbindet Netzwerkdiagnose und virtuelles Dateisystem. Sie ist das wichtigste Werkzeug für die Fehlersuche.</p>
+<table>
+<thead>
+<tr>
+<th>Gruppe</th>
+<th>Befehle und Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Erreichbarkeit</td>
+<td><code>ping</code>, <code>trace</code>, <code>path</code>, <code>traceroute</code>, <code>route</code></td>
+</tr>
+<tr>
+<td>Adressen und Verbindungen</td>
+<td><code>ipconfig</code>, <code>netstat</code>, <code>arp</code>, <code>arpsend</code>, <code>tcpdump</code></td>
+</tr>
+<tr>
+<td>DNS</td>
+<td><code>host</code>, <code>nslookup</code>, <code>dns add</code>, <code>dns remove</code>, <code>dns resolve</code></td>
+</tr>
+<tr>
+<td>Dateien</td>
+<td><code>cat</code>, <code>cd</code>, <code>cp</code>, <code>del</code>, <code>ls</code>, <code>mkdir</code>, <code>mv</code>, <code>pwd</code>, <code>touch</code></td>
+</tr>
+<tr>
+<td>Hilfe</td>
+<td><code>help</code> oder <code>help &lt;befehl&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Beispiel:</strong> <code>ping 192.168.1.20</code> prüft IP-Erreichbarkeit. <code>host web.schule</code> prüft danach, ob die Namensauflösung funktioniert. <code>tcpdump</code> zeigt eine begrenzte Momentaufnahme der aufgezeichneten Pakete.</p>
+<h2 id="datei-explorer">Datei-Explorer</h2>
+<p><img class="doc-app-icon" src="../assets/applications/file-explorer.png" alt="Datei-Explorer-Symbol"></p>
+<p>Durchsucht das virtuelle Dateisystem des ausgewählten Geräts. Verzeichnisse und Dateien sind Teil der Simulation, nicht der echten Dateien-App des iPads.</p>
+<p><strong>Geeignet für:</strong> Ergebnisse aus Texteditor, Webserver, E-Mail oder Gnutella kontrollieren; Verzeichnisstrukturen erklären; dieselben Dateien anschließend in der Befehlszeile verwenden.</p>
+<h2 id="texteditor">Texteditor</h2>
+<p><img class="doc-app-icon" src="../assets/applications/text-editor.png" alt="Texteditor-Symbol"></p>
+<p>Erstellt und bearbeitet Textdateien im virtuellen Dateisystem. Entwürfe können gespeichert oder auf den letzten gespeicherten Stand zurückgesetzt werden.</p>
+<p><strong>Geeignet für:</strong> HTML-Seiten für den Webserver, einfache Textdateien für Dateiübertragung oder Peer-to-Peer-Freigaben und das Zusammenspiel mit <code>cat</code> in der Befehlszeile.</p>
+<h2 id="bildbetrachter">Bildbetrachter</h2>
+<p><img class="doc-app-icon" src="../assets/applications/image-viewer.png" alt="Bildbetrachter-Symbol"></p>
+<p>Öffnet unterstützte virtuelle Bilddateien. Er liest nur Inhalte aus dem simulierten Dateisystem des Geräts.</p>
+<p><strong>Geeignet für:</strong> Nachweisen, dass eine Bilddatei übertragen oder heruntergeladen wurde, und Dateitypen von reinen Textinhalten unterscheiden.</p>
+<h2 id="webserver">Webserver</h2>
+<p><img class="doc-app-icon" src="../assets/applications/web-server.png" alt="Webserver-Symbol"></p>
+<p>Stellt HTTP-Inhalte von einem virtuellen Rechner bereit. Der Dienst kann gestartet, gestoppt und neu gestartet werden; standardmäßig wird Port <code>80</code> verwendet.</p>
+<p><strong>Einfachen Webserver einrichten:</strong></p>
+<ol>
+<li>Webserver auf dem Servergerät installieren.</li>
+<li>Inhalte im virtuellen Dateisystem vorbereiten.</li>
+<li>Dokumentenstamm und Port festlegen.</li>
+<li>Dienst starten und Status kontrollieren.</li>
+<li>Auf einem zweiten Gerät den Webbrowser öffnen und IP-Adresse oder auflösbaren Hostnamen eingeben.</li>
+<li>Bei Problemen zuerst <code>ping</code>, dann DNS und zuletzt den Dienststatus prüfen.</li>
+</ol>
+<h3 id="mehrere-websites-mit-virtuellen-hosts">Mehrere Websites mit virtuellen Hosts</h3>
+<p>Ein Webserver kann mehrere Websites über denselben simulierten Rechner bereitstellen. Für jeden virtuellen Host werden Hostname, optionaler Port, Dokumentenstamm und Aktivierungsstatus gespeichert. Einer der Einträge kann als Standard dienen, wenn keine genauere Zuordnung passt.</p>
+<ol>
+<li>Für jeden Host einen eigenen Ordner mit Webinhalten anlegen.</li>
+<li>Unter <strong>Virtuelle Hosts</strong> Hostname, optionalen Port und Dokumentenstamm eintragen.</li>
+<li>Den Eintrag aktivieren und bei Bedarf als Standard auswählen.</li>
+<li>Im DNS für jeden Hostnamen einen <code>A</code>-Record auf die IP-Adresse des Webservers anlegen.</li>
+<li>Die Websites im Browser über ihre Hostnamen aufrufen und die unterschiedlichen Antworten vergleichen.</li>
+</ol>
+<p>Die Zuordnung verwendet den angefragten Hostnamen und Port. Ein DNS-Eintrag allein wählt noch keinen Dokumentenstamm aus; die passende virtuelle-Host-Konfiguration muss ebenfalls aktiv sein.</p>
+<h2 id="webbrowser">Webbrowser</h2>
+<p><img class="doc-app-icon" src="../assets/applications/web-browser.svg" alt="Webbrowser-Symbol"></p>
+<p>Löst bei Bedarf einen Hostnamen über den konfigurierten DNS-Server auf und ruft HTTP-Inhalte über das simulierte TCP ab.</p>
+<p><strong>Geeignet für:</strong> Die Abfolge DNS → TCP → HTTP erklären. Ein erfolgreicher Ping garantiert noch keinen erfolgreichen Webseitenabruf: DNS, Zielport und Webserver müssen ebenfalls stimmen.</p>
+<h2 id="echo-server">Echo-Server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/echo-server.png" alt="Echo-Server-Symbol"></p>
+<p>Startet einen einfachen Dienst, der empfangene Nutzdaten zurücksendet. Port und Protokoll werden passend zum Experiment festgelegt; Laufzeitdiagnosen zeigen Start, Stopp und Verkehr.</p>
+<p><strong>Geeignet für:</strong> Client/Server-Grundlagen, Ports und Unterschied zwischen Erreichbarkeit des Rechners und Erreichbarkeit eines Dienstes.</p>
+<h2 id="einfacher-client">Einfacher Client</h2>
+<p><img class="doc-app-icon" src="../assets/applications/simple-client.png" alt="Einfacher-Client-Symbol"></p>
+<p>Verbindet sich über simulierte TCP- oder UDP-Sockets mit einer Zieladresse und einem Zielport, sendet Daten, empfängt Antworten und trennt die Verbindung wieder.</p>
+<p><strong>Typischer Versuch:</strong> Echo-Server auf Gerät A starten; auf Gerät B dasselbe Protokoll und denselben Port wählen; Text senden und zurückgesendete Daten sowie den Datenaustausch vergleichen.</p>
+<h2 id="dns-server">DNS-Server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/dns-server.png" alt="DNS-Server-Symbol"></p>
+<p>Verwaltet typisierte DNS-Records und beantwortet simulierte Anfragen über UDP-Port <code>53</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Bedeutung im Lernmodell</th>
+<th>Beispiel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code></td>
+<td>Ordnet einen Hostnamen einer IPv4-Adresse zu.</td>
+<td><code>web.schule → 192.168.10.20</code></td>
+</tr>
+<tr>
+<td><code>MX</code></td>
+<td>Nennt den Mailserver für eine Domain.</td>
+<td><code>schule → mail.schule</code></td>
+</tr>
+<tr>
+<td><code>NS</code></td>
+<td>Delegiert einen Namensraum an einen DNS-Server.</td>
+<td><code>klasse.schule → dns.klasse.schule</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Autoritativen Server einrichten:</strong></p>
+<ol>
+<li>DNS-Server eine feste IP-Adresse geben.</li>
+<li>Record-Typ, Namen, Ziel und TTL eintragen.</li>
+<li>Für die Ziele von <code>MX</code>- und <code>NS</code>-Records passende <code>A</code>-Records bereitstellen. Bei einer Delegation kann die Adresse des nächsten Nameservers als Glue-Adresse zusammen mit dem <code>NS</code>-Record geliefert werden.</li>
+<li>Auf Clients diese DNS-Server-Adresse konfigurieren.</li>
+<li>In der DNS-Server-Anwendung den Suchtyp <code>A</code>, <code>MX</code> oder <code>NS</code> wählen und die Abfrage starten. <code>host</code> und <code>nslookup</code> in der Befehlszeile prüfen weiterhin die normale Hostname-zu-Adresse-Auflösung.</li>
+</ol>
+<p><strong>Rekursive Auflösung:</strong> Aktiviere sie, wenn der Server Anfragen über weitere DNS-Server verfolgen soll. Optional kann ein weiterleitender DNS-Server angegeben werden. Ohne Forwarder folgt der Resolver erreichbaren <code>NS</code>-Verweisen, verwendet mitgelieferte Glue-Adressen und speichert Antworten bis zum Ablauf ihrer TTL im Cache.</p>
+<p>DNS ersetzt keine Route. Der Client muss den ersten DNS-Server erreichen können; für rekursive Abfragen müssen auch die nachgelagerten DNS-Server und das aufgelöste Ziel erreichbar sein.</p>
+<h2 id="dhcp-server">DHCP-Server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/dhcp-server.png" alt="DHCP-Server-Symbol"></p>
+<p>Vergibt automatisch IPv4-Konfigurationen an aktivierte DHCP-Clients. Konfiguriert werden unter anderem Adressbereich, Subnetzmaske, Gateway, DNS-Server und bei Bedarf feste Zuordnungen. DHCP verwendet die simulierten Ports UDP <code>67</code> und <code>68</code>.</p>
+<p><strong>Prüfen:</strong> Nach dem Start zeigt der Client seinen aktiven Lease. Mit <code>ipconfig</code> lässt sich die übernommene Adresse kontrollieren.</p>
+<aside class="caution" markdown="0"><strong>Achtung</strong><p>Der DHCP-Server benötigt selbst eine sinnvolle feste Konfiguration. Ein vergebener Standardgateway- oder DNS-Wert muss im simulierten Netz tatsächlich erreichbar sein.</p></aside>
+
+<h2 id="personliche-firewall">Persönliche Firewall</h2>
+<p><img class="doc-app-icon" src="../assets/applications/firewall.png" alt="Firewall-Symbol"></p>
+<p>Filtert eingehenden TCP-, UDP- und ICMP-Verkehr für genau dieses virtuelle Gerät. ICMP kann separat zugelassen werden; für Dienste können Protokoll-, Port- und Quellregeln definiert werden.</p>
+<p><strong>Lernversuch:</strong> Zuerst Ping und Echo-Dienst ohne Filter testen. Danach ICMP oder den verwendeten Dienstport blockieren und die veränderten Ergebnisse in der Befehlszeile und im Datenaustausch vergleichen.</p>
+<h2 id="e-mail-server">E-Mail-Server</h2>
+<p><img class="doc-app-icon" src="../assets/applications/email-server.png" alt="E-Mail-Server-Symbol"></p>
+<p>Stellt lokale Postfächer bereit und betreibt simulierte SMTP- und POP3-Dienste. Standardmäßig nutzt SMTP Port <code>25</code> und POP3 Port <code>110</code>. Konfiguriert werden Domain und Benutzerkonten.</p>
+<p><strong>Geeignet für:</strong> Unterschied zwischen Senden und Abrufen, Serverkonten, Maildomänen und mehreren Anwendungsschritten über dasselbe IP-Netz.</p>
+<h2 id="e-mail-client">E-Mail-Client</h2>
+<p><img class="doc-app-icon" src="../assets/applications/email-client.png" alt="E-Mail-Client-Symbol"></p>
+<p>Sendet Nachrichten über den konfigurierten SMTP-Server und ruft sie über POP3 ab. Benötigt E-Mail-Adresse, Zugangsdaten sowie Host und Port beider Dienste.</p>
+<p><strong>Empfohlener Aufbau:</strong> Ein E-Mail-Server mit zwei Konten und zwei Clientgeräten. Zuerst beide Clients mit der Server-IP konfigurieren; anschließend kann DNS ergänzt und die IP durch einen Hostnamen ersetzt werden.</p>
+<p><strong>Nachrichten bearbeiten:</strong> Öffne eine Nachricht im Posteingang und wähle <strong>Antworten</strong> oder <strong>Allen antworten</strong>. Die Empfänger und der Bezug zur ursprünglichen Nachricht werden in den neuen Entwurf übernommen und können vor dem Senden geprüft werden. <strong>Nachricht löschen</strong> entfernt nach Bestätigung nur die ausgewählte Kopie aus dem aktuell geöffneten Ordner. Dadurch lassen sich Nachrichten getrennt aus Posteingang und Gesendet löschen.</p>
+<h2 id="gnutella">Gnutella</h2>
+<p><img class="doc-app-icon" src="../assets/applications/gnutella.png" alt="Gnutella-Symbol"></p>
+<p>Bildet ein simuliertes Peer-to-Peer-Netz. Peers können über einen bekannten Teilnehmer beitreten, andere Peers entdecken, freigegebene Dateien suchen und herunterladen. Der Dienst läuft über TCP-Port <code>6346</code>.</p>
+<p>Die Anwendung besitzt Bereiche für <strong>Netzwerk</strong>, <strong>Suche</strong>, <strong>Dateien</strong> und <strong>Einstellungen</strong>. Freigegebene und heruntergeladene Dateien liegen im Peer-to-Peer-Ordner des virtuellen Dateisystems.</p>
+<p><strong>Typischer Versuch:</strong> Auf drei Geräten Gnutella installieren; zwei Peers direkt bekannt machen; auf dem dritten über einen bekannten Peer beitreten; eine Datei suchen und den mehrstufigen Nachrichtenaustausch beobachten.</p>
+<h2 id="experimenteller-protokoll-baukasten">Experimenteller Protokoll-Baukasten</h2>
+<p>Der native TCP/UDP-Protokoll-Baukasten ist für begrenzte, ausdrücklich aktivierte Experimente vorgesehen. Er ist standardmäßig ausgeblendet.</p>
+<aside class="caution" markdown="0"><strong>Achtung</strong><p>Er führt keinen beliebigen Java-Quellcode aus und ist kein kompatibler Ersatz für den Java-Quellcode-Assistenten der Desktop-Version. Vorhandene Unterrichtsprojekte mit eigener Java-Software müssen gesondert geprüft werden.</p></aside>
+
+<p>Der Entwicklungsbericht <a href="https://filius.app/news/custom-java-applications-ipad/">Eigene Anwendungen auf dem iPad: Warum wir Java-Code nicht einfach ausführen</a> erklärt die technische Grenze, den heutigen Ersatz und die nötigen Erkenntnisse vor einer umfassenderen Neugestaltung.</p>
+<h2 id="schnelle-fehlerdiagnose">Schnelle Fehlerdiagnose</h2>
+<ol>
+<li><strong>Link vorhanden?</strong> Kabel und belegte Ports prüfen.</li>
+<li><strong>IP passend?</strong> Adresse, Maske und Standardgateway prüfen.</li>
+<li><strong>Ziel erreichbar?</strong> <code>ping</code> oder <code>trace</code> verwenden.</li>
+<li><strong>Name auflösbar?</strong> <code>host</code>/<code>nslookup</code> und DNS-Konfiguration prüfen.</li>
+<li><strong>Dienst gestartet?</strong> Serveranwendung und Port kontrollieren.</li>
+<li><strong>Client korrekt?</strong> Zieladresse, Protokoll, Port und Zugangsdaten kontrollieren.</li>
+<li><strong>Firewall?</strong> Eingehende Regeln und ICMP-Freigabe prüfen.</li>
+<li><strong>Pakete ansehen:</strong> Datenaustausch oder <code>tcpdump</code> für den fehlgeschlagenen Schritt verwenden.</li>
+</ol>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

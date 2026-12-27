@@ -25,6 +25,8 @@ struct TopologyCanvasView: View {
     var nodeStyle: TopologyCanvasNodeStyle = .classic
     /// Redesign layer lens; only the tile style draws it.
     var lens: FiliusLayer?
+    /// Context menu "What is this?".
+    var onShowNodeHelp: (TopologyNodeKind) -> Void = { _ in }
 
     @State private var panTranslation: CGSize = .zero
     @State private var marqueeStart: CGPoint?
@@ -282,6 +284,7 @@ struct TopologyCanvasView: View {
             } else if node.kind.isPCClassEndpoint {
                 Button(FiliusLocalization.t("context.inspectRuntime")) { onInspectRuntimeNode(node.id) }
             }
+            nodeHelpButton(node.kind)
         }
         .highPriorityGesture(
             DragGesture(minimumDistance: 6)
@@ -299,6 +302,13 @@ struct TopologyCanvasView: View {
                     }
                 }
         )
+    }
+
+    @ViewBuilder
+    private func nodeHelpButton(_ kind: TopologyNodeKind) -> some View {
+        if kind != .unsupported {
+            Button(FiliusLocalization.t("help.whatIsThis"), systemImage: "questionmark.circle") { onShowNodeHelp(kind) }
+        }
     }
 
     private func tileNodeView(_ node: TopologyNode) -> some View {
@@ -378,6 +388,7 @@ struct TopologyCanvasView: View {
                     UIPasteboard.general.string = ipAddress
                 }
             }
+            nodeHelpButton(node.kind)
             if state.simulationPhase == .stopped {
                 Divider()
                 Button(FiliusLocalization.t("ui.ffa5a8a7e21d"), systemImage: "trash", role: .destructive) { onDeleteNode(node.id) }

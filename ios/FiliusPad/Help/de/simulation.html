@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulieren</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html">Oberfläche und Bedienelemente</a><a href="devices.html">Geräte und Verbindungen</a><a href="design.html">Entwurfsmodus</a><a href="simulation.html" class=current>Simulieren</a><a href="networking.html">Netzwerkfunktionen</a><a href="applications.html">Simulierte Anwendungen</a><a href="compatibility.html">Kompatibilität mit FILIUS</a><a href="troubleshooting.html">Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Simulieren</h1>
+<p class="lead">Simulation starten, virtuelle Rechner bedienen und Netzwerkverkehr verfolgen.</p>
+<p>Der Modus <strong>Simulieren</strong> friert den Entwurf ein und erzeugt daraus ein virtuelles Netzwerk. Änderungen an der Topologie erfolgen wieder im <strong>Entwurf</strong>; Anwendungen und Diagnose gehören zum Simulieren.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/de/data-exchange.jpg" alt="Modus Simulieren mit laufendem Netzwerk und geöffnetem Datenaustausch" loading="eager"></p>
+<h2 id="simulation-starten-und-stoppen">Simulation starten und stoppen</h2>
+<ol>
+<li>Entwurf speichern.</li>
+<li>Oben im Modusumschalter <strong>Simulieren</strong> wählen.</li>
+<li>Eventuelle Konfigurationshinweise beheben.</li>
+<li>Mit <strong>Tempo</strong> eine passende Geschwindigkeit einstellen.</li>
+<li>Zum Beenden wieder zu <strong>Entwurf</strong> wechseln.</li>
+</ol>
+<p>Während die Simulation läuft, zeigt das Projektfeld oben links die Simulationsuhr. <strong>Pause</strong> hält die Uhr an, ohne die Simulation zu beenden; <strong>Zurücksetzen</strong> startet sie von vorn. Beim Stoppen endet die Simulation. Speichere relevante Projektänderungen und dokumentiere Ergebnisse, bevor du einen Versuch grundlegend umbaust.</p>
+<h2 id="virtuellen-rechner-offnen">Virtuellen Rechner öffnen</h2>
+<p>Tippe auf einen Rechner oder ein Notebook. Die Rechneransicht öffnet sich mit Schreibtisch, Menüleiste und Dock. Über die App <strong>Software</strong> im Dock lassen sich Anwendungen pro Gerät installieren oder entfernen. Die vollständige Referenz steht unter <a href="applications.html">Simulierte Anwendungen</a>.</p>
+<p>Netzwerkgeräte wie Switch, Router oder Gateway öffnen stattdessen Status-, Schnittstellen-, Weiterleitungs- oder NAT-Ansichten.</p>
+<h2 id="ersten-verkehr-erzeugen">Ersten Verkehr erzeugen</h2>
+<p>Die <strong>Befehlszeile</strong> auf PC 1 öffnen:</p>
+<pre><code class="language-text">ipconfig
+ping 192.168.1.20
+arp
+</code></pre>
+<ul>
+<li><code>ipconfig</code> bestätigt die lokale Konfiguration.</li>
+<li>Beim ersten <code>ping</code> kann zunächst ARP die Hardwareadresse des Ziels ermitteln.</li>
+<li>Danach transportiert ICMP Anfrage und Antwort.</li>
+<li><code>arp</code> zeigt den erlernten Nachbarn.</li>
+</ul>
+<p>Wenn der zweite Ping weniger vorbereitende Pakete erzeugt, kann das am bereits gefüllten ARP-Zustand liegen.</p>
+<h2 id="anwendungen-beobachten">Anwendungen beobachten</h2>
+<p>Für höhere Protokolle eine klare Reihenfolge verwenden:</p>
+<ol>
+<li>IP-Erreichbarkeit mit <code>ping</code> prüfen.</li>
+<li>Falls ein Name verwendet wird, DNS mit <code>host</code> oder <code>nslookup</code> prüfen.</li>
+<li>Serverdienst starten und Port notieren.</li>
+<li>Client mit Ziel, Protokoll und Port konfigurieren.</li>
+<li>Versuch ausführen.</li>
+<li>Anwendungsausgabe und Datenaustausch vergleichen.</li>
+</ol>
+<h2 id="datenaustausch">Datenaustausch</h2>
+<p>Tippe oben in der Leiste oder im Dock eines Rechners auf <strong>Datenaustausch</strong>, um die Pakete eines Geräts zu sehen. Wähle ein Paket auf der Zeitleiste oder in der Liste; es öffnet sich als verschachtelte Umschläge, einer pro Schicht. <strong>Weg zeigen</strong> hebt die benutzten Kabel hervor. Auch die Schichtenlupe funktioniert, während die Simulation läuft.</p>
+<p>Suche beim Fehler nach dem letzten erfolgreichen Schritt:</p>
+<ul>
+<li><strong>kein ARP:</strong> falsches lokales Netz, Link oder Schnittstelle,</li>
+<li><strong>ARP, aber kein ICMP-Ergebnis:</strong> Ziel, Route oder Firewall prüfen,</li>
+<li><strong>DNS-Anfrage ohne passende Antwort:</strong> DNS-Server und Eintrag prüfen,</li>
+<li><strong>TCP-Aufbau ohne Anwendungsantwort:</strong> Dienst, Port und Serveranwendung prüfen,</li>
+<li><strong>SMTP/POP3/HTTP-Fehler:</strong> Anwendungsdaten und Zugangskonfiguration prüfen.</li>
+</ul>
+<h2 id="gezielten-paketverlust-simulieren">Gezielten Paketverlust simulieren</h2>
+<p>Mit <strong>Pakete verwerfen</strong> in der oberen Leiste lässt sich ein globaler Ausfall gezielt in einen laufenden Versuch einbauen. Halte die Schaltfläche gedrückt: Solange der Druck aktiv ist, werden alle neu übertragenen simulierten Netzwerk-Frames verworfen. Nach dem Loslassen fließt neuer Verkehr wieder normal.</p>
+<p>Ein reproduzierbarer Versuch:</p>
+<ol>
+<li>Einen fortlaufenden <code>ping</code> oder wiederholte Clientanfragen starten.</li>
+<li><strong>Pakete verwerfen</strong> einige Sekunden gedrückt halten.</li>
+<li>Währenddessen Timeouts und als verworfen markierte Ereignisse beobachten.</li>
+<li>Loslassen und prüfen, ob neue Anfragen wieder erfolgreich sind.</li>
+</ol>
+<p>Die Funktion wirkt auf die gesamte simulierte Topologie, nicht nur auf das ausgewählte Gerät. Sie ist absichtlich momentbezogen und wird beim Beenden oder Neustarten der Simulation deaktiviert.</p>
+<h2 id="paketmitschnitt-als-text-exportieren">Paketmitschnitt als Text exportieren</h2>
+<p>Wähle im Datenaustausch das Gerät und tippe <strong>Exportieren</strong>. Filius on iPad speichert einen UTF-8-Text im TSV-Format, der dem aktuell gewählten Gerät und – falls ausgewählt – der Schnittstelle entspricht.</p>
+<p>Der Export ist deterministisch sortiert und für Tabellenprogramme sowie eigene Auswertungen geeignet. Passwörter, Zugangsdaten, Remote-Link-Codes, Nutzdaten und Nachrichtentexte werden entfernt oder markiert. Die Paketaufzeichnung ist begrenzt, damit lange Simulationen den Speicher nicht unbegrenzt vergrößern. Wenn ältere Ereignisse bereits verworfen wurden, weist der Export ihre Anzahl ausdrücklich aus.</p>
+<h2 id="detailbericht-exportieren">Detailbericht exportieren</h2>
+<p>Öffne <strong>Mehr › Exportieren</strong> und wähle <strong>Detailbericht exportieren</strong>. Der Textbericht fasst Projektmetadaten, Verbindungen, Geräte und Schnittstellen, Anwendungen, Routen, DNS, DHCP, NAT und Portweiterleitungen, Firewall, Web- und E-Mail-Konfiguration, Remote Links, Paketverlust sowie Verkehrsstatistik und einzelne Ereignisse zusammen.</p>
+<p>Der Bericht ist für Abgabe, Fehlersuche und Vergleich zweier Versuchsstände gedacht. Sensible Werte und Nachrichteninhalte werden redigiert. Er ist eine Momentaufnahme des aktuellen Projekts und der noch gespeicherten Laufzeitdaten; bei begrenzter Paketaufzeichnung nennt er auch die Zahl älterer, bereits entfernter Ereignisse.</p>
+<h2 id="diagnose-reihenfolge">Diagnose-Reihenfolge</h2>
+<ol>
+<li>Kabel und Linkstatus (Lupe <strong>L1 Kabel</strong>)</li>
+<li>IP-Adresse und Netzmaske (Lupe <strong>L3 IP</strong>)</li>
+<li>Standardgateway und Routingtabelle</li>
+<li>DNS, falls Hostnamen verwendet werden</li>
+<li>Firewallregeln</li>
+<li>Serverprozess und Zielport</li>
+<li>Clientkonfiguration</li>
+<li>Datenaustausch, <code>tcpdump</code> und Laufzeitprotokoll</li>
+</ol>
+<aside class="tip" markdown="0"><strong>Tipp</strong><p>Ändere pro Wiederholung nur eine Variable. So lässt sich die Ursache eines Erfolgs oder Fehlers aus der Paketfolge ableiten.</p></aside>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

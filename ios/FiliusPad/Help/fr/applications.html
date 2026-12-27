@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications simulées</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Sommaire"><a href="index.html">Documentation</a><a href="getting-started.html">Premiers pas</a><a href="interface.html">Interface et commandes</a><a href="devices.html">Appareils et connexions</a><a href="design.html">Mode conception</a><a href="simulation.html">Simuler</a><a href="networking.html">Fonctions réseau</a><a href="applications.html" class=current>Applications simulées</a><a href="compatibility.html">Compatibilité FILIUS</a><a href="troubleshooting.html">Dépannage</a><a href="about.html">À propos de Filius on iPad</a></nav>
+<main>
+<h1>Applications simulées</h1>
+<p class="lead">Installation, utilisation et objectifs pédagogiques de chaque application disponible.</p>
+<p>Les PC et portables virtuels possèdent leur propre bureau et l’app <strong>Logiciels</strong> pour installer des programmes. Les applications sont installées appareil par appareil : les rôles client et serveur doivent donc être répartis volontairement.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/fr/software.jpg" alt="L’app Logiciels sur un portable virtuel, avec Découvrir, Clients, Serveurs, Outils et Installées dans la barre latérale" loading="eager"></p>
+<h2 id="installer-ou-supprimer-une-application">Installer ou supprimer une application</h2>
+<ol>
+<li>Terminez la topologie et l’adressage en mode conception.</li>
+<li>Passez en mode <strong>Simuler</strong>.</li>
+<li>Touchez un PC ou un portable pour ouvrir la vue ordinateur.</li>
+<li>Ouvrez <strong>Logiciels</strong> dans le Dock.</li>
+<li>Dans <strong>Découvrir</strong>, <strong>Clients</strong>, <strong>Serveurs</strong> ou <strong>Outils</strong>, touchez <strong>Obtenir</strong> à côté de l’application. Son icône apparaît dans le Dock.</li>
+<li>Touchez l’application, configurez-la et démarrez-la.</li>
+</ol>
+<p><strong>Installées</strong> liste tous les programmes de l’appareil. Touchez <strong>Désinstaller</strong> pour en retirer un, ou maintenez le doigt sur l’application. Enregistrez le projet avant une modification importante.</p>
+<aside class="note" markdown="0"><strong>Remarque</strong><p>Toutes les applications ne doivent pas être installées partout. Un essai web exige un serveur web sur un appareil et un navigateur sur un autre. Le courrier électronique exige au minimum un serveur et des clients correctement configurés.</p></aside>
+
+<h2 id="ligne-de-commande">Ligne de commande</h2>
+<p><img class="doc-app-icon" src="../assets/applications/cmd.png" alt="Icône Ligne de commande"></p>
+<p>La <strong>ligne de commande</strong> (« CMD » dans les versions précédentes) réunit les diagnostics réseau et le système de fichiers virtuel. C’est l’outil principal de dépannage.</p>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Commandes et objectif</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accessibilité</td>
+<td><code>ping</code>, <code>trace</code>, <code>path</code>, <code>traceroute</code>, <code>route</code></td>
+</tr>
+<tr>
+<td>Adresses et connexions</td>
+<td><code>ipconfig</code>, <code>netstat</code>, <code>arp</code>, <code>arpsend</code>, <code>tcpdump</code></td>
+</tr>
+<tr>
+<td>DNS</td>
+<td><code>host</code>, <code>nslookup</code>, <code>dns add</code>, <code>dns remove</code>, <code>dns resolve</code></td>
+</tr>
+<tr>
+<td>Fichiers</td>
+<td><code>cat</code>, <code>cd</code>, <code>cp</code>, <code>del</code>, <code>ls</code>, <code>mkdir</code>, <code>mv</code>, <code>pwd</code>, <code>touch</code></td>
+</tr>
+<tr>
+<td>Aide</td>
+<td><code>help</code> ou <code>help &lt;commande&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Exemple :</strong> <code>ping 192.168.1.20</code> vérifie l’accessibilité IP. <code>host web.ecole</code> teste ensuite la résolution de nom. <code>tcpdump</code> affiche un instantané limité des paquets enregistrés et non un processus réel bloquant de l’hôte.</p>
+<h2 id="explorateur-de-fichiers">Explorateur de fichiers</h2>
+<p><img class="doc-app-icon" src="../assets/applications/file-explorer.png" alt="Icône Explorateur de fichiers"></p>
+<p>Parcourt le système de fichiers virtuel de l’appareil sélectionné. Ces dossiers et fichiers appartiennent à la simulation, pas à la vraie app Fichiers de l’iPad.</p>
+<p><strong>Utilisations :</strong> Contrôler les résultats de l’éditeur de texte, du serveur web, de la messagerie ou de Gnutella ; expliquer les dossiers ; manipuler les mêmes fichiers dans la ligne de commande.</p>
+<h2 id="editeur-de-texte">Éditeur de texte</h2>
+<p><img class="doc-app-icon" src="../assets/applications/text-editor.png" alt="Icône Éditeur de texte"></p>
+<p>Crée et modifie des fichiers texte dans le système virtuel. Les brouillons peuvent être enregistrés ou rétablis à leur dernier état sauvegardé.</p>
+<p><strong>Utilisations :</strong> Pages HTML pour le serveur web, fichiers texte à transférer ou partager en pair à pair, et comparaison avec la commande <code>cat</code>.</p>
+<h2 id="visionneuse-dimages">Visionneuse d’images</h2>
+<p><img class="doc-app-icon" src="../assets/applications/image-viewer.png" alt="Icône Visionneuse d’images"></p>
+<p>Ouvre les images virtuelles prises en charge. Elle lit uniquement le système de fichiers simulé de l’appareil courant.</p>
+<p><strong>Utilisations :</strong> Confirmer qu’une image a été transférée ou téléchargée et distinguer une image binaire d’un texte simple.</p>
+<h2 id="serveur-web">Serveur web</h2>
+<p><img class="doc-app-icon" src="../assets/applications/web-server.png" alt="Icône Serveur web"></p>
+<p>Fournit du contenu HTTP depuis un ordinateur virtuel. Le service peut être démarré, arrêté et redémarré ; son port par défaut est <code>80</code>.</p>
+<p><strong>Configurer un serveur web simple :</strong></p>
+<ol>
+<li>Installez le serveur web sur l’appareil serveur.</li>
+<li>Préparez le contenu dans son système de fichiers virtuel.</li>
+<li>Définissez la racine des documents et le port.</li>
+<li>Démarrez le service et vérifiez son état.</li>
+<li>Sur un second appareil, ouvrez le navigateur et saisissez l’adresse IP ou un nom d’hôte résolvable.</li>
+<li>En cas d’échec, vérifiez d’abord <code>ping</code>, ensuite DNS, puis l’état du service.</li>
+</ol>
+<h3 id="servir-plusieurs-sites-avec-des-hotes-virtuels">Servir plusieurs sites avec des hôtes virtuels</h3>
+<p>Un serveur web peut fournir plusieurs sites depuis le même ordinateur simulé. Chaque hôte virtuel possède un nom d’hôte, un port facultatif, une racine de documents et un état d’activation. Une entrée peut servir de valeur par défaut lorsqu’aucune correspondance plus précise n’existe.</p>
+<ol>
+<li>Créez un dossier de contenu distinct pour chaque site.</li>
+<li>Sous <strong>Hôtes virtuels</strong>, saisissez le nom d’hôte, le port facultatif et la racine des documents.</li>
+<li>Activez l’entrée et choisissez-la comme valeur par défaut si nécessaire.</li>
+<li>Ajoutez dans DNS un enregistrement <code>A</code> pour chaque nom, pointant vers l’adresse IP du serveur web.</li>
+<li>Ouvrez les différents noms dans le navigateur et comparez les réponses.</li>
+</ol>
+<p>La sélection utilise le nom d’hôte et le port demandés. Un enregistrement DNS ne choisit pas à lui seul une racine de documents ; la configuration d’hôte virtuel correspondante doit également être active.</p>
+<h2 id="navigateur-web">Navigateur web</h2>
+<p><img class="doc-app-icon" src="../assets/applications/web-browser.svg" alt="Icône Navigateur web"></p>
+<p>Résout si nécessaire un nom d’hôte via le serveur DNS configuré, puis récupère le contenu HTTP par TCP simulé.</p>
+<p><strong>Objectif pédagogique :</strong> Expliquer la séquence DNS → TCP → HTTP. Un ping réussi ne garantit pas le chargement d’une page : DNS, le port de destination et le serveur web doivent aussi être corrects.</p>
+<h2 id="serveur-echo">Serveur Echo</h2>
+<p><img class="doc-app-icon" src="../assets/applications/echo-server.png" alt="Icône Serveur Echo"></p>
+<p>Lance un service simple qui renvoie les données reçues au client. Choisissez un port et un protocole adaptés à l’expérience ; les diagnostics indiquent le démarrage, l’arrêt et le trafic.</p>
+<p><strong>Utilisations :</strong> Bases client/serveur, numéros de port et différence entre atteindre un hôte et atteindre un service.</p>
+<h2 id="client-simple">Client simple</h2>
+<p><img class="doc-app-icon" src="../assets/applications/simple-client.png" alt="Icône Client simple"></p>
+<p>Se connecte à une adresse et un port via des sockets TCP ou UDP simulés, envoie des données, reçoit une réponse et se déconnecte.</p>
+<p><strong>Expérience type :</strong> Démarrez un serveur Echo sur l’appareil A ; choisissez le même protocole et le même port sur B ; envoyez un texte et comparez la réponse avec les échanges de données.</p>
+<h2 id="serveur-dns">Serveur DNS</h2>
+<p><img class="doc-app-icon" src="../assets/applications/dns-server.png" alt="Icône Serveur DNS"></p>
+<p>Stocke des enregistrements DNS typés et répond aux requêtes simulées sur le port UDP <code>53</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Enregistrement</th>
+<th>Signification dans le modèle pédagogique</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code></td>
+<td>Associe un nom d’hôte à une adresse IPv4.</td>
+<td><code>web.ecole → 192.168.10.20</code></td>
+</tr>
+<tr>
+<td><code>MX</code></td>
+<td>Désigne le serveur de messagerie d’un domaine.</td>
+<td><code>ecole → mail.ecole</code></td>
+</tr>
+<tr>
+<td><code>NS</code></td>
+<td>Délègue un espace de noms à un serveur DNS.</td>
+<td><code>classe.ecole → dns.classe.ecole</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Configurer un serveur faisant autorité :</strong></p>
+<ol>
+<li>Attribuez une adresse IP fixe au serveur DNS.</li>
+<li>Saisissez le type, le nom, la cible et le TTL de l’enregistrement.</li>
+<li>Fournissez des enregistrements <code>A</code> adaptés aux cibles <code>MX</code> et <code>NS</code>. Une délégation peut joindre au record <code>NS</code> l’adresse du serveur de noms suivant : c’est un enregistrement d’adresse complémentaire, ou « glue record ».</li>
+<li>Configurez cette adresse DNS sur les clients.</li>
+<li>Dans l’application Serveur DNS, choisissez le type de recherche <code>A</code>, <code>MX</code> ou <code>NS</code>, puis lancez la requête. Les commandes <code>host</code> et <code>nslookup</code> de la ligne de commande vérifient toujours la résolution normale d’un nom vers une adresse.</li>
+</ol>
+<p><strong>Résolution récursive :</strong> Activez-la lorsque ce serveur doit poursuivre la requête auprès d’autres serveurs DNS. Un serveur DNS de transfert peut aussi être indiqué. Sans serveur de transfert, le résolveur suit les délégations <code>NS</code> accessibles, utilise les adresses complémentaires fournies et met les réponses en cache jusqu’à l’expiration de leur TTL.</p>
+<p>DNS ne remplace pas le routage. Le client doit atteindre le premier serveur DNS ; une expérience récursive exige aussi l’accessibilité des serveurs DNS suivants et de la cible résolue.</p>
+<h2 id="serveur-dhcp">Serveur DHCP</h2>
+<p><img class="doc-app-icon" src="../assets/applications/dhcp-server.png" alt="Icône Serveur DHCP"></p>
+<p>Attribue automatiquement des réglages IPv4 aux clients DHCP activés. Configurez la plage d’adresses, le masque, la passerelle, le DNS et, si nécessaire, les attributions fixes. DHCP utilise les ports UDP simulés <code>67</code> et <code>68</code>.</p>
+<p><strong>Contrôle :</strong> Après l’échange, le client affiche son bail actif. <code>ipconfig</code> permet de vérifier l’adresse attribuée.</p>
+<aside class="caution" markdown="0"><strong>Attention</strong><p>Le serveur DHCP doit lui-même avoir une configuration fixe cohérente. Toute passerelle ou adresse DNS annoncée doit réellement exister et être accessible dans le réseau simulé.</p></aside>
+
+<h2 id="pare-feu-personnel">Pare-feu personnel</h2>
+<p><img class="doc-app-icon" src="../assets/applications/firewall.png" alt="Icône Pare-feu personnel"></p>
+<p>Filtre le trafic TCP, UDP et ICMP entrant de cet appareil virtuel. ICMP peut être autorisé séparément ; les règles de service peuvent préciser protocole, port et source.</p>
+<p><strong>Expérience pédagogique :</strong> Vérifiez le ping et un service Echo sans filtre. Bloquez ensuite ICMP ou le port choisi et comparez les résultats dans la ligne de commande et les échanges de données.</p>
+<h2 id="serveur-de-messagerie">Serveur de messagerie</h2>
+<p><img class="doc-app-icon" src="../assets/applications/email-server.png" alt="Icône Serveur de messagerie"></p>
+<p>Héberge les boîtes locales et exécute les services SMTP et POP3 simulés. SMTP utilise par défaut le port <code>25</code>, POP3 le port <code>110</code>. Configurez un domaine et des comptes utilisateur.</p>
+<p><strong>Utilisations :</strong> Distinguer l’envoi de la relève, comprendre les comptes et domaines et observer plusieurs étapes applicatives sur le même réseau IP.</p>
+<h2 id="client-de-messagerie">Client de messagerie</h2>
+<p><img class="doc-app-icon" src="../assets/applications/email-client.png" alt="Icône Client de messagerie"></p>
+<p>Envoie les messages via le serveur SMTP configuré et les relève via POP3. Il exige une adresse e-mail, des identifiants, ainsi que l’hôte et le port des deux services.</p>
+<p><strong>Topologie recommandée :</strong> Un serveur avec deux comptes et deux appareils clients. Configurez d’abord l’IP du serveur ; ajoutez ensuite DNS et remplacez l’IP par un nom d’hôte.</p>
+<p><strong>Gérer les messages :</strong> Ouvrez un message reçu, puis choisissez <strong>Répondre</strong> ou <strong>Répondre à tous</strong>. Les destinataires et la référence au message d’origine sont copiés dans un nouveau brouillon à vérifier avant l’envoi. <strong>Supprimer le message</strong> ne retire, après confirmation, que la copie sélectionnée du dossier actuellement ouvert. Les copies de la boîte de réception et des messages envoyés peuvent ainsi être supprimées séparément.</p>
+<h2 id="gnutella">Gnutella</h2>
+<p><img class="doc-app-icon" src="../assets/applications/gnutella.png" alt="Icône Gnutella"></p>
+<p>Crée un réseau pair à pair simulé. Les pairs peuvent rejoindre le réseau via un participant connu, découvrir d’autres pairs, rechercher des fichiers partagés et les télécharger. Le service fonctionne sur le port TCP <code>6346</code>.</p>
+<p>L’application comprend les zones <strong>Réseau</strong>, <strong>Recherche</strong>, <strong>Fichiers</strong> et <strong>Réglages</strong>. Les fichiers partagés et téléchargés se trouvent dans le dossier pair à pair du système virtuel.</p>
+<p><strong>Expérience type :</strong> Installez Gnutella sur trois appareils ; mettez deux pairs directement en relation ; faites rejoindre le troisième via un pair connu ; recherchez un fichier et observez l’échange en plusieurs étapes.</p>
+<h2 id="generateur-experimental-dapplications-de-protocole">Générateur expérimental d’applications de protocole</h2>
+<p>Le générateur natif TCP/UDP est destiné à des expériences limitées et reste masqué par défaut.</p>
+<aside class="caution" markdown="0"><strong>Attention</strong><p>Il n’exécute pas de code source Java arbitraire et ne remplace pas de façon compatible l’assistant Java de la version de bureau. Les projets pédagogiques qui dépendent d’un logiciel Java personnalisé doivent être évalués séparément.</p></aside>
+
+<p>L’article de développement <a href="https://filius.app/fr/news/custom-java-applications-ipad/">Applications personnalisées sur iPad : pourquoi nous n’exécutons pas simplement le code Java</a> explique la limite technique, la solution actuelle et les éléments nécessaires avant une refonte plus large.</p>
+<h2 id="depannage-rapide">Dépannage rapide</h2>
+<ol>
+<li><strong>Liaison présente ?</strong> Vérifiez les câbles et les ports occupés.</li>
+<li><strong>IP correcte ?</strong> Vérifiez adresse, masque et passerelle.</li>
+<li><strong>Cible accessible ?</strong> Utilisez <code>ping</code> ou <code>trace</code>.</li>
+<li><strong>Nom résolvable ?</strong> Vérifiez <code>host</code>/<code>nslookup</code> et DNS.</li>
+<li><strong>Service démarré ?</strong> Vérifiez l’application serveur et son port.</li>
+<li><strong>Client correct ?</strong> Vérifiez destination, protocole, port et identifiants.</li>
+<li><strong>Pare-feu ?</strong> Vérifiez les règles entrantes et l’autorisation ICMP.</li>
+<li><strong>Inspecter les paquets :</strong> Utilisez les échanges de données ou <code>tcpdump</code> autour de l’étape en échec.</li>
+</ol>
+<footer>Manuel hors ligne · d’après le site filius.app</footer>
+</main>
+</body>
+</html>

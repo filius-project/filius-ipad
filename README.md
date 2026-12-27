@@ -11,7 +11,7 @@ The application is intended for education, demonstrations, and controlled networ
 
 | Area | Current state |
 |---|---|
-| Version on this branch | 2.0 (new interface); 1.0 is the App Store release |
+| Version on this branch | 2.1, planned as the first App Store release |
 | Platform | Native iPad application targeting iPadOS 17.0 and later |
 | Implementation | Swift 5 and SwiftUI |
 | Product and parity work | Milestones M001 through M012 completed |
@@ -19,15 +19,15 @@ The application is intended for education, demonstrations, and controlled networ
 | Automated build | Fast checks on every change, clean unsigned Release compilation on `main`, and manual IPA packaging |
 | Automated tests | Local unit/UI profiles for development; manually triggered, split hosted iPad simulator suites for release evidence |
 | Localization | German, English, and French |
-| Distribution | Signed archives, TestFlight delivery, and App Store submission are not yet enabled |
+| Distribution | TestFlight; App Store release in preparation |
 
 The Java implementation included in this repository remains the compatibility reference for file-format and behavior parity.
 
-## The 2.0 interface
+## The 2.x interface
 
 ![The network canvas with the IP lens on](release/app-store/screenshots/en-US/1-ip-lens.jpg)
 
-Version 2.0 gives the app a new interface. Simulation, settings and `.fls` files are the same as in 1.0.
+Version 2 gives the app a new interface. Simulation, settings and `.fls` files are the same as in 1.0.
 
 - **Floating toolbars**: Design, Simulate and Document modes, with a text label under every icon, because an iPad has no hover tooltips.
 - **Layer lens**: turn on L1 Cables, L2 MAC, L3 IP, L4 Ports or L7 Apps to see that layer on the canvas. The IP lens shades each network in its own colour. The lens is off in new projects.
@@ -35,7 +35,10 @@ Version 2.0 gives the app a new interface. Simulation, settings and `.fls` files
 - **Data exchange panel**: a timeline and a list of packets. Each packet opens as nested envelopes (Ethernet, IP, TCP or UDP, app), and the cables it used light up.
 - **Computer view**: a Mac-style desktop with a menu bar, a labelled Dock and a network widget. The terminal app is called Befehlszeile / Command line / Ligne de commande, as in desktop FILIUS.
 - **Software app**: install programs from an App Store-style catalogue with categories and short descriptions.
-- **Dark mode, narrow Split View windows, Dynamic Type and 44 pt touch targets.**
+- **Interactive tour**: the first start offers a tour on the real interface, from the first computer to a ping, data exchange and the layer lens. It runs in a practice project.
+- **Offline handbook and "What is this?"**: the documentation from filius.app ships inside the app. Touch and hold a device or tool for a short explanation.
+- **Light or dark**: follows the iPad, or fixed to light or dark in the More menu.
+- **Narrow Split View windows, Dynamic Type and 44 pt touch targets.**
 - **Classic layout**: **Settings › Appearance › Classic layout** brings back the 1.0 interface for classes whose worksheets show it.
 
 App Store screenshots in German, English and French are in [`release/app-store/screenshots/`](release/app-store/screenshots/).

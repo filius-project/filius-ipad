@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface et commandes</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Sommaire"><a href="index.html">Documentation</a><a href="getting-started.html">Premiers pas</a><a href="interface.html" class=current>Interface et commandes</a><a href="devices.html">Appareils et connexions</a><a href="design.html">Mode conception</a><a href="simulation.html">Simuler</a><a href="networking.html">Fonctions réseau</a><a href="applications.html">Applications simulées</a><a href="compatibility.html">Compatibilité FILIUS</a><a href="troubleshooting.html">Dépannage</a><a href="about.html">À propos de Filius on iPad</a></nav>
+<main>
+<h1>Interface et commandes</h1>
+<p class="lead">L’interface de la version 2.1 avec ses barres, ses modes, la zone de travail, la loupe des couches, l’inspecteur et la vue ordinateur.</p>
+<p>Cette page explique les éléments visibles de <strong>Filius on iPad 2.1</strong>. Les noms correspondent à une fenêtre iPad en plein écran. En Split View ou dans une fenêtre étroite, les barres s’empilent et certaines commandes passent dans des menus.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/fr/ip-lens.jpg" alt="Filius on iPad 2.1 avec le sélecteur de mode en haut, la barre d’appareils à gauche et la loupe IP qui colore chaque réseau" loading="eager"></p>
+<p>Chaque bouton porte un libellé sous son icône, car l’iPad n’affiche pas d’info-bulles au survol.</p>
+<h2 id="barre-du-haut">Barre du haut</h2>
+<p>La barre du haut flotte au-dessus de la zone de travail. Elle comporte trois parties.</p>
+<p><strong>Projet (à gauche).</strong> <strong>Appareils</strong> affiche ou masque la barre d’appareils. À côté figurent le nom du projet et le nombre d’appareils. Pendant une simulation, l’horloge de simulation s’affiche à la place.</p>
+<p><strong>Sélecteur de mode (au centre).</strong> Il bascule entre les trois modes :</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>À quoi il sert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Conception</strong></td>
+<td>Placer les appareils, tracer les câbles et modifier les réglages réseau.</td>
+</tr>
+<tr>
+<td><strong>Simuler</strong></td>
+<td>Démarre la simulation. Les ordinateurs virtuels et leurs applications deviennent utilisables.</td>
+</tr>
+<tr>
+<td><strong>Documenter</strong></td>
+<td>Ajoute du texte et des rectangles au schéma et l’exporte en image ou en PDF.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outils (à droite).</strong> Les boutons changent selon le mode :</p>
+<ul>
+<li>En <strong>Conception</strong> : <strong>Supprimer</strong>, <strong>Annuler</strong>, <strong>Rétablir</strong> et <strong>Zoom</strong>. Zoom affiche l’échelle actuelle ; touchez-le pour revenir à 100 %.</li>
+<li>En <strong>Simuler</strong> : <strong>Pause</strong>, <strong>Vitesse</strong>, <strong>Réinitialiser</strong>, <strong>Échanges de données</strong> et <strong>Perdre les paquets</strong>.</li>
+<li>Toujours : <strong>Partager</strong> et <strong>Plus</strong>.</li>
+</ul>
+<h3 id="le-menu-plus">Le menu Plus</h3>
+<p><strong>Plus</strong> (<code>•••</code>) contient :</p>
+<ul>
+<li><strong>Nouveau</strong>, <strong>Ouvrir</strong> et <strong>Enregistrer</strong>,</li>
+<li><strong>Exporter</strong> : le projet Filius (<code>.fls</code>), une image (PNG), un document PDF ou le rapport détaillé,</li>
+<li>le générateur expérimental d’applications de protocole, s’il est activé dans les réglages,</li>
+<li><strong>Clair ou sombre</strong> : Automatique, Clair ou Sombre,</li>
+<li>le <strong>Manuel</strong>, qui fonctionne sans Internet,</li>
+<li><strong>Réglages</strong>, <strong>Aide</strong> et <strong>Informations</strong>.</li>
+</ul>
+<h3 id="vitesse-de-simulation">Vitesse de simulation</h3>
+<p><strong>Vitesse</strong> règle en pourcentage le temps virtuel et le délai par connexion. Une valeur basse rend les séquences de paquets plus faciles à suivre ; une valeur haute termine plus vite les longues expériences. Elle ne modifie <strong>pas</strong> la vitesse du vrai Wi-Fi ou d’Internet.</p>
+<aside class="tip" markdown="0"><strong>Astuce</strong><p>Simulez lentement pendant la discussion des paquets en classe. Augmentez la vitesse une fois la configuration vérifiée.</p></aside>
+
+<h2 id="barre-dappareils-et-barre-doutils">Barre d’appareils et barre d’outils</h2>
+<p>La barre à gauche contient PC, Ordinateur portable, Commutateur, Routeur, Passerelle et Lien distant (Remote Link). Faites glisser un appareil sur la zone de travail, ou touchez-le puis touchez la zone de travail.</p>
+<p>La petite barre d’outils en bas à gauche bascule entre <strong>Sélectionner</strong> et <strong>Câble</strong>. Chaque appareil est décrit dans <a href="devices.html">Appareils et connexions</a>.</p>
+<h2 id="zone-de-travail">Zone de travail</h2>
+<p>La grande zone centrale est le schéma du réseau.</p>
+<ul>
+<li>Les appareils se déplacent ; les câbles restent connectés.</li>
+<li>Pincez pour zoomer. Faites glisser sur un espace vide pour déplacer la vue.</li>
+<li>Les lignes représentent les câbles entre les ports.</li>
+<li>Un appareil sélectionné reçoit un contour coloré.</li>
+<li>Touchez un espace vide pour annuler la sélection.</li>
+<li>En mode Documenter, le texte et les rectangles apparaissent au-dessus du réseau.</li>
+</ul>
+<p>Une disposition claire, avec les terminaux à l’extérieur, les commutateurs au centre et les routeurs entre les sous-réseaux, facilite l’explication et le dépannage.</p>
+<h2 id="loupe-des-couches">Loupe des couches</h2>
+<p>La barre de loupe en bas de la zone de travail affiche une couche réseau à la fois au-dessus du schéma :</p>
+<table>
+<thead>
+<tr>
+<th>Loupe</th>
+<th>Ce que vous voyez</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Désactivée</strong></td>
+<td>Le schéma normal.</td>
+</tr>
+<tr>
+<td><strong>L1 Câbles</strong></td>
+<td>Combien de ports de chaque appareil sont branchés.</td>
+</tr>
+<tr>
+<td><strong>L2 MAC</strong></td>
+<td>Les adresses MAC. Les commutateurs travaillent sur cette couche.</td>
+</tr>
+<tr>
+<td><strong>L3 IP</strong></td>
+<td>Les adresses IP. Chaque réseau a sa propre couleur ; le routeur se trouve entre eux.</td>
+</tr>
+<tr>
+<td><strong>L4 Ports</strong></td>
+<td>Les ports sur lesquels les services attendent.</td>
+</tr>
+<tr>
+<td><strong>L7 Applis</strong></td>
+<td>Les applications installées.</td>
+</tr>
+</tbody>
+</table>
+<p>Une courte explication de la couche choisie apparaît en haut à droite. Un petit badge sur chaque appareil indique la couche la plus haute sur laquelle il travaille ; les appareils qui n’atteignent pas la couche choisie passent en gris. La loupe est désactivée dans les nouveaux projets. Elle fonctionne en Conception et en Simuler.</p>
+<h2 id="inspecteur">Inspecteur</h2>
+<p>En Conception, sélectionnez un appareil pour ouvrir l’inspecteur à droite. Selon l’appareil, il affiche :</p>
+<ul>
+<li>le nom et l’étiquette de l’appareil,</li>
+<li>les ports et leur occupation,</li>
+<li>l’adresse IPv4 et le masque par interface,</li>
+<li>la passerelle par défaut et DHCP,</li>
+<li>les interfaces supplémentaires, routes et transmissions d’un routeur,</li>
+<li>les côtés WAN et LAN d’une passerelle,</li>
+<li>les réglages d’association d’un Remote Link.</li>
+</ul>
+<p>Les modifications s’appliquent immédiatement. Il n’y a pas de bouton Enregistrer ou Annuler ; <strong>Annuler</strong> dans la barre du haut revient sur une modification.</p>
+<h2 id="vue-ordinateur">Vue ordinateur</h2>
+<p>En mode Simuler, touchez un PC ou un portable pour ouvrir sa vue ordinateur. Elle ressemble à un bureau de Mac :</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/fr/desktop.jpg" alt="Vue ordinateur d’un portable avec une barre de menus, un widget réseau, des fichiers sur le bureau et un Dock avec des applications légendées" loading="lazy"></p>
+<ul>
+<li>La barre du haut indique l’appareil et son adresse IP, et bascule entre <strong>Bureau</strong>, <strong>Échanges de données</strong> et <strong>Réseau</strong>. <strong>Terminé</strong> ferme la vue.</li>
+<li>Une barre de menus affiche l’application active.</li>
+<li>Un widget réseau sur le bureau indique l’adresse IP, le masque, la passerelle et le serveur DNS.</li>
+<li>Le <strong>Dock</strong> en bas contient les applications installées, l’app <strong>Logiciels</strong> et <strong>Échanges de données</strong>.</li>
+</ul>
+<p>Les commutateurs, routeurs et passerelles affichent plutôt leur état, leurs interfaces, la transmission ou la table NAT.</p>
+<h2 id="echanges-de-donnees">Échanges de données</h2>
+<p>Pendant une simulation, <strong>Échanges de données</strong> ouvre un panneau avec les paquets d’un appareil :</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/fr/data-exchange.jpg" alt="Panneau Échanges de données avec une chronologie de paquets et un paquet ARP affiché en enveloppes imbriquées" loading="lazy"></p>
+<ul>
+<li>Choisissez l’appareil en haut à gauche, et <strong>Chronologie</strong> ou <strong>Liste</strong> en haut à droite.</li>
+<li>Filtrez par couche (<strong>Ethernet</strong>, <strong>IP</strong>, <strong>TCP · UDP</strong>, <strong>Applications</strong>) ou saisissez un filtre comme <code>tcp 192.168.0.2:49152 &lt;-&gt; 192.168.0.3:80</code>.</li>
+<li>Touchez la chronologie ou faites-y glisser le doigt pour choisir un paquet. Il s’ouvre en enveloppes imbriquées : trame Ethernet, paquet IP, segment TCP ou datagramme UDP, et données de l’application.</li>
+<li><strong>Afficher le trajet</strong> met en évidence les câbles empruntés par le paquet.</li>
+<li><strong>Exporter</strong> enregistre la capture en texte. <strong>Vider les tables</strong> la vide.</li>
+</ul>
+<p>Ouvrez ce panneau après un <code>ping</code>, une expérience DNS, HTTP, e-mail ou client/serveur pour expliquer non seulement le résultat, mais aussi le trajet dans le réseau.</p>
+<h2 id="aide-dans-lapp">Aide dans l’app</h2>
+<ul>
+<li><strong>Qu’est-ce que c’est ?</strong> Touchez longuement un appareil de la barre, un outil ou la loupe des couches et choisissez <strong>Qu’est-ce que c’est ?</strong>. Vous obtenez une courte explication avec un lien vers la bonne page du manuel.</li>
+<li><strong>Manuel :</strong> cette documentation est incluse dans l’app et ne nécessite pas Internet. Ouvrez-la avec <strong>Plus › Manuel</strong>.</li>
+<li><strong>Visite guidée :</strong> l’introduction utilise la vraie interface et mène du premier ordinateur au ping, aux échanges de données et à la loupe des couches. Elle se déroule dans un projet d’exercice ; votre propre projet reste inchangé. <strong>Le faire pour moi</strong> effectue une étape à votre place. Relancez-la depuis les <strong>Réglages</strong>.</li>
+</ul>
+<h2 id="apparence-et-disposition-classique">Apparence et disposition classique</h2>
+<p>Filius on iPad suit l’apparence claire ou sombre de l’iPad et les tailles de texte Dynamic Type. Pour garder l’app claire ou sombre, utilisez <strong>Plus › Clair ou sombre</strong> ou <strong>Réglages › Apparence</strong>. La disposition classique est toujours claire.</p>
+<p><strong>Réglages › Apparence › Disposition classique</strong> rétablit l’interface de la version 1.0, avec la barre de menus et la palette d’appareils à gauche. C’est utile pour les classes dont les fiches montrent les anciens écrans. Les projets ne sont pas modifiés ; vous pouvez revenir en arrière à tout moment.</p>
+<footer>Manuel hors ligne · d’après le site filius.app</footer>
+</main>
+</body>
+</html>

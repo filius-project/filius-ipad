@@ -69,7 +69,7 @@ extension TopologyEditorView {
     }
 
     func route(_ command: EditorCommand) {
-        guard !isPersistenceBusy else { return }
+        guard !isPersistenceBusy, !isTourActive else { return }
         switch command {
         case .newProject:
             guard state.simulationPhase == .stopped else { return }
@@ -113,7 +113,7 @@ extension TopologyEditorView {
     }
 
     func deleteNodeFromContextMenu(_ nodeID: UUID) {
-        guard state.simulationPhase == .stopped else { return }
+        guard state.simulationPhase == .stopped, !isTourActive else { return }
         send(.selectSingleNode(nodeID: nodeID))
         send(.deleteSelection)
     }

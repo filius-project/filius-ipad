@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oberfläche und Bedienelemente</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html" class=current>Oberfläche und Bedienelemente</a><a href="devices.html">Geräte und Verbindungen</a><a href="design.html">Entwurfsmodus</a><a href="simulation.html">Simulieren</a><a href="networking.html">Netzwerkfunktionen</a><a href="applications.html">Simulierte Anwendungen</a><a href="compatibility.html">Kompatibilität mit FILIUS</a><a href="troubleshooting.html">Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Oberfläche und Bedienelemente</h1>
+<p class="lead">Die Oberfläche von Version 2.1 mit Leisten, Modi, Arbeitsfläche, Schichtenlupe, Inspektor und Rechneransicht.</p>
+<p>Diese Seite erklärt die sichtbaren Elemente von <strong>Filius on iPad 2.1</strong>. Die Bezeichnungen beziehen sich auf ein iPad-Fenster in voller Größe. In Split View oder bei schmalem Fenster stapeln sich die Leisten, und manche Befehle wandern in Menüs.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/de/ip-lens.jpg" alt="Filius on iPad 2.1 mit Modusumschalter oben, Geräteleiste links und IP-Lupe, die jedes Netz in einer eigenen Farbe zeigt" loading="eager"></p>
+<p>Jede Schaltfläche trägt unter ihrem Symbol eine Beschriftung, weil es auf dem iPad keine Hover-Hinweise gibt.</p>
+<h2 id="obere-leiste">Obere Leiste</h2>
+<p>Die obere Leiste schwebt über der Arbeitsfläche und hat drei Teile.</p>
+<p><strong>Projekt (links).</strong> <strong>Geräte</strong> blendet die Geräteleiste ein oder aus. Daneben stehen Projektname und Anzahl der Geräte. Während einer Simulation steht dort stattdessen die Simulationsuhr.</p>
+<p><strong>Modusumschalter (Mitte).</strong> Er wechselt zwischen den drei Modi:</p>
+<table>
+<thead>
+<tr>
+<th>Modus</th>
+<th>Wofür</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Entwurf</strong></td>
+<td>Geräte platzieren, Kabel ziehen und Netzwerkeinstellungen bearbeiten.</td>
+</tr>
+<tr>
+<td><strong>Simulieren</strong></td>
+<td>Startet die Simulation. Virtuelle Rechner und ihre Anwendungen werden bedienbar.</td>
+</tr>
+<tr>
+<td><strong>Dokumentieren</strong></td>
+<td>Ergänzt Texte und Rechtecke im Diagramm und exportiert es als Bild oder PDF.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Werkzeuge (rechts).</strong> Die Schaltflächen wechseln mit dem Modus:</p>
+<ul>
+<li>Im <strong>Entwurf</strong>: <strong>Löschen</strong>, <strong>Rückgängig</strong>, <strong>Wiederholen</strong> und <strong>Zoom</strong>. Zoom zeigt den aktuellen Maßstab; ein Tippen stellt 100 % wieder her.</li>
+<li>Beim <strong>Simulieren</strong>: <strong>Pause</strong>, <strong>Tempo</strong>, <strong>Zurücksetzen</strong>, <strong>Datenaustausch</strong> und <strong>Pakete verwerfen</strong>.</li>
+<li>Immer: <strong>Teilen</strong> und <strong>Mehr</strong>.</li>
+</ul>
+<h3 id="das-menu-mehr">Das Menü „Mehr“</h3>
+<p><strong>Mehr</strong> (<code>•••</code>) enthält:</p>
+<ul>
+<li><strong>Neu</strong>, <strong>Öffnen</strong> und <strong>Speichern</strong>,</li>
+<li><strong>Exportieren</strong>: Filius-Projekt (<code>.fls</code>), Bild (PNG), PDF-Dokument oder den Detailbericht,</li>
+<li>den experimentellen Protokoll-Baukasten, wenn er in den Einstellungen aktiviert ist,</li>
+<li><strong>Hell oder dunkel</strong>: Automatisch, Hell oder Dunkel,</li>
+<li>das <strong>Handbuch</strong>, das auch ohne Internet funktioniert,</li>
+<li><strong>Einstellungen</strong>, <strong>Hilfe</strong> und <strong>Information</strong>.</li>
+</ul>
+<h3 id="simulationstempo">Simulationstempo</h3>
+<p><strong>Tempo</strong> bestimmt in Prozent die virtuelle Zeit und die Verzögerung pro Verbindung. Eine niedrige Einstellung macht Paketfolgen leichter beobachtbar; eine hohe Einstellung lässt längere Abläufe schneller enden. Es verändert <strong>nicht</strong> die Geschwindigkeit des echten WLANs oder Internets.</p>
+<aside class="tip" markdown="0"><strong>Tipp</strong><p>Für eine Paketbesprechung im Unterricht zuerst langsam simulieren. Wenn die Konfiguration funktioniert, kann das Tempo erhöht werden.</p></aside>
+
+<h2 id="gerateleiste-und-werkzeugleiste">Geräteleiste und Werkzeugleiste</h2>
+<p>Die Geräteleiste links enthält Rechner, Notebook, Switch, Vermittlungsrechner, Gateway und Remote Link. Ziehe ein Gerät auf die Arbeitsfläche, oder tippe es an und dann auf die Arbeitsfläche.</p>
+<p>Die kleine Werkzeugleiste unten links wechselt zwischen <strong>Auswählen</strong> und <strong>Kabel</strong>. Alle Geräte sind unter <a href="devices.html">Geräte und Verbindungen</a> beschrieben.</p>
+<h2 id="arbeitsflache">Arbeitsfläche</h2>
+<p>Der große mittlere Bereich ist das Netzwerkdiagramm.</p>
+<ul>
+<li>Geräte lassen sich verschieben; Kabel bleiben dabei verbunden.</li>
+<li>Mit zwei Fingern zoomen. Auf einer freien Stelle ziehen, um den Ausschnitt zu verschieben.</li>
+<li>Linien stehen für Kabel zwischen Anschlüssen.</li>
+<li>Ein ausgewähltes Gerät erhält einen farbigen Rahmen.</li>
+<li>Ein Tippen auf eine freie Stelle hebt die Auswahl auf.</li>
+<li>Im Modus „Dokumentieren“ liegen Texte und Rechtecke über dem Netzwerk.</li>
+</ul>
+<p>Eine klare Anordnung – Endgeräte außen, Switches mittig, Vermittlungsrechner zwischen Teilnetzen – erleichtert Erklärung und Fehlersuche.</p>
+<h2 id="schichtenlupe">Schichtenlupe</h2>
+<p>Die Lupenleiste unten auf der Arbeitsfläche blendet jeweils eine Netzwerkschicht über dem Diagramm ein:</p>
+<table>
+<thead>
+<tr>
+<th>Lupe</th>
+<th>Was du siehst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Aus</strong></td>
+<td>Das normale Diagramm.</td>
+</tr>
+<tr>
+<td><strong>L1 Kabel</strong></td>
+<td>Wie viele Anschlüsse jedes Geräts belegt sind.</td>
+</tr>
+<tr>
+<td><strong>L2 MAC</strong></td>
+<td>MAC-Adressen. Switches arbeiten auf dieser Schicht.</td>
+</tr>
+<tr>
+<td><strong>L3 IP</strong></td>
+<td>IP-Adressen. Jedes Netz erhält eine eigene Farbe; der Vermittlungsrechner liegt dazwischen.</td>
+</tr>
+<tr>
+<td><strong>L4 Ports</strong></td>
+<td>Ports, auf denen Dienste warten.</td>
+</tr>
+<tr>
+<td><strong>L7 Programme</strong></td>
+<td>Installierte Anwendungen.</td>
+</tr>
+</tbody>
+</table>
+<p>Oben rechts erscheint eine kurze Erklärung der gewählten Schicht. Ein kleines Abzeichen an jedem Gerät zeigt die höchste Schicht, auf der es arbeitet; Geräte, die die gewählte Schicht nicht erreichen, werden grau. In neuen Projekten ist die Lupe aus. Sie funktioniert in „Entwurf“ und „Simulieren“.</p>
+<h2 id="inspektor">Inspektor</h2>
+<p>Wähle im Entwurf ein Gerät aus, um rechts den Inspektor zu öffnen. Je nach Gerät zeigt er:</p>
+<ul>
+<li>Name und Gerätebeschriftung,</li>
+<li>Anschlüsse und deren Belegung,</li>
+<li>IPv4-Adresse und Subnetzmaske je Schnittstelle,</li>
+<li>Standardgateway und DHCP,</li>
+<li>weitere Schnittstellen, Routen und Weiterleitung beim Vermittlungsrechner,</li>
+<li>WAN- und LAN-Seite eines Gateways,</li>
+<li>Kopplungseinstellungen eines Remote Links.</li>
+</ul>
+<p>Änderungen gelten sofort. Es gibt keine Schaltflächen zum Speichern oder Abbrechen; <strong>Rückgängig</strong> nimmt eine Änderung zurück.</p>
+<h2 id="rechneransicht">Rechneransicht</h2>
+<p>Tippe beim Simulieren auf einen Rechner oder ein Notebook, um seine Rechneransicht zu öffnen. Sie sieht aus wie ein Mac-Schreibtisch:</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/de/desktop.jpg" alt="Rechneransicht eines Notebooks mit Menüleiste, Netzwerk-Widget, Dateien auf dem Schreibtisch und einem Dock mit beschrifteten Programmen" loading="lazy"></p>
+<ul>
+<li>Die Leiste oben zeigt Gerät und IP-Adresse und wechselt zwischen <strong>Schreibtisch</strong>, <strong>Datenaustausch</strong> und <strong>Netzwerk</strong>. <strong>Fertig</strong> schließt die Ansicht.</li>
+<li>Eine Menüleiste zeigt das aktive Programm.</li>
+<li>Ein Netzwerk-Widget auf dem Schreibtisch zeigt IP-Adresse, Subnetzmaske, Gateway und DNS-Server.</li>
+<li>Das <strong>Dock</strong> unten enthält die installierten Programme, die App <strong>Software</strong> und <strong>Datenaustausch</strong>.</li>
+</ul>
+<p>Switches, Vermittlungsrechner und Gateways zeigen stattdessen Status, Schnittstellen, Weiterleitung oder NAT.</p>
+<h2 id="datenaustausch">Datenaustausch</h2>
+<p>Während einer Simulation öffnet <strong>Datenaustausch</strong> einen Bereich mit den Paketen eines Geräts:</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/de/data-exchange.jpg" alt="Datenaustausch mit einer Zeitleiste von Paketen und einem ARP-Paket als verschachtelte Umschläge" loading="lazy"></p>
+<ul>
+<li>Oben links das Gerät wählen, oben rechts <strong>Zeitleiste</strong> oder <strong>Liste</strong>.</li>
+<li>Nach Schicht filtern (<strong>Ethernet</strong>, <strong>IP</strong>, <strong>TCP · UDP</strong>, <strong>Anwendungen</strong>) oder einen Filter eingeben, etwa <code>tcp 192.168.0.2:49152 &lt;-&gt; 192.168.0.3:80</code>.</li>
+<li>Auf die Zeitleiste tippen oder darauf entlangziehen, um ein Paket auszuwählen. Es öffnet sich als verschachtelte Umschläge: Ethernet-Frame, IP-Paket, TCP-Segment oder UDP-Datagramm und Anwendungsdaten.</li>
+<li><strong>Weg zeigen</strong> hebt die Kabel hervor, über die das Paket lief.</li>
+<li><strong>Exportieren</strong> speichert den Mitschnitt als Text. <strong>Tabellen löschen</strong> leert ihn.</li>
+</ul>
+<p>Öffne den Datenaustausch nach <code>ping</code>-, DNS-, HTTP-, E-Mail- oder Client-Server-Versuchen, um nicht nur das Ergebnis, sondern auch den Weg durch das Netz zu erklären.</p>
+<h2 id="hilfe-in-der-app">Hilfe in der App</h2>
+<ul>
+<li><strong>Was ist das?</strong> Halte ein Gerät in der Geräteleiste, ein Werkzeug oder die Schichtenlupe gedrückt und wähle <strong>Was ist das?</strong>. Du bekommst eine kurze Erklärung mit einem Link zur passenden Stelle im Handbuch.</li>
+<li><strong>Handbuch:</strong> Diese Dokumentation ist in der App enthalten und braucht kein Internet. Öffne sie über <strong>Mehr › Handbuch</strong>.</li>
+<li><strong>Tour:</strong> Die Einführung führt an der echten Oberfläche vom ersten Rechner bis zum Ping, zum Datenaustausch und zur Schichtenlupe. Sie läuft in einem Übungsprojekt, dein eigenes Projekt bleibt unverändert. <strong>Für mich erledigen</strong> führt einen Schritt automatisch aus. Unter <strong>Einstellungen</strong> startest du sie erneut.</li>
+</ul>
+<h2 id="darstellung-und-klassisches-layout">Darstellung und klassisches Layout</h2>
+<p>Filius on iPad folgt der hellen oder dunklen Darstellung des iPads und den Textgrößen von Dynamic Type. Unter <strong>Mehr › Hell oder dunkel</strong> oder <strong>Einstellungen › Darstellung</strong> legst du die App fest auf Hell oder Dunkel. Das klassische Layout ist immer hell.</p>
+<p><strong>Einstellungen › Darstellung › Klassisches Layout</strong> holt die Oberfläche von Version 1.0 mit Menüleiste und Gerätepalette links zurück. Das hilft Klassen, deren Arbeitsblätter die alten Bildschirme zeigen. Projekte ändern sich dadurch nicht; du kannst jederzeit zurückwechseln.</p>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

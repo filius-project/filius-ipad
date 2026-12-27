@@ -2696,6 +2696,8 @@ final class TopologyEditorReducerTests: XCTestCase {
         var state = TopologyEditorState()
 
         let sourceNodeID = addNode(kind: .pc, at: CGPoint(x: 30, y: 30), to: &state)
+        XCTAssertEqual(state.runtimeDeviceConfigurations[sourceNodeID]?.ipAddress, "192.168.0.10")
+        state.runtimeDeviceConfigurations[sourceNodeID] = nil
 
         TopologyEditorReducer.reduce(state: &state, action: .startSimulation)
         TopologyEditorReducer.reduce(state: &state, action: .executePing(nodeID: sourceNodeID, command: "ping 192.168.0.20"))
@@ -3803,6 +3805,7 @@ final class TopologyEditorReducerTests: XCTestCase {
             action: .executePing(nodeID: sourceNodeID, command: "dhcp release")
         )
 
+        XCTAssertEqual(state.runtimeDeviceConfigurations[sourceNodeID]?.ipAddress, "192.168.0.10")
         XCTAssertEqual(state.lastRuntimeEvent?.code, .dhcpLeaseRejectedMissingLease)
         XCTAssertEqual(state.lastRuntimeFault?.category, .networkService)
         XCTAssertEqual(state.lastRuntimeFault?.code, "dhcpLeaseMissing")

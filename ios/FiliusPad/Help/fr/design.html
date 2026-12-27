@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode conception</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Sommaire"><a href="index.html">Documentation</a><a href="getting-started.html">Premiers pas</a><a href="interface.html">Interface et commandes</a><a href="devices.html">Appareils et connexions</a><a href="design.html" class=current>Mode conception</a><a href="simulation.html">Simuler</a><a href="networking.html">Fonctions réseau</a><a href="applications.html">Applications simulées</a><a href="compatibility.html">Compatibilité FILIUS</a><a href="troubleshooting.html">Dépannage</a><a href="about.html">À propos de Filius on iPad</a></nav>
+<main>
+<h1>Mode conception</h1>
+<p class="lead">Placer, relier, sélectionner et configurer complètement les appareils.</p>
+<p>Le mode conception construit la structure physique et logique du réseau. Choisissez <strong>Conception</strong> dans le sélecteur de mode en haut. Consultez <a href="devices.html">Appareils et connexions</a> pour chaque appareil de la barre latérale.</p>
+<p><img class="doc-screenshot doc-screenshot--portrait" src="../assets/v2/fr/ip-lens.jpg" alt="Mode Conception avec la barre d’appareils, un réseau de portables, commutateurs et routeur, et la loupe IP activée" loading="eager"></p>
+<h2 id="1-planifier-la-topologie">1. Planifier la topologie</h2>
+<p>Définissez les rôles avant de placer les appareils : quels systèmes sont clients, lesquels fournissent des services, et quels réseaux doivent être séparés par un routeur ou une passerelle ? Nommez rapidement les appareils selon leur rôle.</p>
+<p>Deux terminaux suffisent pour un premier LAN. À partir de trois participants, une topologie en étoile autour d’un switch est plus lisible.</p>
+<h2 id="2-placer-les-appareils">2. Placer les appareils</h2>
+<p>Faites glisser PC, portables, switches, routeurs, passerelles ou Remote Links depuis la barre d’appareils à gauche. Si elle est masquée, touchez <strong>Appareils</strong> en haut à gauche. Laissez de la place pour les câbles, les adresses et la documentation.</p>
+<p>Après sélection, le nom, les interfaces, la position et les réglages réseau peuvent être modifiés selon le type d’appareil.</p>
+<h2 id="3-creer-les-etiquettes-a-partir-des-adresses-ip-et-mac">3. Créer les étiquettes à partir des adresses IP et MAC</h2>
+<p>L’étiquette d’un PC ou d’un portable sur le canevas peut suivre automatiquement sa configuration réseau. Sélectionnez l’appareil et, dans l’inspecteur, choisissez une source sous <strong>Étiquette de l’appareil</strong> :</p>
+<ul>
+<li><strong>Nom manuel :</strong> affiche le nom saisi,</li>
+<li><strong>Adresse IP :</strong> affiche l’adresse de l’interface principale,</li>
+<li><strong>Adresse MAC :</strong> affiche son adresse matérielle,</li>
+<li><strong>Adresses IP et MAC :</strong> affiche les deux valeurs ensemble.</li>
+</ul>
+<p>Le nom manuel reste la valeur de secours lorsque la source choisie n’est pas encore disponible. L’adresse IP facilite les exercices de plan d’adressage ; l’adresse MAC rend les expériences ARP et d’apprentissage du switch plus lisibles sur le canevas.</p>
+<h2 id="4-creer-les-cables">4. Créer les câbles</h2>
+<ol>
+<li>Choisissez <strong>Câble</strong> dans la barre d’outils en bas à gauche.</li>
+<li>Touchez le premier appareil ou un port libre.</li>
+<li>Touchez l’appareil ou le port cible.</li>
+<li>Vérifiez que la ligne est visible et que le port est occupé.</li>
+<li>Revenez à <strong>Sélectionner</strong> pour déplacer et sélectionner les appareils.</li>
+</ol>
+<p>Une liaison directe entre terminaux est possible. Utilisez un switch lorsque plusieurs appareils partagent un LAN.</p>
+<h2 id="5-attribuer-les-adresses-ipv4">5. Attribuer les adresses IPv4</h2>
+<p>Pour un essai direct, les deux appareils appartiennent au même réseau :</p>
+<table>
+<thead>
+<tr>
+<th>Appareil</th>
+<th style="text-align: right;">Adresse</th>
+<th style="text-align: right;">Masque</th>
+<th style="text-align: right;">Passerelle par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC 1</td>
+<td style="text-align: right;"><code>192.168.1.10</code></td>
+<td style="text-align: right;"><code>255.255.255.0</code></td>
+<td style="text-align: right;">vide</td>
+</tr>
+<tr>
+<td>PC 2</td>
+<td style="text-align: right;"><code>192.168.1.20</code></td>
+<td style="text-align: right;"><code>255.255.255.0</code></td>
+<td style="text-align: right;">vide</td>
+</tr>
+</tbody>
+</table>
+<p>Avec <code>/24</code>, les trois premiers groupes sont identiques et le dernier nombre doit être unique.</p>
+<h2 id="6-relier-deux-sous-reseaux">6. Relier deux sous-réseaux</h2>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Adresse du routeur</th>
+<th>Terminal</th>
+<th>Passerelle du terminal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN A <code>192.168.10.0/24</code></td>
+<td><code>192.168.10.1</code></td>
+<td><code>192.168.10.10</code></td>
+<td><code>192.168.10.1</code></td>
+</tr>
+<tr>
+<td>LAN B <code>192.168.20.0/24</code></td>
+<td><code>192.168.20.1</code></td>
+<td><code>192.168.20.10</code></td>
+<td><code>192.168.20.1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Le routeur exige une interface dans chaque réseau. Pour vérifier, activez la loupe <strong>L3 IP</strong> : chaque réseau reçoit sa propre zone colorée et le routeur doit toucher chacune d’elles. Sans passerelle correcte, le terminal n’envoie pas les paquets destinés à l’autre réseau au routeur.</p>
+<h2 id="7-verifier-avant-la-simulation">7. Vérifier avant la simulation</h2>
+<ul>
+<li>tous les câbles nécessaires sont présents,</li>
+<li>chaque adresse IPv4 est unique dans son réseau,</li>
+<li>les masques correspondent aux sous-réseaux,</li>
+<li>la passerelle appartient au réseau local du terminal,</li>
+<li>le routeur est adressé des deux côtés,</li>
+<li>les Remote Links forment une paire non ambiguë,</li>
+<li>les serveurs portent des noms explicites.</li>
+</ul>
+<aside class="caution" markdown="0"><strong>Attention</strong><p>Des IP dupliquées, des réseaux séparés sans routeur, un masque incorrect, une passerelle hors sous-réseau ou un câble absent donnent souvent des symptômes similaires. Dépannez depuis la liaison physique vers l’application.</p></aside>
+<footer>Manuel hors ligne · d’après le site filius.app</footer>
+</main>
+</body>
+</html>

@@ -154,3 +154,53 @@ struct VerticalIconAndTitleLabelStyle: LabelStyle {
 extension LabelStyle where Self == VerticalIconAndTitleLabelStyle {
     static var verticalIconAndTitle: VerticalIconAndTitleLabelStyle { .init() }
 }
+
+/// Applies the app's light/dark choice to the whole window, so sheets, menus and full-screen
+/// device views follow it too (a SwiftUI colour scheme preference stops at each presentation).
+struct FiliusWindowAppearance: UIViewRepresentable {
+    let style: UIUserInterfaceStyle
+
+    func makeUIView(context: Context) -> WindowStyleView {
+        let view = WindowStyleView()
+        view.style = style
+        return view
+    }
+
+    func updateUIView(_ uiView: WindowStyleView, context: Context) {
+        uiView.style = style
+    }
+
+    final class WindowStyleView: UIView {
+        var style: UIUserInterfaceStyle = .unspecified {
+            didSet { apply() }
+        }
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            isAccessibilityElement = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            apply()
+        }
+
+        private func apply() {
+            guard let window, window.overrideUserInterfaceStyle != style else { return }
+            window.overrideUserInterfaceStyle = style
+        }
+    }
+}
+
+extension FiliusAppearance {
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}

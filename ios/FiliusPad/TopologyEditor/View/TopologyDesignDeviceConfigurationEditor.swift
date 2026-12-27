@@ -234,6 +234,7 @@ struct TopologyDesignDeviceConfigurationEditor: View {
 
     let node: TopologyNode
     @Binding var draft: TopologyDesignDeviceConfigurationDraft
+    @FocusState private var focusedAddressField: String?
     let availableSSIDs: [String]
     let portDetails: [TopologyDesignPortDetail]
     let presentation: Presentation
@@ -600,8 +601,12 @@ struct TopologyDesignDeviceConfigurationEditor: View {
                 .keyboardType(.numbersAndPunctuation)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .focused($focusedAddressField, equals: identifier)
                 .accessibilityIdentifier(identifier)
         }
+        // A long label puts the field on a second line; tapping anywhere in the row starts typing.
+        .contentShape(Rectangle())
+        .simultaneousGesture(TapGesture().onEnded { focusedAddressField = identifier })
     }
 
     private var isValid: Bool {

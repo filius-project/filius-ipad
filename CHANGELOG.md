@@ -4,7 +4,17 @@ All notable user-visible changes to Filius on iPad are recorded here. Release no
 
 ## Unreleased
 
-### 2.0 interface (not yet released)
+### 2.1 (planned first App Store release)
+
+- Interactive tour on the real interface, from the first computer to a ping, data exchange, layer lens and Document mode. It runs in a practice project and can be repeated from Settings.
+- Offline handbook in German, English and French, and a "What is this?" explanation for devices, tools and the layer lens.
+- Light or dark setting: Automatic, Light or Dark.
+- Document mode is readable in dark mode, and its toolbar no longer sits under the mode switch in portrait.
+- New computers have the address 192.168.0.10 from the start, as in Java FILIUS. Before, the settings showed it but a ping failed until they were edited.
+- `dhcp release` keeps an address that was set by hand.
+- Switching straight from Simulate to Document works, rectangles have resize handles, and a computer can open beside the network.
+
+### 2.0 interface (not publicly released)
 
 - New default interface: floating labelled toolbars, device sidebar and tool pill, live-edit inspector with undo, layer lens (L1–L7, off by default) with IP network zones, data exchange panel with timeline, list and packet envelopes, Mac-style computer desktop with Dock, and an App Store-style Software app.
 - Dark mode, narrow Split View windows, Dynamic Type limits, 44 pt touch targets and an accessibility audit test.

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netzwerkfunktionen</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="toc" aria-label="Inhalt"><a href="index.html">Dokumentation</a><a href="getting-started.html">Erste Schritte</a><a href="interface.html">Oberfläche und Bedienelemente</a><a href="devices.html">Geräte und Verbindungen</a><a href="design.html">Entwurfsmodus</a><a href="simulation.html">Simulieren</a><a href="networking.html" class=current>Netzwerkfunktionen</a><a href="applications.html">Simulierte Anwendungen</a><a href="compatibility.html">Kompatibilität mit FILIUS</a><a href="troubleshooting.html">Fehlersuche</a><a href="about.html">Über Filius on iPad</a></nav>
+<main>
+<h1>Netzwerkfunktionen</h1>
+<p class="lead">Ethernet, ARP, IPv4, ICMP, TCP, UDP, Routing, DHCP, DNS, Firewall und NAT im Lernmodell.</p>
+<p>Filius on iPad bildet zentrale Netzwerkmechanismen deterministisch ab. Das Ziel ist nicht nur ein grünes Ergebnis, sondern eine nachvollziehbare Erklärung der beteiligten Schichten.</p>
+<h2 id="ethernet-und-switch">Ethernet und Switch</h2>
+<p>Kabel verbinden physische Ports. Ein Switch lernt, über welchen Port ein Teilnehmer erreichbar ist, und leitet Ethernet-Frames im gemeinsamen LAN weiter. Ein Broadcast kann mehrere Teilnehmer erreichen; normaler Unicast wird gezielter weitergeleitet, sobald der Switch die Zuordnung kennt.</p>
+<p><strong>Beobachten:</strong> Mehrere Geräte an einen Switch anschließen, nacheinander pingen und die Paketfolge sowie den Lernzustand vergleichen.</p>
+<h2 id="arp">ARP</h2>
+<p>ARP ordnet eine lokale IPv4-Adresse einer Hardwareadresse zu. Vor einem ersten IPv4-Paket zu einem lokalen Ziel oder Standardgateway kann deshalb ein ARP-Austausch erscheinen.</p>
+<ul>
+<li>Ziel im selben Subnetz: ARP fragt nach dem Ziel selbst.</li>
+<li>Ziel in anderem Subnetz: ARP fragt nach dem Standardgateway.</li>
+<li>Falsche Maske: Der Sender kann fälschlich das Ziel direkt suchen oder unnötig zum Gateway senden.</li>
+</ul>
+<p>Die Befehlszeile bietet <code>arp</code> und <code>arpsend</code> für Diagnose und kontrollierte Experimente.</p>
+<h2 id="ipv4-und-icmp">IPv4 und ICMP</h2>
+<p>IPv4 transportiert Pakete zwischen Schnittstellen und Netzen. Subnetzmaske und Route bestimmen den nächsten Schritt. ICMP wird unter anderem für <code>ping</code> und Diagnosemeldungen verwendet.</p>
+<p>Ein erfolgreicher Ping bestätigt die grundlegende IP-Erreichbarkeit, aber nicht automatisch DNS, TCP-Port, Anwendung oder Zugangsdaten.</p>
+<h2 id="routing-und-rip">Routing und RIP</h2>
+<p>Statische Routen geben Zielnetz, Maske und nächsten Hop vor. Vermittlungsrechner benötigen passende Schnittstellen und Weiterleitung. RIP kann Routinginformationen zwischen geeigneten Routern austauschen; die resultierenden Wege sollten in den Routentabellen kontrolliert werden.</p>
+<p><strong>Fehlersuche:</strong> Schnittstellenadresse → direkt verbundene Netze → Standardroute → spezifische Route → nächster Hop.</p>
+<h2 id="udp-und-tcp">UDP und TCP</h2>
+<ul>
+<li><strong>UDP:</strong> Verbindungslose Datagramme, zum Beispiel für DNS und DHCP. Geringer Ablauf, aber keine TCP-Verbindungsphase.</li>
+<li><strong>TCP:</strong> Verbindungsorientierte Übertragung für Web, E-Mail, Gnutella und wahlweise den einfachen Client. Verbindungsaufbau, Daten und Ende sind getrennte beobachtbare Schritte.</li>
+</ul>
+<p>Portnummern identifizieren den Dienst auf einem erreichbaren Gerät. Eine korrekte IP-Adresse reicht nicht, wenn am Zielport kein Dienst läuft oder die Firewall ihn blockiert.</p>
+<h2 id="dhcp">DHCP</h2>
+<p>DHCP automatisiert Adresse, Maske, Gateway und DNS-Angaben. Der simulierte Austausch nutzt UDP <code>67</code>/<code>68</code>. Der Client zeigt den aktiven Lease; der Server verwaltet Bereich und optionale feste Zuordnungen.</p>
+<h2 id="dns">DNS</h2>
+<p>DNS nutzt UDP-Port <code>53</code> und bildet mehr als eine einfache Namenstabelle ab:</p>
+<ul>
+<li><code>A</code> ordnet einen Hostnamen einer IPv4-Adresse zu,</li>
+<li><code>MX</code> nennt den Mailserver einer Domain,</li>
+<li><code>NS</code> delegiert einen Namensraum an einen anderen DNS-Server.</li>
+</ul>
+<p>Ein rekursiver Resolver kann Anfragen an einen konfigurierten Forwarder weitergeben oder <code>NS</code>-Verweisen bis zum autoritativen Server folgen. Glue-Adressen machen den nächsten Nameserver erreichbar, ohne eine endlose Zusatzabfrage zu erzeugen. Erfolgreiche Antworten werden entsprechend ihrer TTL zwischengespeichert.</p>
+<p><strong>Beobachten:</strong> Baue Root-, Zonen- und Ziel-DNS-Server in getrennten Netzen auf. Wähle in der DNS-Server-Anwendung den Suchtyp <code>A</code>, <code>MX</code> oder <code>NS</code>, wiederhole die Suche für einen Cache-Treffer und unterbrich anschließend eine Route, um den Unterschied zwischen Cache und neuer Rekursion zu sehen. Mit <code>host</code> oder <code>nslookup</code> in der Befehlszeile lässt sich die normale Hostname-zu-Adresse-Auflösung unabhängig von Web- oder E-Mail-Anwendungen prüfen.</p>
+<h2 id="firewall">Firewall</h2>
+<p>Die persönliche Firewall filtert eingehenden TCP-, UDP- und ICMP-Verkehr pro Endgerät. Regeln sollten eng passend zum benötigten Dienst formuliert und anschließend mit unverändertem Clientversuch verglichen werden.</p>
+<h2 id="gateway-nat-und-portweiterleitung">Gateway, NAT und Portweiterleitung</h2>
+<p>Das Gateway trennt LAN- und WAN-Seite. NAT kann interne Absender auf eine äußere Adresse abbilden; die Laufzeitansicht zeigt entstandene Zuordnungen. Portweiterleitung macht einen ausgewählten internen Dienst von der äußeren Seite erreichbar.</p>
+<h2 id="webadministration-auf-router-und-gateway">Webadministration auf Router und Gateway</h2>
+<p>Router und Gateways können ihre simulierte Konfiguration als HTTP-Administration unter <code>/admin</code> bereitstellen. Damit lässt sich von einem anderen virtuellen Rechner aus untersuchen, wie Änderungen an Routing, DHCP, NAT, Portweiterleitungen und Firewallregeln das Netz beeinflussen.</p>
+<ol>
+<li>Router oder Gateway im Modus „Simulieren“ öffnen.</li>
+<li><strong>Webadministration erlauben</strong>, einen Port zwischen <code>1</code> und <code>65535</code> wählen und mindestens ein erlaubtes IPv4-Quellnetz mit Maske hinzufügen.</li>
+<li>Richtlinie speichern und die Administration starten.</li>
+<li>Auf einem berechtigten Client <code>http://&lt;router-adresse&gt;:&lt;port&gt;/admin</code> im Webbrowser öffnen.</li>
+<li>Über <strong>Routes</strong>, <strong>DHCP</strong>, <strong>NAT</strong> oder <strong>Firewall</strong> eine Änderung vornehmen und den Versuch wiederholen.</li>
+</ol>
+<p>Ein aktivierter Dienst ohne erlaubtes Quellnetz verweigert jeden Zugriff. Ungültige Änderungen werden abgelehnt, statt eine unvollständige Konfiguration zu übernehmen. Das Administrationsnetz ist Teil der Simulation und kein Zugriff auf die Einstellungen des echten iPads oder WLAN-Routers.</p>
+<h2 id="beobachtung-statt-blackbox">Beobachtung statt Blackbox</h2>
+<p>Verwende gemeinsam:</p>
+<ul>
+<li>Befehlszeile (<code>ipconfig</code>, <code>arp</code>, <code>route</code>, <code>netstat</code>, <code>tcpdump</code>),</li>
+<li>Schnittstellen- und Routentabellen,</li>
+<li>Dienststatus und Anwendungsprotokolle,</li>
+<li>Datenaustausch mit Paketen als verschachtelte Umschläge,</li>
+<li>Schichtenlupe auf der Arbeitsfläche,</li>
+<li>NAT-, DHCP- und DNS-Status.</li>
+</ul>
+<aside class="note" markdown="0"><strong>Hinweis</strong><p>Die Simulation ist ein Lernmodell. Sie ersetzt keine Sicherheitsprüfung, Leistungsplanung oder Zertifizierung eines realen Produktionsnetzes.</p></aside>
+<footer>Offline-Handbuch · Stand der Website filius.app</footer>
+</main>
+</body>
+</html>

@@ -116,6 +116,14 @@ enum TopologyEditorReducer {
             let node = TopologyNode(id: nodeID, kind: kind, position: point)
             state.graph.appendNode(node)
             state.seedJavaRuntimeInterfaceDefaults(for: node)
+            // As in Java, every new computer starts with this address. The device settings and saved
+            // projects already show it, so a ping must work without opening the settings first.
+            if kind.isPCClassEndpoint, state.runtimeDeviceConfigurations[nodeID] == nil {
+                state.runtimeDeviceConfigurations[nodeID] = TopologyRuntimeDeviceConfiguration(
+                    ipAddress: "192.168.0.10",
+                    subnetMask: "255.255.255.0"
+                )
+            }
             state.selectedNodeIDs = [nodeID]
             state.selectedLinkIDs.removeAll()
             state.activeTool = .select
@@ -6423,10 +6431,8 @@ enum TopologyEditorReducer {
         state: inout TopologyEditorState,
         sourceNodeID: UUID
     ) {
-        let hadLease = state.runtimeDHCPLeaseByNodeID.removeValue(forKey: sourceNodeID) != nil
-        let hadConfiguration = state.runtimeDeviceConfigurations.removeValue(forKey: sourceNodeID) != nil
-
-        guard hadLease || hadConfiguration else {
+        // Only a leased address can be released; an address set by hand stays.
+        guard state.runtimeDHCPLeaseByNodeID.removeValue(forKey: sourceNodeID) != nil else {
             setDHCPFailure(
                 state: &state,
                 sourceNodeID: sourceNodeID,
@@ -6439,6 +6445,7 @@ enum TopologyEditorReducer {
             return
         }
 
+        state.runtimeDeviceConfigurations.removeValue(forKey: sourceNodeID)
         state.lastRuntimeFault = nil
         advancePersistenceRevision(state: &state)
 

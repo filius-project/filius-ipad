@@ -12,6 +12,7 @@ on:
           - full
           - unit
           - editor-ui
+          - modern-ui
           - visual-ui
           - persistence-ui
           - runtime-ui
@@ -24,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: apple-simulator-tests-${{ github.ref }}
+  group: apple-simulator-tests-${{ github.ref }}-${{ inputs.test_profile || 'default' }}
   cancel-in-progress: true
 
 jobs:
@@ -43,12 +44,12 @@ jobs:
           set -euo pipefail
           case "$TEST_PROFILE" in
             full)
-              matrix='{"profile":["unit","editor-ui","visual-ui","persistence-ui","app-launch-ping-ui","desktop-ui","service-ui","simulation-ui"]}'
+              matrix='{"profile":["unit","editor-ui","modern-ui","visual-ui","persistence-ui","app-launch-ping-ui","desktop-ui","service-ui","simulation-ui"]}'
               ;;
             runtime-ui)
               matrix='{"profile":["app-launch-ping-ui","desktop-ui","service-ui","simulation-ui"]}'
               ;;
-            unit|editor-ui|visual-ui|persistence-ui|app-launch-ping-ui|desktop-ui|service-ui|simulation-ui)
+            unit|editor-ui|modern-ui|visual-ui|persistence-ui|app-launch-ping-ui|desktop-ui|service-ui|simulation-ui)
               matrix="{\"profile\":[\"$TEST_PROFILE\"]}"
               ;;
             *)
@@ -126,6 +127,12 @@ jobs:
                 -only-testing:FiliusPadUITests/TopologyEditorTouchFlowUITests
                 -only-testing:FiliusPadUITests/TopologyInfrastructureParityUITests
                 -only-testing:FiliusPadUITests/TopologyIntegratedAcceptanceUITests
+              )
+              ;;
+            modern-ui)
+              TEST_ARGS=(
+                -only-testing:FiliusPadUITests/FiliusTourUITests
+                -only-testing:FiliusPadUITests/TopologyModernLayoutUITests
               )
               ;;
             visual-ui)
